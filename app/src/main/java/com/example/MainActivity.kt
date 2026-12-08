@@ -30,6 +30,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -56,6 +57,7 @@ import com.example.ui.components.CollectionScreen
 import com.example.ui.components.EqualizerDialog
 import com.example.ui.components.GroupMode
 import com.example.ui.components.GroupedTracksScreen
+import com.example.ui.components.GlassBackground
 import com.example.ui.components.LibraryScreen
 import com.example.ui.components.VideoLibraryScreen
 import com.example.ui.components.HomeScreen
@@ -399,6 +401,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val favoriteTracks by viewModel.favoriteTracks.collectAsState(initial = emptyList())
     val playHistory by viewModel.playHistory.collectAsState()
     val onboardingComplete by viewModel.onboardingComplete.collectAsState()
+    val playerSettings by viewModel.settings.collectAsState()
 
     if (onboardingComplete == false) OnboardingDialog(viewModel = viewModel)
 
@@ -418,7 +421,9 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         currentScreen != Screen.QUEUE &&
         currentScreen != Screen.PLAYLIST_DETAIL
 
-    Scaffold(
+    Box(Modifier.fillMaxSize()) {
+        GlassBackground(playerSettings.glassBackgroundImageUri)
+        Scaffold(
         modifier = Modifier.fillMaxSize().background(TerminalBlack),
         containerColor = TerminalBlack,
         // Video owns the full physical display; its own overlay applies safe insets
@@ -521,6 +526,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                 currentScreen != Screen.QUEUE && currentScreen != Screen.PLAYLIST_DETAIL) {
                 MiniPlayerBar(viewModel = viewModel, track = track)
             }
+        }
         }
     }
 

@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -100,6 +104,15 @@ fun SettingsScreen(
     val libraryFolders by viewModel.libraryFolders.collectAsState()
     val folderAccessError by viewModel.folderAccessError.collectAsState()
     val accent = LocalAccentColor.current
+    val context = LocalContext.current
+    val pickGlassBackground = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) { }
+            viewModel.setGlassBackgroundImageUri(uri.toString())
+        }
+    }
     val pickFolder = rememberFolderPicker { uri, flags ->
         viewModel.addFolder(uri, flags)
     }
@@ -232,6 +245,43 @@ fun SettingsScreen(
                             modifier = Modifier.size(18.dp)
                         )
                     }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        SettingsSectionHeader(title = "GLASS BACKGROUND")
+        Spacer(modifier = Modifier.height(6.dp))
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = TerminalRaisedPanel,
+            border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = if (settings.glassBackgroundImageUri.isNullOrBlank()) "Bubble background is active" else "Custom image background is active",
+                    color = PrimaryText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Keep the built-in bubbles or choose a photo from your gallery.",
+                    color = SecondaryText,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { pickGlassBackground.launch(arrayOf("image/*")) },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Choose image") }
+                    Button(
+                        onClick = { viewModel.setGlassBackgroundImageUri(null) },
+                        enabled = !settings.glassBackgroundImageUri.isNullOrBlank(),
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = accent)
+                    ) { Text("Use bubbles") }
                 }
             }
         }

@@ -31,7 +31,7 @@ fun MJPlayerTheme(
         onTertiary = Color(0xFF000000),
         background = TerminalBlack,
         onBackground = PrimaryText,
-        surface = Color(0xFF101012),
+        surface = Color(0xB0181428),
         onSurface = PrimaryText,
         surfaceVariant = TerminalRaisedPanel,
         onSurfaceVariant = SecondaryText,

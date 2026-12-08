@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -55,6 +56,12 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.example.data.model.Track
 import com.example.ui.theme.LocalAccentColor
 import com.example.viewmodel.MainViewModel
@@ -248,12 +255,46 @@ private fun ShortcutRow(
 }
 
 @Composable
+private fun TrackArtwork(track: Track, modifier: Modifier, contentScale: ContentScale) {
+    val context = LocalContext.current
+    val bitmap by produceState<Bitmap?>(initialValue = null, track.contentUri, track.albumArtUri) {
+        value = withContext(Dispatchers.IO) {
+            var result: Bitmap? = null
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context, Uri.parse(track.contentUri))
+                if (track.isVideo) {
+                    result = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                } else {
+                    val bytes = retriever.embeddedPicture
+                    if (bytes != null) result = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                }
+            } catch (_: Exception) {
+            } finally {
+                runCatching { retriever.release() }
+            }
+            if (result == null && !track.albumArtUri.isNullOrBlank()) {
+                result = runCatching {
+                    context.contentResolver.openInputStream(Uri.parse(track.albumArtUri))?.use {
+                        BitmapFactory.decodeStream(it)
+                    }
+                }.getOrNull()
+            }
+            result
+        }
+    }
+    if (bitmap != null) {
+        androidx.compose.foundation.Image(bitmap = androidx.compose.ui.graphics.asImageBitmap(),
+            contentDescription = null, contentScale = contentScale, modifier = modifier)
+    }
+}
+
+@Composable
 private fun RecentVideoCard(track: Track, accent: Color, glass: Color, border: Color, onClick: () -> Unit) {
     Column(Modifier.width(176.dp).clip(RoundedCornerShape(19.dp)).background(glass)
         .border(1.dp, border, RoundedCornerShape(19.dp)).clickable(onClick = onClick).padding(8.dp)) {
         Box(Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.12f))) {
-            AsyncImage(model = track.contentUri, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize())
+            TrackArtwork(track, Modifier.fillMaxSize(), ContentScale.Crop)
             Box(Modifier.align(Alignment.Center).size(34.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.58f)),
                 contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White)
@@ -273,8 +314,7 @@ private fun RecentAudioCard(track: Track, accent: Color, glass: Color, border: C
         .border(1.dp, border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(8.dp)) {
         Box(Modifier.size(100.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center) {
-            AsyncImage(model = track.albumArtUri, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize())
+            TrackArtwork(track, Modifier.fillMaxSize(), ContentScale.Crop)
             if (track.albumArtUri == null) Icon(Icons.Default.Album, contentDescription = null, tint = accent,
                 modifier = Modifier.size(34.dp))
         }

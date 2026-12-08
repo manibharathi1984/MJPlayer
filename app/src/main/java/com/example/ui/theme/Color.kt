@@ -4,16 +4,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 // Permanent true-black canvas with neutral smoked-glass surfaces.
-val TerminalBlack = Color(0xFF000000)
-val TerminalRaisedPanel = Color(0xCC171719)
-val TerminalSurfaceElevated = Color(0xE6202023)
-val TerminalSurfaceHighlight = Color(0xF02A2A2E)
+val TerminalBlack = Color(0xD90B0919)
+val TerminalRaisedPanel = Color(0x995A527D)
+val TerminalSurfaceElevated = Color(0xAA51496F)
+val TerminalSurfaceHighlight = Color(0xB56B6387)
 
 // Neutral default accent; user-selected accent colours remain independent highlights.
 val WarmIvory = Color(0xFFE6E6EB)
 val MutedText = Color(0xFFA6A6AE)
 val SubduedText = Color(0xFF777780)
-val TerminalBorder = Color(0x38FFFFFF)
+val TerminalBorder = Color(0x55FFFFFF)
 val PrimaryText = Color(0xFFFFFFFF)
 val SecondaryText = Color(0xFFD0D0D6)
 

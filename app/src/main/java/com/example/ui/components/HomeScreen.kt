@@ -315,8 +315,6 @@ private fun RecentAudioCard(track: Track, accent: Color, glass: Color, border: C
         Box(Modifier.size(100.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center) {
             TrackArtwork(track, Modifier.fillMaxSize(), ContentScale.Crop)
-            if (track.albumArtUri == null) Icon(Icons.Default.Album, contentDescription = null, tint = accent,
-                modifier = Modifier.size(34.dp))
         }
         Text(track.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,

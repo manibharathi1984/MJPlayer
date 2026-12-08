@@ -1353,12 +1353,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setGlassBackgroundImageUri(uri: String?) {
-        viewModelScope.launch {
-            settingsManager.setGlassBackgroundImageUri(uri)
-        }
-    }
-
     fun setShowRemainingTime(show: Boolean) {
         viewModelScope.launch {
             settingsManager.setShowRemainingTime(show)

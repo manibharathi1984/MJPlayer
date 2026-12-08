@@ -39,6 +39,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -49,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ui.components.AboutScreen
 import com.example.ui.components.AddToPlaylistDialog
 import com.example.ui.components.CollectionKind
@@ -390,6 +394,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MJPlayerApp(viewModel: MainViewModel) {
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentScreen by viewModel.currentScreen.collectAsState()
     val currentTrack by viewModel.currentTrack.collectAsState()
     val isEqOpen by viewModel.isEqualizerOpen.collectAsState()
@@ -430,7 +435,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
         },
         bottomBar = {
-            if (showBottomNav) {
+            if (showBottomNav && !isLandscape) {
                 NavigationBar(containerColor = TerminalRaisedPanel, tonalElevation = 0.dp) {
                     val tabs = listOf(
                         Triple(Screen.HOME, Icons.Default.Home, "Home"),
@@ -469,7 +474,45 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
         }
     ) { innerPadding ->
-        Column(Modifier.fillMaxSize().padding(innerPadding)) {
+        Row(Modifier.fillMaxSize().padding(innerPadding)) {
+            if (showBottomNav && isLandscape) {
+                val tabs = listOf(
+                    Triple(Screen.HOME, Icons.Default.Home, "Home"),
+                    Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
+                    Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
+                    Triple(Screen.SETTINGS, Icons.Default.Settings, "Settings")
+                )
+                NavigationRail(containerColor = TerminalRaisedPanel) {
+                    tabs.forEach { (screen, icon, label) ->
+                        val selected = currentScreen == screen ||
+                            (screen == Screen.AUDIO && currentScreen == Screen.LIBRARY) ||
+                            (screen == Screen.VIDEO && currentScreen == Screen.VIDEOS)
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = {
+                                viewModel.navigateTo(
+                                    when (screen) {
+                                        Screen.AUDIO -> Screen.LIBRARY
+                                        Screen.VIDEO -> Screen.VIDEOS
+                                        Screen.SETTINGS -> Screen.SETTINGS
+                                        else -> screen
+                                    }
+                                )
+                            },
+                            icon = { Icon(icon, contentDescription = label) },
+                            label = { Text(label) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = LocalAccentColor.current,
+                                selectedTextColor = LocalAccentColor.current,
+                                indicatorColor = TerminalSurfaceElevated,
+                                unselectedIconColor = SecondaryText,
+                                unselectedTextColor = SecondaryText
+                            )
+                        )
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxSize()) {
             AnimatedContent(
                 targetState = currentScreen,
                 contentKey = { if (it == Screen.QUEUE) Screen.PLAYER else it },
@@ -520,6 +563,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             if (track != null && currentScreen != Screen.PLAYER &&
                 currentScreen != Screen.QUEUE && currentScreen != Screen.PLAYLIST_DETAIL) {
                 MiniPlayerBar(viewModel = viewModel, track = track)
+            }
             }
         }
     }

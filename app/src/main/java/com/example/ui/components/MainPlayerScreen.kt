@@ -1394,7 +1394,7 @@ private fun FullscreenVideoPlayer(
             dismissButton = { TextButton(onClick = { showJumpToTime = false }) { Text("CANCEL") } }
         )
     }
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
@@ -1402,6 +1402,7 @@ private fun FullscreenVideoPlayer(
             // does the whole player keep out of the cutout.
             .then(if (displayUnderNotch) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))
     ) {
+        val isLandscape = maxWidth > maxHeight
         val showLocalVideo = !isCasting
         if (showLocalVideo) {
             VideoPlayerSurface(
@@ -1767,11 +1768,11 @@ private fun FullscreenVideoPlayer(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.30f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 12.dp)
-                    .padding(top = 14.dp, bottom = 4.dp)
+                    .padding(horizontal = if (isLandscape) 8.dp else 12.dp)
+                    .padding(top = if (isLandscape) 4.dp else 14.dp, bottom = 2.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(28.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (isLandscape) 22.dp else 28.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -1815,7 +1816,7 @@ private fun FullscreenVideoPlayer(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(Modifier.weight(1f)) {
-                        IconButton(onClick = { onToggleLock() }, modifier = Modifier.size(46.dp)) {
+                        IconButton(onClick = { onToggleLock() }, modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)) {
                             Icon(Icons.Default.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
@@ -1823,7 +1824,7 @@ private fun FullscreenVideoPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { interactionTick++; viewModel.skipToPrevious() }, modifier = Modifier.size(46.dp)) {
+                        IconButton(onClick = { interactionTick++; viewModel.skipToPrevious() }, modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)) {
                             Icon(Icons.Default.SkipPrevious, contentDescription = "Previous video", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
                         IconButton(
@@ -1836,7 +1837,7 @@ private fun FullscreenVideoPlayer(
                                 seekDeltaMs = target - base
                                 seekTargetMs = target
                             },
-                            modifier = Modifier.size(46.dp)
+                            modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)
                         ) {
                             Icon(Icons.Default.Replay10, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
@@ -1934,9 +1935,10 @@ private fun FullscreenVideoPlayer(
 
         seekTargetMs?.let { target ->
             Surface(
-    shape = RoundedCornerShape(12.dp),
-    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
-) {
+                modifier = Modifier.align(Alignment.Center),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)
+            ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally

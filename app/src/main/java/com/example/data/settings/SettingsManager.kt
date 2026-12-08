@@ -43,6 +43,8 @@ enum class AccentMode {
 
 data class PlayerSettings(
     val accentMode: AccentMode = AccentMode.DYNAMIC_COVER,
+    // A persisted user-selected background image; null uses the built-in glass bubbles.
+    val glassBackgroundImageUri: String? = null,
     val playbackSpeed: Float = 1.0f,
     val resumeOnLaunch: Boolean = true,
     val pauseOnHeadphoneDisconnect: Boolean = true,
@@ -104,6 +106,7 @@ private fun parseArtistSplits(entries: Set<String>?): Map<String, List<Boolean>>
 class SettingsManager(private val context: Context) {
     companion object {
         val KEY_ACCENT_MODE = stringPreferencesKey("accent_mode")
+        val KEY_GLASS_BACKGROUND_IMAGE_URI = stringPreferencesKey("glass_background_image_uri")
         val KEY_PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val KEY_RESUME_ON_LAUNCH = booleanPreferencesKey("resume_on_launch")
         val KEY_PAUSE_ON_DISCONNECT = booleanPreferencesKey("pause_on_disconnect")
@@ -148,6 +151,7 @@ class SettingsManager(private val context: Context) {
 
         PlayerSettings(
             accentMode = mode,
+            glassBackgroundImageUri = prefs[KEY_GLASS_BACKGROUND_IMAGE_URI],
             playbackSpeed = prefs[KEY_PLAYBACK_SPEED] ?: 1.0f,
             resumeOnLaunch = prefs[KEY_RESUME_ON_LAUNCH] ?: true,
             pauseOnHeadphoneDisconnect = prefs[KEY_PAUSE_ON_DISCONNECT] ?: true,
@@ -199,6 +203,14 @@ class SettingsManager(private val context: Context) {
 
     suspend fun setAccentMode(mode: AccentMode) {
         context.dataStore.edit { it[KEY_ACCENT_MODE] = mode.name }
+    }
+
+    /** Null restores the built-in bubble background. */
+    suspend fun setGlassBackgroundImageUri(uri: String?) {
+        context.dataStore.edit { prefs ->
+            if (uri.isNullOrBlank()) prefs.remove(KEY_GLASS_BACKGROUND_IMAGE_URI)
+            else prefs[KEY_GLASS_BACKGROUND_IMAGE_URI] = uri
+        }
     }
 
     suspend fun setPlaybackSpeed(speed: Float) {

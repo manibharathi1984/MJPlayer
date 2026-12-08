@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -284,7 +285,7 @@ private fun TrackArtwork(track: Track, modifier: Modifier, contentScale: Content
         }
     }
     if (bitmap != null) {
-        androidx.compose.foundation.Image(bitmap = androidx.compose.ui.graphics.asImageBitmap(),
+        androidx.compose.foundation.Image(bitmap = bitmap!!.asImageBitmap(),
             contentDescription = null, contentScale = contentScale, modifier = modifier)
     }
 }

@@ -1356,6 +1356,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settingsManager.setGlassBackgroundColor(index) }
     }
 
+    fun setThemeColor(index: Int) {
+        viewModelScope.launch { settingsManager.setThemeColor(index) }
+    }
+
     fun setAccentMode(mode: AccentMode) {
         viewModelScope.launch {
             settingsManager.setAccentMode(mode)

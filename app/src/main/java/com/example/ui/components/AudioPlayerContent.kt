@@ -203,7 +203,7 @@ fun AudioPlayerContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(if (landscape) 0.65f else 1f, fill = false)
-                            .heightIn(min = if (landscape) 100.dp else 220.dp, max = if (landscape) 180.dp else 360.dp),
+                            .heightIn(min = if (landscape) 100.dp else 220.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         if (lyricsOpen) {
@@ -222,25 +222,48 @@ fun AudioPlayerContent(
                                 modifier = Modifier.fillMaxSize()
                                     .clip(RoundedCornerShape(18.dp))
                             )
+                            Column(
+                                modifier = Modifier.align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            1f to Color.Black.copy(alpha = 0.78f)
+                                        )
+                                    )
+                                    .padding(horizontal = 18.dp, vertical = 16.dp)
+                            ) {
+                                Text(
+                                    track.title,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title })
+                                        .filterNotNull().joinToString(" · "),
+                                    color = Color.White.copy(alpha = 0.82f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(track.title, color = PrimaryText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title }).filterNotNull().joinToString(" · "),
-                                color = SecondaryText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                         IconButton(onClick = { viewModel.toggleFavorite(track.id) }) {
-                            Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, contentDescription = if (isFavorite) "Remove favourite" else "Add favourite", tint = if (isFavorite) accent else SecondaryText, modifier = Modifier.size(27.dp))
+                            Icon(
+                                if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (isFavorite) "Remove favourite" else "Add favourite",
+                                tint = if (isFavorite) accent else SecondaryText,
+                                modifier = Modifier.size(27.dp)
+                            )
                         }
                     }
 

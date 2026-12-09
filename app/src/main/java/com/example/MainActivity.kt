@@ -391,7 +391,7 @@ class MainActivity : ComponentActivity() {
             val appSettings by viewModel.settings.collectAsState()
             val glassEnabled = appSettings.appThemeMode == AppThemeMode.GLASS_BACKGROUND
 
-            MJPlayerTheme(accentColor = activeAccent) {
+            MJPlayerTheme(accentColor = activeAccent, glassBackground = glassEnabled) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         if (glassEnabled) Color.Transparent else Color.Black

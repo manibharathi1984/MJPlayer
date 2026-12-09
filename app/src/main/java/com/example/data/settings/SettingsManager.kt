@@ -45,6 +45,7 @@ enum class AccentMode {
 
 data class PlayerSettings(
     val appThemeMode: AppThemeMode = AppThemeMode.ACCENT_COLOR,
+    val glassBackgroundColorIndex: Int = 0,
     val accentMode: AccentMode = AccentMode.DYNAMIC_COVER,
     val playbackSpeed: Float = 1.0f,
     val resumeOnLaunch: Boolean = true,
@@ -107,6 +108,7 @@ private fun parseArtistSplits(entries: Set<String>?): Map<String, List<Boolean>>
 class SettingsManager(private val context: Context) {
     companion object {
         val KEY_APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
+        val KEY_GLASS_BACKGROUND_COLOR = intPreferencesKey("glass_background_color")
         val KEY_ACCENT_MODE = stringPreferencesKey("accent_mode")
         val KEY_PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val KEY_RESUME_ON_LAUNCH = booleanPreferencesKey("resume_on_launch")
@@ -153,6 +155,7 @@ class SettingsManager(private val context: Context) {
 
         PlayerSettings(
             appThemeMode = appThemeMode,
+            glassBackgroundColorIndex = (prefs[KEY_GLASS_BACKGROUND_COLOR] ?: 0).coerceIn(0, 19),
             accentMode = mode,
             playbackSpeed = prefs[KEY_PLAYBACK_SPEED] ?: 1.0f,
             resumeOnLaunch = prefs[KEY_RESUME_ON_LAUNCH] ?: true,
@@ -205,6 +208,10 @@ class SettingsManager(private val context: Context) {
 
     suspend fun setAppThemeMode(mode: AppThemeMode) {
         context.dataStore.edit { it[KEY_APP_THEME_MODE] = mode.name }
+    }
+
+    suspend fun setGlassBackgroundColor(index: Int) {
+        context.dataStore.edit { it[KEY_GLASS_BACKGROUND_COLOR] = index.coerceIn(0, 19) }
     }
 
     suspend fun setAccentMode(mode: AccentMode) {

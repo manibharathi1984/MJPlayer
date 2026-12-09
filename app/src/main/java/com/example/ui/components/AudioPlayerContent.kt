@@ -202,7 +202,7 @@ fun AudioPlayerContent(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(if (landscape) 0.65f else 1f, fill = false)
+                            .weight(if (landscape) 0.65f else 1f, fill = !landscape)
                             .heightIn(min = if (landscape) 100.dp else 220.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -222,6 +222,17 @@ fun AudioPlayerContent(
                                 modifier = Modifier.fillMaxSize()
                                     .clip(RoundedCornerShape(18.dp))
                             )
+                            IconButton(
+                                onClick = { viewModel.toggleFavorite(track.id) },
+                                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+                            ) {
+                                Icon(
+                                    if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = if (isFavorite) "Remove favourite" else "Add favourite",
+                                    tint = if (isFavorite) accent else Color.White,
+                                    modifier = Modifier.size(27.dp)
+                                )
+                            }
                             Column(
                                 modifier = Modifier.align(Alignment.BottomStart)
                                     .fillMaxWidth()
@@ -250,20 +261,6 @@ fun AudioPlayerContent(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = { viewModel.toggleFavorite(track.id) }) {
-                            Icon(
-                                if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = if (isFavorite) "Remove favourite" else "Add favourite",
-                                tint = if (isFavorite) accent else SecondaryText,
-                                modifier = Modifier.size(27.dp)
-                            )
                         }
                     }
 

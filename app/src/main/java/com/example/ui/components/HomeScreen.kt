@@ -121,23 +121,27 @@ fun HomeScreen(viewModel: MainViewModel) {
             item { HomeSectionTitle("QUICK ACCESS", antique) }
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    ShortcutRow("Recently Played", "Playback history", Icons.Default.History, antique, glass, border) {
-                        viewModel.navigateTo(Screen.HISTORY)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ShortcutRow("Recently Played", "Playback history", Icons.Default.History, antique, glass, border, Modifier.weight(1f)) {
+                            viewModel.navigateTo(Screen.HISTORY)
+                        }
+                        ShortcutRow("Playlist", "Your collections", Icons.Default.PlaylistPlay, antique, glass, border, Modifier.weight(1f)) {
+                            viewModel.navigateTo(Screen.PLAYLISTS)
+                        }
                     }
-                    ShortcutRow("Playlists", "Your collections", Icons.Default.PlaylistPlay, antique, glass, border) {
-                        viewModel.navigateTo(Screen.PLAYLISTS)
-                    }
-                    ShortcutRow("Favorites", "Liked tracks", Icons.Default.Favorite, antique, glass, border) {
-                        viewModel.navigateTo(Screen.FAVORITES)
-                    }
-                    ShortcutRow("Statistics", "Your listening insights", Icons.Default.BarChart, antique, glass, border) {
-                        viewModel.navigateTo(Screen.STATS)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ShortcutRow("Favorites", "Liked tracks", Icons.Default.Favorite, antique, glass, border, Modifier.weight(1f)) {
+                            viewModel.navigateTo(Screen.FAVORITES)
+                        }
+                        ShortcutRow("Statistics", "Your listening insights", Icons.Default.BarChart, antique, glass, border, Modifier.weight(1f)) {
+                            viewModel.navigateTo(Screen.STATS)
+                        }
                     }
                 }
             }
 
             item {
-                HomeSectionTitle("RECENT VIDEOS", antique, "See all") {
+                HomeSectionTitle("RECENT VIDEO", antique, "See all") {
                     viewModel.navigateTo(Screen.VIDEO)
                 }
             }
@@ -176,7 +180,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             }
 
             item {
-                HomeSectionTitle("RECENTLY ADDED AUDIO", antique, "Open audio") {
+                HomeSectionTitle("RECENTLY AUDIO", antique, "Open audio") {
                     viewModel.navigateTo(Screen.AUDIO)
                 }
             }
@@ -235,9 +239,9 @@ private fun LibraryTile(
 @Composable
 private fun ShortcutRow(
     title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
-    accent: Color, glass: Color, border: Color, onClick: () -> Unit
+    accent: Color, glass: Color, border: Color, modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+    Card(modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = glass),
         border = BorderStroke(1.dp, border)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),

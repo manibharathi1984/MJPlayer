@@ -47,7 +47,7 @@ jobs:
       # Avoid setup-android@v3: its default "tools" package is obsolete and sdkmanager exits 1.
       - name: Install Android SDK components
         run: |
-          set -euo pipefail
+          set -eu
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null

@@ -355,16 +355,15 @@ private fun PlayerUtilityButton(
     description: String,
     active: Boolean,
     accent: Color,
-    testTag: String,
+    testTag: String? = null,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        modifier = Modifier.testTag(testTag),
         color = if (active) accent.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.055f),
         border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.55f) else TerminalBorder),
-        modifier = Modifier.size(62.dp)
+        modifier = Modifier.size(62.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(25.dp))

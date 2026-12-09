@@ -107,26 +107,32 @@ fun AudioPlayerContent(
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF211D16))
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     ) {
         val landscape = maxWidth > maxHeight
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
-            if (track != null) {
+            val themedBackground = MaterialTheme.colorScheme.background
+            val playerBase = if (themedBackground.alpha < 0.01f) {
+                accent.copy(alpha = 0.22f)
+            } else {
+                themedBackground
+            }
+            if (track != null && !lyricsOpen) {
                 AsyncImage(
                     model = track.artModel,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.FillBounds,
                     modifier = Modifier.fillMaxSize()
                 )
             }
             Box(
                 Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0f to Color(0x6617150F),
-                        0.34f to Color(0x991C1912),
-                        0.62f to Color(0xE21D1911),
-                        1f to Color(0xFF17130D)
+                    if (lyricsOpen) playerBase else Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.10f),
+                        0.38f to Color.Black.copy(alpha = 0.28f),
+                        0.72f to accent.copy(alpha = 0.10f),
+                        1f to playerBase
                     )
                 )
             )
@@ -142,7 +148,7 @@ fun AudioPlayerContent(
                 verticalArrangement = if (landscape) Arrangement.Top else Arrangement.SpaceBetween
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -158,7 +164,7 @@ fun AudioPlayerContent(
                     ) {
                         Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
                     }
-                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, top = 14.dp)) {
+                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                         }
@@ -224,7 +230,7 @@ fun AudioPlayerContent(
                             AsyncImage(
                                 model = track.artModel,
                                 contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.FillBounds,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Column(
@@ -240,7 +246,7 @@ fun AudioPlayerContent(
                             ) {
                                 Text(
                                     track.title,
-                                    color = Color.White,
+                                    color = accent,
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontSize = 27.sp,
                                     fontWeight = FontWeight.Bold,
@@ -250,7 +256,7 @@ fun AudioPlayerContent(
                                 Text(
                                     listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title })
                                         .filterNotNull().joinToString(" · "),
-                                    color = Color.White.copy(alpha = 0.82f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontSize = 16.sp,
                                     maxLines = 1,
@@ -260,7 +266,7 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
                         Slider(
                             value = fraction,
@@ -278,8 +284,8 @@ fun AudioPlayerContent(
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
-                            Surface(color = Color.White.copy(alpha = 0.09f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))) {
-                                Text(techText.ifBlank { "Audio" }, color = Color(0xFFF0D58B), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
+                            Surface(color = accent.copy(alpha = 0.14f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.38f))) {
+                                Text(techText.ifBlank { "Audio" }, color = accent, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
                             }
                             Text(
                                 if (showRemainingTime) "-${Track.formatDuration((total - position).coerceAtLeast(0L))}" else Track.formatDuration(total),
@@ -295,9 +301,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToPrevious() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), accent.copy(alpha = 0.16f), accent) { viewModel.skipToPrevious() }
                         TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.45f).height(84.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), accent.copy(alpha = 0.16f), accent) { viewModel.skipToNext() }
                     }
 
 
@@ -335,7 +341,7 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background, border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.38f))) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }

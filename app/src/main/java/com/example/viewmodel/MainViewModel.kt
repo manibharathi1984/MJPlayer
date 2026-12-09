@@ -27,6 +27,7 @@ import com.example.data.repository.pickQuickPlaylists
 import com.example.data.settings.AppThemeMode
 import com.example.data.settings.AccentMode
 import com.example.data.settings.PlayerSettings
+import com.example.data.settings.ThemeMode
 import com.example.data.settings.SettingsManager
 import com.example.data.InfoSection
 import com.example.data.SongInfo
@@ -843,26 +844,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun observeSettingsForTheme() {
         viewModelScope.launch {
             settings.collect { s ->
-                when (s.accentMode) {
-                    AccentMode.DYNAMIC_COVER -> {
-                        updateAccentColor(_currentTrack.value)
-                    }
-                    AccentMode.WARM_IVORY -> _activeAccentColor.value = WarmIvory
-                    AccentMode.TERMINAL_GREEN -> _activeAccentColor.value = TerminalGreen
-                    AccentMode.AMBER_GLOW -> _activeAccentColor.value = TerminalAmber
-                    AccentMode.CYAN_PULSE -> _activeAccentColor.value = CelestialCyan
-                    AccentMode.MOON_WHITE -> _activeAccentColor.value = MoonWhite
-                    AccentMode.ROYAL_BLUE -> _activeAccentColor.value = RoyalBlue
-                    AccentMode.ELECTRIC_PURPLE -> _activeAccentColor.value = ElectricPurple
-                    AccentMode.HOT_PINK -> _activeAccentColor.value = HotPink
-                    AccentMode.SUNSET_ORANGE -> _activeAccentColor.value = SunsetOrange
-                    AccentMode.LIME_POP -> _activeAccentColor.value = LimePop
-                    AccentMode.OCEAN_TEAL -> _activeAccentColor.value = OceanTeal
-                    AccentMode.DEEP_RED -> _activeAccentColor.value = DeepRed
-                    AccentMode.SKY_BLUE -> _activeAccentColor.value = SkyBlue
-                    AccentMode.GRAPE -> _activeAccentColor.value = Grape
-                    AccentMode.GOLD -> _activeAccentColor.value = Gold
-                    AccentMode.SYSTEM -> _activeAccentColor.value = systemAccentColor()
+                if (s.themeMode == ThemeMode.AUTO_MEDIA) {
+                    updateAccentColor(_currentTrack.value)
+                } else {
+                    accentColorJob?.cancel()
+                    _activeAccentColor.value = WarmIvory
                 }
             }
         }
@@ -880,8 +866,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
     private fun updateAccentColor(track: Track?) {
-        val currentMode = settings.value.accentMode
-        if (currentMode != AccentMode.DYNAMIC_COVER) return
+        if (settings.value.themeMode != ThemeMode.AUTO_MEDIA) return
 
         accentColorJob?.cancel()
         accentColorJob = viewModelScope.launch {
@@ -1358,6 +1343,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setThemeColor(index: Int) {
         viewModelScope.launch { settingsManager.setThemeColor(index) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settingsManager.setThemeMode(mode) }
     }
 
     fun setAccentMode(mode: AccentMode) {

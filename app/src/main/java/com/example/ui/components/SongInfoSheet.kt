@@ -59,6 +59,7 @@ import com.example.ui.theme.SecondaryText
 import com.example.ui.theme.TerminalBlack
 import com.example.ui.theme.TerminalBorder
 import com.example.ui.theme.TerminalRaisedPanel
+import com.example.ui.theme.TerminalSurfaceElevated
 import com.example.viewmodel.MainViewModel
 
 /** Copies text to the clipboard; Android 13+ confirms on screen by itself, older versions get a toast. */
@@ -94,7 +95,7 @@ fun SongInfoSheet(viewModel: MainViewModel, track: Track, badge: String, onDismi
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = TerminalRaisedPanel,
+        containerColor = TerminalSurfaceElevated,
         // Fully open, the sheet stops under the clock instead of sliding behind it.
         modifier = Modifier.statusBarsPadding().testTag("song_info_sheet")
     ) {

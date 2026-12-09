@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -308,13 +311,11 @@ fun MainPlayerScreen(
 
         // No scrolling: the cover shrinks to fit short screens, and weighted spacers share out
         // whatever height is left so the controls never pool at one end.
-        Column(
-            modifier = contentWidthModifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // 1. TOP APP BAR
+        // Sideways, the player is two panes: the cover on the left, and the title, seek bar and
+        // controls on the right (scrollable on very short screens). Upright it is one column.
+        val landscape = maxW > maxH
+
+        val topBar: @Composable () -> Unit = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -554,15 +555,9 @@ fun MainPlayerScreen(
                 }
             }
 
-            // This gap, the one under the cover and the one above Up next stretch equally, so the
-            // cover has the same space above and below; title, seek bar and controls stay together.
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+        }
 
-            // 2. SQUARE ALBUM COVER: full content width, unless the screen is too short for that
-            // plus the ~400dp of title, seek bar, controls and Up next below it.
-            val coverSize = (maxW.coerceAtMost(520.dp) - 40.dp)
-                .coerceAtMost(maxH - 400.dp)
-                .coerceAtLeast(140.dp)
+        val coverBlock: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { coverSize ->
             Box(
                 modifier = Modifier
                     .size(coverSize)
@@ -581,8 +576,9 @@ fun MainPlayerScreen(
                     }
             }
 
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+        }
 
+        val infoBlock: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
             // 3. TITLE, ARTIST · ALBUM AND FAVOURITE (or how to start, when nothing's loaded)
             if (currentTrack == null) NothingPlayingPrompt(viewModel) else Column(
                 modifier = Modifier.fillMaxWidth()
@@ -766,6 +762,55 @@ fun MainPlayerScreen(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        if (!landscape) {
+            Column(
+                modifier = contentWidthModifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // 1. TOP APP BAR
+                topBar()
+
+                // This gap, the one under the cover and the one above Up next stretch equally, so the
+                // cover has the same space above and below; title, seek bar and controls stay together.
+                Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+
+                // 2. SQUARE ALBUM COVER: full content width, unless the screen is too short for that
+                // plus the ~400dp of title, seek bar, controls and Up next below it.
+            val coverSize = (maxW.coerceAtMost(520.dp) - 40.dp)
+                .coerceAtMost(maxH - 400.dp)
+                .coerceAtLeast(140.dp)
+                coverBlock(coverSize)
+
+                Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+
+                infoBlock()
+            }
+        } else {
+            val landscapeCover = (maxH - 32.dp).coerceAtMost(maxW * 0.42f).coerceAtLeast(120.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                coverBlock(landscapeCover)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    topBar()
+                    infoBlock()
+                }
+            }
         }
     }
 }
@@ -1394,7 +1439,7 @@ private fun FullscreenVideoPlayer(
             dismissButton = { TextButton(onClick = { showJumpToTime = false }) { Text("CANCEL") } }
         )
     }
-    BoxWithConstraints(
+    Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
@@ -1402,7 +1447,6 @@ private fun FullscreenVideoPlayer(
             // does the whole player keep out of the cutout.
             .then(if (displayUnderNotch) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))
     ) {
-        val isLandscape = maxWidth > maxHeight
         val showLocalVideo = !isCasting
         if (showLocalVideo) {
             VideoPlayerSurface(
@@ -1768,11 +1812,11 @@ private fun FullscreenVideoPlayer(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.30f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = if (isLandscape) 8.dp else 12.dp)
-                    .padding(top = if (isLandscape) 4.dp else 14.dp, bottom = 2.dp)
+                    .padding(horizontal = 12.dp)
+                    .padding(top = 14.dp, bottom = 4.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(if (isLandscape) 22.dp else 28.dp),
+                    modifier = Modifier.fillMaxWidth().height(28.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -1816,7 +1860,7 @@ private fun FullscreenVideoPlayer(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(Modifier.weight(1f)) {
-                        IconButton(onClick = { onToggleLock() }, modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)) {
+                        IconButton(onClick = { onToggleLock() }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.Lock, contentDescription = "Lock controls", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }
@@ -1824,7 +1868,7 @@ private fun FullscreenVideoPlayer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { interactionTick++; viewModel.skipToPrevious() }, modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)) {
+                        IconButton(onClick = { interactionTick++; viewModel.skipToPrevious() }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.SkipPrevious, contentDescription = "Previous video", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
                         IconButton(
@@ -1837,7 +1881,7 @@ private fun FullscreenVideoPlayer(
                                 seekDeltaMs = target - base
                                 seekTargetMs = target
                             },
-                            modifier = Modifier.size(if (isLandscape) 38.dp else 46.dp)
+                            modifier = Modifier.size(46.dp)
                         ) {
                             Icon(Icons.Default.Replay10, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(28.dp))
                         }
@@ -1935,10 +1979,11 @@ private fun FullscreenVideoPlayer(
 
         seekTargetMs?.let { target ->
             Surface(
-                modifier = Modifier.align(Alignment.Center),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)
-            ) {
+    modifier = Modifier.align(Alignment.Center),
+    shape = RoundedCornerShape(16.dp),
+    color = Color.Black.copy(alpha = 0.55f),
+    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+) {
                 Column(
                     modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally

@@ -1347,6 +1347,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.resetStats() }
     }
 
+    fun setGlassBubbles(value: String) {
+        viewModelScope.launch { settingsManager.setGlassBubbles(value) }
+    }
+
+    fun setGlassBubblesOn(enabled: Boolean) {
+        viewModelScope.launch { settingsManager.setGlassBubblesOn(enabled) }
+    }
+
+    fun setGlassIntensity(value: Int) {
+        viewModelScope.launch { settingsManager.setGlassIntensity(value) }
+    }
+
     fun setAccentMode(mode: AccentMode) {
         viewModelScope.launch {
             settingsManager.setAccentMode(mode)

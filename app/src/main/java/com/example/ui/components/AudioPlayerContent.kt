@@ -35,14 +35,11 @@ import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeDown
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -55,7 +52,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,7 +72,6 @@ import androidx.media3.common.Player
 import coil.compose.AsyncImage
 import com.example.data.artModel
 import com.example.data.model.Track
-import com.example.service.PlaybackService
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.PrimaryText
 import com.example.ui.theme.SecondaryText
@@ -111,7 +106,6 @@ fun AudioPlayerContent(
     var dragging by remember(track?.id) { mutableStateOf(false) }
     var dragFraction by remember(track?.id) { mutableFloatStateOf(0f) }
     var showMenu by remember { mutableStateOf(false) }
-    var volume by remember { mutableFloatStateOf(PlaybackService.instance?.player?.volume ?: 1f) }
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(Color(0xFF211D16))
@@ -162,38 +156,30 @@ fun AudioPlayerContent(
                         color = PrimaryText,
                         fontWeight = FontWeight.Bold
                     )
-                    Box {
-                        IconButton(onClick = { viewModel.navigateTo(Screen.QUEUE) }) {
-                            Icon(Icons.Default.QueueMusic, contentDescription = "Queue", tint = PrimaryText)
-                        }
-                        IconButton(
-                            onClick = { showMenu = true },
-                            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 34.dp).size(34.dp)
-                        ) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
-                        }
-                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(text = { Text("Song info") }, onClick = {
-                                showMenu = false
-                                onShowSongInfo()
-                            })
-                            DropdownMenuItem(text = { Text("Equalizer") }, onClick = {
-                                showMenu = false
-                                viewModel.openEqualizer()
-                            })
-                            DropdownMenuItem(text = { Text("Sleep timer") }, onClick = {
-                                showMenu = false
-                                viewModel.openSleepTimer()
-                            })
-                            DropdownMenuItem(text = { Text("Add to playlist") }, onClick = {
-                                showMenu = false
-                                track?.let(viewModel::setTrackToAddToPlaylist)
-                            })
-                            DropdownMenuItem(text = { Text("Browse library") }, onClick = {
-                                showMenu = false
-                                viewModel.navigateTo(Screen.LIBRARY)
-                            })
-                        }
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                    }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        DropdownMenuItem(text = { Text("Song info") }, onClick = {
+                            showMenu = false
+                            onShowSongInfo()
+                        })
+                        DropdownMenuItem(text = { Text("Equalizer") }, onClick = {
+                            showMenu = false
+                            viewModel.openEqualizer()
+                        })
+                        DropdownMenuItem(text = { Text("Sleep timer") }, onClick = {
+                            showMenu = false
+                            viewModel.openSleepTimer()
+                        })
+                        DropdownMenuItem(text = { Text("Add to playlist") }, onClick = {
+                            showMenu = false
+                            track?.let(viewModel::setTrackToAddToPlaylist)
+                        })
+                        DropdownMenuItem(text = { Text("Browse library") }, onClick = {
+                            showMenu = false
+                            viewModel.navigateTo(Screen.LIBRARY)
+                        })
                     }
                 }
 
@@ -212,28 +198,28 @@ fun AudioPlayerContent(
                         }
                     }
                 } else {
-                    // Artwork is the softly blurred full-screen canvas, matching the supplied reference.
+                    // Show the actual artwork for the current song, not only its blurred backdrop.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(if (landscape) 0.65f else 1f, fill = false)
-                            .heightIn(min = if (landscape) 90.dp else 160.dp, max = if (landscape) 150.dp else 430.dp),
+                            .heightIn(min = if (landscape) 100.dp else 220.dp, max = if (landscape) 180.dp else 360.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Crossfade(targetState = lyricsOpen, animationSpec = tween(220), label = "player-art-lyrics") { showLyrics ->
-                            if (showLyrics) {
-                                LyricsPanel(viewModel, Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = 0.26f)))
-                            } else {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Text(track.album.takeIf { it.isNotBlank() } ?: "MJ PLAYER", color = Color.White.copy(alpha = 0.84f), style = MaterialTheme.typography.labelLarge, letterSpacing = 2.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Spacer(Modifier.height(12.dp))
-                                    Text(track.title, color = Color.White, style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Medium, lineHeight = 54.sp), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
+                        if (lyricsOpen) {
+                            LyricsPanel(
+                                viewModel,
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                                    .background(Color.Black.copy(alpha = 0.24f))
+                            )
+                        } else {
+                            AsyncImage(
+                                model = track.artModel,
+                                contentDescription = "Artwork for ${track.title}",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                            )
                         }
                     }
 
@@ -242,11 +228,11 @@ fun AudioPlayerContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(track.title, color = PrimaryText, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(track.title, color = PrimaryText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title }).filterNotNull().joinToString(" · "),
                                 color = SecondaryText,
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.bodyMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -296,22 +282,6 @@ fun AudioPlayerContent(
                         TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.VolumeDown, contentDescription = "Volume down", tint = SecondaryText, modifier = Modifier.size(22.dp))
-                        Slider(
-                            value = volume.coerceIn(0f, 1f),
-                            onValueChange = {
-                                volume = it
-                                PlaybackService.instance?.player?.volume = it
-                            },
-                            modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
-                            colors = SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent, inactiveTrackColor = accent.copy(alpha = 0.25f))
-                        )
-                        Icon(Icons.Default.VolumeUp, contentDescription = "Volume up", tint = SecondaryText, modifier = Modifier.size(22.dp))
-                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
@@ -324,7 +294,7 @@ fun AudioPlayerContent(
                         PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }
                         val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
                         PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button") { viewModel.toggleRepeatMode() }
-                        PlayerUtilityButton(Icons.Default.Equalizer, "Equalizer", false, accent) { viewModel.openEqualizer() }
+
                     }
                 }
             }

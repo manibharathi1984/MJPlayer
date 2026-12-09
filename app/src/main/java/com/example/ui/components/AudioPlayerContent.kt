@@ -5,6 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
@@ -59,12 +62,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import kotlin.math.abs
+import kotlin.math.sin
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
@@ -274,20 +289,66 @@ fun AudioPlayerContent(
 
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
-                        Slider(
-                            value = fraction,
-                            onValueChange = { dragging = true; dragFraction = it },
-                            onValueChangeFinished = {
-                                viewModel.seekTo((dragFraction * total).toLong())
-                                dragging = false
-                            },
-                            modifier = Modifier.fillMaxWidth().height(32.dp).testTag("player_seek_slider"),
-                            colors = SliderDefaults.colors(
-                                thumbColor = accent,
-                                activeTrackColor = accent,
-                                inactiveTrackColor = accent.copy(alpha = 0.28f)
-                            )
+                        val waveformTransition = rememberInfiniteTransition(label = "audio_waveform")
+                        val waveformPhase by waveformTransition.animateFloat(
+                            initialValue = 0f,
+                            targetValue = (2.0 * Math.PI).toFloat(),
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 1100, easing = LinearEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "waveform_phase"
                         )
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(46.dp)
+                                .testTag("player_seek_slider")
+                                .pointerInput(total) {
+                                    detectTapGestures { tap ->
+                                        val next = (tap.x / size.width).coerceIn(0f, 1f)
+                                        dragFraction = next
+                                        viewModel.seekTo((next * total).toLong())
+                                    }
+                                }
+                                .pointerInput(total) {
+                                    detectDragGestures(
+                                        onDragStart = { offset ->
+                                            dragging = true
+                                            dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
+                                        },
+                                        onDrag = { change, _ ->
+                                            change.consume()
+                                            dragFraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                                        },
+                                        onDragEnd = {
+                                            viewModel.seekTo((dragFraction * total).toLong())
+                                            dragging = false
+                                        },
+                                        onDragCancel = { dragging = false }
+                                    )
+                                }
+                        ) {
+                            val progress = if (dragging) dragFraction else fraction
+                            val count =  72
+                            val gap = 3.dp.toPx()
+                            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(1.dp.toPx())
+                            val centerY = size.height / 2f
+                            val maxHeight = size.height * 0.88f
+                            for (i in 0 until count) {
+                                val normalized = i.toFloat() / (count - 1)
+                                val base = 0.18f + 0.82f * abs(sin(i * 0.57f))
+                                val pulse = if (isPlaying) 0.58f + 0.42f * abs(sin(i * 0.31f + waveformPhase)) else 0.72f
+                                val barHeight = (maxHeight * base * pulse).coerceAtLeast(3.dp.toPx())
+                                val x = i * (barWidth + gap)
+                                drawRoundRect(
+                                    color = if (normalized <= progress) accent else accent.copy(alpha = 0.28f),
+                                    topLeft = Offset(x, centerY - barHeight / 2f),
+                                    size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                                )
+                            }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
                             Surface(color = accent.copy(alpha = 0.14f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.38f))) {
@@ -347,10 +408,14 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background, border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.38f))) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
-        }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(26.dp))
+            .background(background)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
     }
 }
 

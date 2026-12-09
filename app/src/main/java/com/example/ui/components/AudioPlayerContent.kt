@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -118,15 +117,15 @@ fun AudioPlayerContent(
                     model = track.artModel,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().blur(34.dp)
+                    modifier = Modifier.fillMaxSize()
                 )
             }
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0f to Color(0xAA17150F),
-                        0.34f to Color(0xB51C1912),
-                        0.62f to Color(0xF21D1911),
+                        0f to Color(0x6617150F),
+                        0.34f to Color(0x991C1912),
+                        0.62f to Color(0xE21D1911),
                         1f to Color(0xFF17130D)
                     )
                 )
@@ -143,7 +142,7 @@ fun AudioPlayerContent(
                 verticalArrangement = if (landscape) Arrangement.Top else Arrangement.SpaceBetween
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -159,7 +158,7 @@ fun AudioPlayerContent(
                     ) {
                         Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
                     }
-                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, top = 14.dp)) {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                         }
@@ -228,17 +227,6 @@ fun AudioPlayerContent(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
-                            IconButton(
-                                onClick = { viewModel.toggleFavorite(track.id) },
-                                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
-                            ) {
-                                Icon(
-                                    if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = if (isFavorite) "Remove favourite" else "Add favourite",
-                                    tint = if (isFavorite) accent else Color.White,
-                                    modifier = Modifier.size(27.dp)
-                                )
-                            }
                             Column(
                                 modifier = Modifier.align(Alignment.BottomStart)
                                     .fillMaxWidth()
@@ -248,12 +236,13 @@ fun AudioPlayerContent(
                                             1f to Color.Black.copy(alpha = 0.78f)
                                         )
                                     )
-                                    .padding(horizontal = 18.dp, vertical = 16.dp)
+                                    .padding(horizontal = 18.dp, vertical = 22.dp)
                             ) {
                                 Text(
                                     track.title,
                                     color = Color.White,
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontSize = 27.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -262,7 +251,8 @@ fun AudioPlayerContent(
                                     listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title })
                                         .filterNotNull().joinToString(" · "),
                                     color = Color.White.copy(alpha = 0.82f),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontSize = 16.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -270,7 +260,7 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
                         Slider(
                             value = fraction,
@@ -312,17 +302,22 @@ fun AudioPlayerContent(
 
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
-                        PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }
-                        val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
-                        PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button") { viewModel.toggleRepeatMode() }
-
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }
+                            val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
+                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button") { viewModel.toggleRepeatMode() }
+                        }
+                        PlayerUtilityButton(
+                            if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            "Favorite", isFavorite, accent, "favorite_button"
+                        ) { track?.let { viewModel.toggleFavorite(it.id) } }
                     }
                 }
             }
@@ -358,10 +353,10 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = RoundedCornerShape(12.dp),
         color = if (active) accent.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.055f),
         border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.55f) else TerminalBorder),
-        modifier = Modifier.size(62.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+        modifier = Modifier.size(54.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(25.dp))

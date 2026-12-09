@@ -141,6 +141,25 @@ fun HomeScreen(viewModel: MainViewModel) {
             }
 
             item {
+                HomeSectionTitle("RECENTLY AUDIO", antique, "Open audio") {
+                    viewModel.navigateTo(Screen.AUDIO)
+                }
+            }
+            if (newestAudio.isEmpty()) {
+                item { EmptyHomePanel("No audio tracks found in your library", glass, border) }
+            } else {
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(newestAudio, key = { it.id }) { track ->
+                            RecentAudioCard(track, antique, glass, border) {
+                                viewModel.playTrack(track)
+                                viewModel.navigateTo(Screen.PLAYER)
+                            }
+                        }
+                    }
+                }
+            }
+            item {
                 HomeSectionTitle("RECENT VIDEO", antique, "See all") {
                     viewModel.navigateTo(Screen.VIDEO)
                 }
@@ -179,25 +198,6 @@ fun HomeScreen(viewModel: MainViewModel) {
                 }
             }
 
-            item {
-                HomeSectionTitle("RECENTLY AUDIO", antique, "Open audio") {
-                    viewModel.navigateTo(Screen.AUDIO)
-                }
-            }
-            if (newestAudio.isEmpty()) {
-                item { EmptyHomePanel("No audio tracks found in your library", glass, border) }
-            } else {
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(newestAudio, key = { it.id }) { track ->
-                            RecentAudioCard(track, antique, glass, border) {
-                                viewModel.playTrack(track)
-                                viewModel.navigateTo(Screen.PLAYER)
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

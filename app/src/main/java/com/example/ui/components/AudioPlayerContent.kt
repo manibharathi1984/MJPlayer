@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -107,90 +106,49 @@ fun AudioPlayerContent(
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF211D16))
+        modifier = Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0f to Color(0xFF211D16),
+                0.52f to Color(0xFF1D1911),
+                1f to Color(0xFF17130D)
+            )
+        )
     ) {
         val landscape = maxWidth > maxHeight
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
-            if (track != null) {
-                AsyncImage(
-                    model = track.artModel,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0f to Color(0x6617150F),
-                        0.34f to Color(0x991C1912),
-                        0.62f to Color(0xE21D1911),
-                        1f to Color(0xFF17130D)
-                    )
-                )
-            )
             Column(
                 modifier = Modifier
                     .width(panelWidth)
                     .align(Alignment.Center)
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
                     .then(if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(vertical = 0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (landscape) Arrangement.Top else Arrangement.SpaceBetween
             ) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        "Now Playing",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = PrimaryText,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                    IconButton(
-                        onClick = onOpenHome,
-                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
-                    ) {
-                        Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
-                    }
-                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, top = 14.dp)) {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false }
-                        ) {
-                            DropdownMenuItem(text = { Text("Song info") }, onClick = {
-                                showMenu = false
-                                onShowSongInfo()
-                            })
-                            DropdownMenuItem(text = { Text("Equalizer") }, onClick = {
-                                showMenu = false
-                                viewModel.openEqualizer()
-                            })
-                            DropdownMenuItem(text = { Text("Sleep timer") }, onClick = {
-                                showMenu = false
-                                viewModel.openSleepTimer()
-                            })
-                            DropdownMenuItem(text = { Text("Add to playlist") }, onClick = {
-                                showMenu = false
-                                track?.let(viewModel::setTrackToAddToPlaylist)
-                            })
-                            DropdownMenuItem(text = { Text("Browse library") }, onClick = {
-                                showMenu = false
-                                viewModel.navigateTo(Screen.LIBRARY)
-                            })
-                        }
-                    }
-                }
-
                 if (track == null) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(64.dp).windowInsetsPadding(WindowInsets.statusBars),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Now Playing", style = MaterialTheme.typography.titleLarge, color = PrimaryText, fontWeight = FontWeight.Bold)
+                        IconButton(onClick = onOpenHome, modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
+                            Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
+                        }
+                        Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                            }
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
+                                DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
+                                DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
+                                DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
+                            }
+                        }
+                    }
                     Column(
                         modifier = Modifier.weight(1f, fill = false).fillMaxWidth().padding(vertical = 36.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -256,6 +214,41 @@ fun AudioPlayerContent(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                            }
+                        }
+                        // Keep the artwork behind the punch-hole; place all three controls
+                        // below the status-bar/cutout inset, on top of the artwork.
+                        Box(
+                            modifier = Modifier.align(Alignment.TopCenter)
+                                .fillMaxWidth()
+                                .windowInsetsPadding(WindowInsets.statusBars)
+                                .height(64.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "Now Playing",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                            IconButton(
+                                onClick = onOpenHome,
+                                modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+                            ) {
+                                Icon(Icons.Default.Home, contentDescription = "Home", tint = Color.White)
+                            }
+                            Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                                IconButton(onClick = { showMenu = true }) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White)
+                                }
+                                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                    DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
+                                    DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
+                                    DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
+                                    DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
+                                    DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
+                                }
                             }
                         }
                     }

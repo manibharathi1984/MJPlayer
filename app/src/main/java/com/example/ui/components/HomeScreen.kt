@@ -122,18 +122,18 @@ fun HomeScreen(viewModel: MainViewModel) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ShortcutRow("Recently Played", "Playback history", Icons.Default.History, antique, glass, border, Modifier.weight(1f)) {
+                        ShortcutRow("Recently Played", Icons.Default.History, antique, glass, border, Modifier.weight(1f)) {
                             viewModel.navigateTo(Screen.HISTORY)
                         }
-                        ShortcutRow("Playlist", "Your collections", Icons.Default.PlaylistPlay, antique, glass, border, Modifier.weight(1f)) {
+                        ShortcutRow("Playlist", Icons.Default.PlaylistPlay, antique, glass, border, Modifier.weight(1f)) {
                             viewModel.navigateTo(Screen.PLAYLISTS)
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ShortcutRow("Favorites", "Liked tracks", Icons.Default.Favorite, antique, glass, border, Modifier.weight(1f)) {
+                        ShortcutRow("Favorites", Icons.Default.Favorite, antique, glass, border, Modifier.weight(1f)) {
                             viewModel.navigateTo(Screen.FAVORITES)
                         }
-                        ShortcutRow("Statistics", "Your listening insights", Icons.Default.BarChart, antique, glass, border, Modifier.weight(1f)) {
+                        ShortcutRow("Statistics", Icons.Default.BarChart, antique, glass, border, Modifier.weight(1f)) {
                             viewModel.navigateTo(Screen.STATS)
                         }
                     }
@@ -217,7 +217,7 @@ private fun HomeSectionTitle(title: String, accent: Color, action: String? = nul
 
 @Composable
 private fun LibraryTile(
-    title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: Color, glass: Color, border: Color, modifier: Modifier, onClick: () -> Unit
 ) {
     Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(23.dp),
@@ -252,7 +252,6 @@ private fun ShortcutRow(
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Text(subtitle, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.54f), fontSize = 10.sp)
             }
             Text("›", color = accent, fontSize = 23.sp)
         }

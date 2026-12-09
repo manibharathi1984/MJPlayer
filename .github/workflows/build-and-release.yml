@@ -13,6 +13,8 @@ on:
         type: boolean
         default: false
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
@@ -46,8 +48,10 @@ jobs:
       - name: Install Android SDK components
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-37" "platform-tools" "build-tools;36.0.0"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-37" "platform-tools" "build-tools;36.0.0"
 
       - name: Validate release signing secrets
         env:
@@ -82,8 +86,10 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             VERSION="${GIT_REF_NAME#v}"
-          else
+          elif [[ -n "$INPUT_TAG" ]]; then
             VERSION="$INPUT_TAG"
+          else
+            VERSION="0.0.${GITHUB_RUN_NUMBER}"
           fi
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || {
             echo "::error::Invalid version '$VERSION'. Use semantic versioning such as 1.0.0."
@@ -139,7 +145,7 @@ jobs:
           name: MJPlayer v${{ steps.version.outputs.name }}
           files: release-output/*
           draft: false
-          prerelease: ${{ inputs.prerelease || false }}
+          prerelease: ${{ inputs.prerelease || github.ref == 'refs/heads/main' }}
           generate_release_notes: true
           body: |
             ## MJPlayer v${{ steps.version.outputs.name }}

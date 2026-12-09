@@ -69,6 +69,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
@@ -264,7 +265,7 @@ fun AudioPlayerContent(
                                 viewModel.seekTo((dragFraction * total).toLong())
                                 dragging = false
                             },
-                            modifier = Modifier.fillMaxWidth().height(32.dp),
+                            modifier = Modifier.fillMaxWidth().height(32.dp).testTag("player_seek_slider"),
                             colors = SliderDefaults.colors(
                                 thumbColor = accent,
                                 activeTrackColor = accent,
@@ -290,9 +291,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.45f).height(84.dp), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.45f).height(84.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
                     }
 
                     Row(
@@ -317,12 +318,12 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent) {
+                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
-                        PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent) { viewModel.toggleShuffle() }
+                        PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }
                         val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
-                        PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent) { viewModel.toggleRepeatMode() }
+                        PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button") { viewModel.toggleRepeatMode() }
                         PlayerUtilityButton(Icons.Default.Equalizer, "Equalizer", false, accent) { viewModel.openEqualizer() }
                     }
                 }
@@ -354,11 +355,13 @@ private fun PlayerUtilityButton(
     description: String,
     active: Boolean,
     accent: Color,
+    testTag: String,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
+        modifier = Modifier.testTag(testTag),
         color = if (active) accent.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.055f),
         border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.55f) else TerminalBorder),
         modifier = Modifier.size(62.dp)

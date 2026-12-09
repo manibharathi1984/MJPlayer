@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -119,10 +121,23 @@ fun LibraryScreen(
     val folderAccessError by viewModel.folderAccessError.collectAsState()
     val selectedFolderName by viewModel.selectedFolderName.collectAsState()
     val accent = LocalAccentColor.current
+    val folderPlaylists by viewModel.folderPlaylists.collectAsState()
+    var folderMode by remember(title) { mutableStateOf(false) }
+    var selectedFolder by remember(title) { mutableStateOf<String?>(null) }
 
-    val tracks = if (tracksOverride == null) audioTracksForLibrary(filteredTracks) else remember(tracksOverride, searchQuery, sortOrder) {
+    val mediaFolders = remember(folderPlaylists, tracksOverride) {
+        folderPlaylists.mapNotNull { (name, folderTracks) ->
+            val matching = folderTracks.filter { if (tracksOverride != null) it.isVideo else !it.isVideo }
+            if (matching.isEmpty()) null else name to matching
+        }
+    }
+    val allMediaTracks = if (tracksOverride == null) audioTracksForLibrary(filteredTracks) else remember(tracksOverride, searchQuery, sortOrder) {
         searchAndSort(tracksOverride, searchQuery, sortOrder)
     }
+    val folderTracks = mediaFolders.firstOrNull { it.first == selectedFolder }?.second.orEmpty()
+    val tracks = if (folderMode && selectedFolder != null) {
+        searchAndSort(folderTracks, searchQuery, sortOrder)
+    } else allMediaTracks
     var showSortMenu by remember { mutableStateOf(false) }
     val persistedGridView by viewModel.listGridView(title).collectAsState(initial = false)
     var gridView by remember(title) { mutableStateOf(false) }
@@ -149,7 +164,7 @@ fun LibraryScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
-                    onClick = onBack,
+                    onClick = { if (folderMode && selectedFolder != null) selectedFolder = null else onBack() },
                     modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Icon(
@@ -161,7 +176,7 @@ fun LibraryScreen(
                 Spacer(modifier = Modifier.width(4.dp))
                 Column {
                     Text(
-                        text = title,
+                        text = selectedFolder ?: title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryText
@@ -299,8 +314,41 @@ fun LibraryScreen(
             shape = RoundedCornerShape(8.dp)
         )
 
+        // Switch between the complete library list and browsing folders.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = { folderMode = false; selectedFolder = null },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (!folderMode) accent else TerminalRaisedPanel,
+                    contentColor = if (!folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
+                ),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Icon(Icons.Default.ViewList, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("List")
+            }
+            Button(
+                onClick = { folderMode = true; selectedFolder = null },
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (folderMode) accent else TerminalRaisedPanel,
+                    contentColor = if (folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
+                ),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Folders")
+            }
+        }
+
         // PLAY ALL / SHUFFLE ALL BAR
-        if (tracks.isNotEmpty()) {
+        if (tracks.isNotEmpty() && !(folderMode && selectedFolder == null)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -356,8 +404,65 @@ fun LibraryScreen(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // TRACK LIST
-        if (tracks.isEmpty()) {
+        // FOLDER BROWSER: choose a folder first, then show only its media files.
+        if (folderMode && selectedFolder == null) {
+            if (mediaFolders.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("No folders found in this library", color = MutedText)
+                }
+            } else if (isLandscape) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    mediaFolders.forEach { (folderName, folderItems) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(TerminalRaisedPanel)
+                                .clickable { selectedFolder = folderName }
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Folder, contentDescription = null, tint = accent)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(folderName, color = PrimaryText, fontWeight = FontWeight.SemiBold)
+                                Text("${folderItems.size} ${if (tracksOverride != null) "videos" else "tracks"}", color = MutedText, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Open folder", tint = MutedText)
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    itemsIndexed(mediaFolders, key = { _, item -> item.first }) { _, (folderName, folderItems) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(TerminalRaisedPanel)
+                                .clickable { selectedFolder = folderName }
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Folder, contentDescription = null, tint = accent)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(folderName, color = PrimaryText, fontWeight = FontWeight.SemiBold)
+                                Text("${folderItems.size} ${if (tracksOverride != null) "videos" else "tracks"}", color = MutedText, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Open folder", tint = MutedText)
+                        }
+                    }
+                }
+            }
+        } else if (tracks.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

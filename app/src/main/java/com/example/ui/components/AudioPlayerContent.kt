@@ -407,14 +407,10 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(26.dp))
-            .background(background)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background, border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.38f))) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
+        }
     }
 }
 

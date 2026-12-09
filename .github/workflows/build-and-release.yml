@@ -41,8 +41,13 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub-hosted Ubuntu runners already include Android command-line tools.
+      # Avoid setup-android@v3: its default "tools" package is obsolete and sdkmanager exits 1.
+      - name: Install Android SDK components
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "platform-tools" "build-tools;36.0.0"
 
       - name: Validate release signing secrets
         env:
@@ -76,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
+            VERSION="${GIT_REF_NAME#v}"
           else
             VERSION="$INPUT_TAG"
           fi

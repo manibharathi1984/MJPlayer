@@ -74,14 +74,14 @@ import com.example.ui.components.PlaylistsScreen
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
-import com.example.data.settings.AppThemeMode
 import com.example.ui.theme.MJPlayerTheme
-import com.example.ui.theme.GlassBackgroundPalette
 import com.example.ui.theme.TerminalBlack
 import com.example.ui.theme.TerminalRaisedPanel
 import com.example.ui.theme.TerminalSurfaceElevated
 import com.example.ui.theme.SecondaryText
 import com.example.ui.theme.LocalAccentColor
+import com.example.ui.theme.WarmIvory
+import com.example.data.settings.ThemeMode
 import androidx.compose.ui.unit.dp
 import com.example.service.PlaybackService
 import com.example.viewmodel.MainViewModel
@@ -390,23 +390,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
             val appSettings by viewModel.settings.collectAsState()
-            val glassEnabled = appSettings.appThemeMode == AppThemeMode.GLASS_BACKGROUND
-            val glassColor = GlassBackgroundPalette
-                .getOrElse(appSettings.glassBackgroundColorIndex) { GlassBackgroundPalette.first() }
-                .color
+            val glassEnabled = appSettings.themeMode == ThemeMode.AUTO_MEDIA
+            val accent = if (glassEnabled) activeAccent else WarmIvory
+            val glassColor = activeAccent
 
-            MJPlayerTheme(accentColor = activeAccent, glassBackground = glassEnabled) {
+            MJPlayerTheme(accentColor = accent, glassBackground = glassEnabled) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         if (glassEnabled) Color.Transparent else Color.Black
                     )
                 ) {
-                    // Keep MJPlayerApp at one stable composition position while switching themes.
-                    // This prevents the active Settings screen from being disposed and reset to Home.
-                    com.example.ui.theme.GlassBackground(
-                        color = glassColor,
-                        enabled = glassEnabled
-                    ) {
+                    // Keep the app in one stable composition position while changing colourways.
+                    com.example.ui.theme.GlassBackground(color = glassColor, enabled = glassEnabled) {
                         MJPlayerApp(viewModel = viewModel)
                     }
                 }
@@ -419,6 +414,11 @@ class MainActivity : ComponentActivity() {
 fun MJPlayerApp(viewModel: MainViewModel) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentScreen by viewModel.currentScreen.collectAsState()
+    val appSettings by viewModel.settings.collectAsState()
+    val activeAccent by viewModel.activeAccentColor.collectAsState()
+    val autoMediaTheme = appSettings.themeMode == ThemeMode.AUTO_MEDIA
+    val navigationSurface = if (autoMediaTheme) activeAccent.copy(alpha = 0.18f) else TerminalRaisedPanel
+    val navigationIndicator = if (autoMediaTheme) activeAccent.copy(alpha = 0.28f) else TerminalSurfaceElevated
     val currentTrack by viewModel.currentTrack.collectAsState()
     val isEqOpen by viewModel.isEqualizerOpen.collectAsState()
     val isSleepTimerOpen by viewModel.isSleepTimerOpen.collectAsState()
@@ -447,8 +447,8 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         currentScreen != Screen.PLAYLIST_DETAIL
 
     Scaffold(
-        modifier = Modifier.fillMaxSize().background(TerminalBlack),
-        containerColor = TerminalBlack,
+        modifier = Modifier.fillMaxSize().background(if (autoMediaTheme) Color.Transparent else TerminalBlack),
+        containerColor = if (autoMediaTheme) Color.Transparent else TerminalBlack,
         // Video owns the full physical display; its own overlay applies safe insets
         // while the TextureView remains free to draw under the camera cutout.
         contentWindowInsets = if (currentTrack?.isVideo == true &&
@@ -459,7 +459,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         },
         bottomBar = {
             if (showBottomNav && !isLandscape) {
-                NavigationBar(containerColor = TerminalRaisedPanel, tonalElevation = 0.dp) {
+                NavigationBar(containerColor = navigationSurface, tonalElevation = 0.dp) {
                     val tabs = listOf(
                         Triple(Screen.HOME, Icons.Default.Home, "Home"),
                         Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
@@ -487,7 +487,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = LocalAccentColor.current,
                                 selectedTextColor = LocalAccentColor.current,
-                                indicatorColor = TerminalSurfaceElevated,
+                                indicatorColor = navigationIndicator,
                                 unselectedIconColor = SecondaryText,
                                 unselectedTextColor = SecondaryText
                             )
@@ -505,7 +505,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                     Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
                     Triple(Screen.SETTINGS, Icons.Default.Settings, "Settings")
                 )
-                NavigationRail(containerColor = TerminalRaisedPanel) {
+                NavigationRail(containerColor = Color.Transparent) {
                     tabs.forEach { (screen, icon, label) ->
                         val selected = currentScreen == screen ||
                             (screen == Screen.AUDIO && currentScreen == Screen.LIBRARY) ||
@@ -527,7 +527,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = LocalAccentColor.current,
                                 selectedTextColor = LocalAccentColor.current,
-                                indicatorColor = TerminalSurfaceElevated,
+                                indicatorColor = navigationIndicator,
                                 unselectedIconColor = SecondaryText,
                                 unselectedTextColor = SecondaryText
                             )

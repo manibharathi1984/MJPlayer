@@ -738,10 +738,31 @@ class MusicRepository(private val context: Context) {
                 val mmr = MediaMetadataRetriever()
                 try {
                     mmr.setDataSource(context, Uri.parse(track.contentUri))
-                    val artBytes = mmr.embeddedPicture
-                    if (artBytes != null) {
-                        bitmap = decodeSampled { opts ->
-                            BitmapFactory.decodeByteArray(artBytes, 0, artBytes.size, opts)
+                    // Videos use a frame from the actual video as their palette source;
+                    // audio continues to use embedded album artwork.
+                    if (track.isVideo) {
+                        val frame = mmr.getFrameAtTime(
+                            1_000_000L,
+                            MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                        )
+                        if (frame != null) {
+                            val scale = minOf(1f, 320f / maxOf(frame.width, frame.height).coerceAtLeast(1))
+                            bitmap = if (scale < 1f) {
+                                Bitmap.createScaledBitmap(
+                                    frame,
+                                    (frame.width * scale).toInt().coerceAtLeast(1),
+                                    (frame.height * scale).toInt().coerceAtLeast(1),
+                                    true
+                                ).also { scaled -> if (scaled !== frame) frame.recycle() }
+                            } else frame
+                        }
+                    }
+                    if (bitmap == null) {
+                        val artBytes = mmr.embeddedPicture
+                        if (artBytes != null) {
+                            bitmap = decodeSampled { opts ->
+                                BitmapFactory.decodeByteArray(artBytes, 0, artBytes.size, opts)
+                            }
                         }
                     }
                 } finally {

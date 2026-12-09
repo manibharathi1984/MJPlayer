@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.settings.AppThemeMode
 import com.example.data.settings.AccentMode
+import com.example.data.settings.ThemeMode
 import com.example.ui.theme.CelestialCyan
 import com.example.ui.theme.RoyalBlue
 import com.example.ui.theme.ElectricPurple
@@ -113,7 +114,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(TerminalBlack)
+            .background(if (settings.themeMode == ThemeMode.AUTO_MEDIA) Color.Transparent else TerminalBlack)
             .padding(vertical = 8.dp)
     ) {
         Row(
@@ -163,171 +164,55 @@ fun SettingsScreen(
         ) {
 
         if (shows(SettingsSection.APPEARANCE)) {
-        SettingsSectionHeader(title = "APP THEME")
-        Spacer(modifier = Modifier.height(8.dp))
+        SettingsSectionHeader(title = "THEME")
+        Text(
+            text = "Choose how MJ Player colours its glass background, icons and controls.",
+            style = MaterialTheme.typography.bodySmall,
+            color = SecondaryText,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
 
         listOf(
-            AppThemeMode.ACCENT_COLOR to "Accent Color Theme",
-            AppThemeMode.GLASS_BACKGROUND to "Glass Background Theme"
-        ).forEach { (mode, label) ->
-            val selected = settings.appThemeMode == mode
+            ThemeMode.DARK to "Dark",
+            ThemeMode.AUTO_MEDIA to "Auto — Song / Video artwork"
+        ).forEach { (mode, title) ->
+            val selected = settings.themeMode == mode
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = TerminalRaisedPanel,
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent else TerminalBorder),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    .clickable { viewModel.setAppThemeMode(mode) }
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PrimaryText,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-                    )
-                    if (selected) {
-                        Icon(Icons.Default.Check, contentDescription = "Selected", tint = accent, modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        if (settings.appThemeMode == AppThemeMode.ACCENT_COLOR) {
-        SettingsSectionHeader(title = "ACCENT COLOR")
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        val accentOptions = listOf(
-            Triple(AccentMode.DYNAMIC_COVER, "Dynamic (From Album Art)", accent),
-            Triple(AccentMode.WARM_IVORY, "Warm Ivory (Default)", WarmIvory),
-            Triple(AccentMode.TERMINAL_GREEN, "Terminal Emerald", TerminalGreen),
-            Triple(AccentMode.AMBER_GLOW, "Amber Glow", TerminalAmber),
-            Triple(AccentMode.CYAN_PULSE, "Celestial Cyan", CelestialCyan),
-            Triple(AccentMode.MOON_WHITE, "Moon White", MoonWhite),
-            Triple(AccentMode.ROYAL_BLUE, "Royal Blue", RoyalBlue),
-            Triple(AccentMode.ELECTRIC_PURPLE, "Electric Purple", ElectricPurple),
-            Triple(AccentMode.HOT_PINK, "Hot Pink", HotPink),
-            Triple(AccentMode.SUNSET_ORANGE, "Sunset Orange", SunsetOrange),
-            Triple(AccentMode.LIME_POP, "Lime Pop", LimePop),
-            Triple(AccentMode.OCEAN_TEAL, "Ocean Teal", OceanTeal),
-            Triple(AccentMode.DEEP_RED, "Deep Red", DeepRed),
-            Triple(AccentMode.SKY_BLUE, "Sky Blue", SkyBlue),
-            Triple(AccentMode.GRAPE, "Grape", Grape),
-            Triple(AccentMode.GOLD, "Gold", Gold)
-        ) + listOfNotNull(
-            // Wallpaper colours only exist on Android 12+.
-            Triple(AccentMode.SYSTEM, "System (Wallpaper)", viewModel.systemAccentColor())
-                .takeIf { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S }
-        )
-
-        accentOptions.forEach { (mode, label, color) ->
-            val isSelected = settings.accentMode == mode
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = TerminalRaisedPanel,
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (isSelected) color else TerminalBorder
+                    if (selected) 2.dp else 1.dp,
+                    if (selected) accent else TerminalBorder
                 ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp)
-                    .clickable { viewModel.setAccentMode(mode) }
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                    .clickable { viewModel.setThemeMode(mode) }
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .background(color)
-                                .border(1.dp, TerminalBorder, CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = label,
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = title,
                             color = PrimaryText,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        )
+                        Text(
+                            text = if (mode == ThemeMode.DARK)
+                                "Keep the app black with a fixed ivory accent"
+                            else
+                                "Match the glass background and accents to the currently playing song or video",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SecondaryText
                         )
                     }
-
-                    if (isSelected) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
-                            tint = color,
-                            modifier = Modifier.size(18.dp)
-                        )
+                    if (selected) {
+                        Icon(Icons.Default.Check, contentDescription = "Selected", tint = accent, modifier = Modifier.size(20.dp))
                     }
                 }
             }
         }
-        } else {
-            SettingsSectionHeader(title = "GLASS BACKGROUND PALETTE")
-            Text(
-                text = "Choose one of 20 colours for your glass background.",
-                style = MaterialTheme.typography.bodySmall,
-                color = SecondaryText,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-            )
-            GlassBackgroundPalette.chunked(4).forEachIndexed { rowIndex, paletteRow ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    paletteRow.forEachIndexed { columnIndex, option ->
-                        val index = rowIndex * 4 + columnIndex
-                        val selected = settings.glassBackgroundColorIndex == index
-                        Column(
-                            modifier = Modifier.weight(1f).clickable {
-                                viewModel.setGlassBackgroundColor(index)
-                            },
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(option.color)
-                                    .border(
-                                        width = if (selected) 3.dp else 1.dp,
-                                        color = if (selected) accent else TerminalBorder,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (selected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = "Selected",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Text(
-                                text = option.name,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (selected) accent else SecondaryText,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         }
 
         if (shows(SettingsSection.PLAYBACK)) {

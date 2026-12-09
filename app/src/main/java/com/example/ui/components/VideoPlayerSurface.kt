@@ -70,7 +70,7 @@ fun VideoPlayerSurface(
         modifier = modifier
             .fillMaxSize()
             .keepScreenOn()
-            .background(TerminalBlack),
+            .background(androidx.compose.ui.graphics.Color.Black),
         factory = { context ->
             // Use a TextureView for fullscreen video. SurfaceView is Media3's default, but its
             // separate surface can be clipped at a punch-hole display cutout even when the

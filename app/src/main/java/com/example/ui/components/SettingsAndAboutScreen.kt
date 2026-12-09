@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -234,6 +235,114 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        SettingsSectionHeader(title = "GLASS BACKGROUND")
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsToggleRow(
+            title = "Background Bubbles",
+            subtitle = "Soft coloured glow behind the glass panels",
+            checked = settings.glassBubblesOn,
+            onCheckedChange = { viewModel.setGlassBubblesOn(it) },
+            accentColor = accent
+        )
+        if (settings.glassBubblesOn) {
+            val bubbleColors = com.example.ui.theme.parseGlassBubbles(settings.glassBubbles)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "PRESETS",
+                style = MaterialTheme.typography.labelSmall,
+                color = MutedText,
+                letterSpacing = 1.2.sp,
+                fontFamily = FontFamily.Monospace
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                com.example.ui.theme.GlassPresets.forEach { preset ->
+                    val selected = bubbleColors == preset.bubbles
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = TerminalRaisedPanel,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent else TerminalBorder),
+                        modifier = Modifier.clickable {
+                            viewModel.setGlassBubbles(com.example.ui.theme.formatGlassBubbles(preset.bubbles))
+                        }
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                preset.bubbles.forEach { c ->
+                                    Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(c))
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = preset.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = PrimaryText,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+            }
+            bubbleColors.forEachIndexed { index, current ->
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = "BUBBLE ${index + 1}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MutedText,
+                    letterSpacing = 1.2.sp,
+                    fontFamily = FontFamily.Monospace
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    com.example.ui.theme.GlassSwatches.forEach { swatch ->
+                        val chosen = swatch == current
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(swatch)
+                                .border(if (chosen) 3.dp else 1.dp, if (chosen) PrimaryText else TerminalBorder, CircleShape)
+                                .clickable {
+                                    val updated = bubbleColors.toMutableList().also { it[index] = swatch }
+                                    viewModel.setGlassBubbles(com.example.ui.theme.formatGlassBubbles(updated))
+                                }
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "GLOW STRENGTH",
+                style = MaterialTheme.typography.labelSmall,
+                color = MutedText,
+                letterSpacing = 1.2.sp,
+                fontFamily = FontFamily.Monospace
+            )
+            val strength = androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableFloatStateOf(settings.glassIntensity.toFloat())
+            }
+            Slider(
+                value = strength.floatValue,
+                onValueChange = { strength.floatValue = it },
+                onValueChangeFinished = { viewModel.setGlassIntensity(strength.floatValue.toInt()) },
+                valueRange = 20f..100f,
+                colors = androidx.compose.material3.SliderDefaults.colors(
+                    thumbColor = accent,
+                    activeTrackColor = accent
+                )
+            )
         }
 
         }

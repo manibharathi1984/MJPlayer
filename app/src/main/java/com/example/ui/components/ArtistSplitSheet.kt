@@ -41,6 +41,7 @@ import com.example.ui.theme.PrimaryText
 import com.example.ui.theme.TerminalBlack
 import com.example.ui.theme.TerminalBorder
 import com.example.ui.theme.TerminalRaisedPanel
+import com.example.ui.theme.TerminalSurfaceElevated
 import com.example.ui.theme.buttonContentColorFor
 import com.example.viewmodel.MainViewModel
 
@@ -57,7 +58,7 @@ fun ArtistSplitSheet(viewModel: MainViewModel, artist: String, tags: List<String
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = TerminalRaisedPanel
+        containerColor = TerminalSurfaceElevated
     ) {
         Column(
             modifier = Modifier

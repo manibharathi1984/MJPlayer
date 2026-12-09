@@ -88,6 +88,10 @@ data class PlayerSettings(
     val videoBackgroundMode: Int = 0, // 0=stop video, 1=audio only, 2=keep video service alive
     val videoOrientationMode: Int = 0, // 0=sensor, 1=landscape, 2=portrait, 3=reverse landscape
     val videoControlLayout: Int = 0, // 0=standard, 1=compact
+    // Glass theme: the three glow bubbles behind the app ("RRGGBB,RRGGBB,RRGGBB"), on/off, strength 20..100.
+    val glassBubbles: String = "7F77DD,D4537E,1D9E75",
+    val glassBubblesOn: Boolean = true,
+    val glassIntensity: Int = 60,
 ) {
     val artistRules: ArtistSplitRules get() = ArtistSplitRules(splitArtistCommas, artistSplits)
 }
@@ -136,6 +140,9 @@ class SettingsManager(private val context: Context) {
         val KEY_VIDEO_BACKGROUND_MODE = intPreferencesKey("video_background_mode")
         val KEY_VIDEO_ORIENTATION_MODE = intPreferencesKey("video_orientation_mode")
         val KEY_VIDEO_CONTROL_LAYOUT = intPreferencesKey("video_control_layout")
+        val KEY_GLASS_BUBBLES = stringPreferencesKey("glass_bubbles")
+        val KEY_GLASS_BUBBLES_ON = booleanPreferencesKey("glass_bubbles_on")
+        val KEY_GLASS_INTENSITY = intPreferencesKey("glass_intensity")
     }
 
     val settingsFlow: Flow<PlayerSettings> = context.dataStore.data.map { prefs ->
@@ -181,6 +188,9 @@ class SettingsManager(private val context: Context) {
             videoBackgroundMode = (prefs[KEY_VIDEO_BACKGROUND_MODE] ?: 0).coerceIn(0, 2),
             videoOrientationMode = (prefs[KEY_VIDEO_ORIENTATION_MODE] ?: 0).coerceIn(0, 3),
             videoControlLayout = (prefs[KEY_VIDEO_CONTROL_LAYOUT] ?: 0).coerceIn(0, 1),
+            glassBubbles = prefs[KEY_GLASS_BUBBLES] ?: "7F77DD,D4537E,1D9E75",
+            glassBubblesOn = prefs[KEY_GLASS_BUBBLES_ON] ?: true,
+            glassIntensity = (prefs[KEY_GLASS_INTENSITY] ?: 60).coerceIn(20, 100),
         )
     }
 
@@ -195,6 +205,18 @@ class SettingsManager(private val context: Context) {
             prefs[KEY_ARTIST_SPLITS] = others.toSet() +
                 listOfNotNull(splits?.let { s -> tag + FIX_MARK + s.joinToString("") { if (it) "1" else "0" } })
         }
+    }
+
+    suspend fun setGlassBubbles(value: String) {
+        context.dataStore.edit { it[KEY_GLASS_BUBBLES] = value }
+    }
+
+    suspend fun setGlassBubblesOn(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_GLASS_BUBBLES_ON] = enabled }
+    }
+
+    suspend fun setGlassIntensity(value: Int) {
+        context.dataStore.edit { it[KEY_GLASS_INTENSITY] = value.coerceIn(20, 100) }
     }
 
     suspend fun setAccentMode(mode: AccentMode) {

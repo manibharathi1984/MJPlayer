@@ -3,17 +3,21 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-// Permanent true-black canvas with neutral smoked-glass surfaces.
-val TerminalBlack = Color(0xFF000000)
-val TerminalRaisedPanel = Color(0xCC171719)
-val TerminalSurfaceElevated = Color(0xE6202023)
-val TerminalSurfaceHighlight = Color(0xF02A2A2E)
+// Glass theme. The app draws a coloured glow (GlassBackground) behind everything, so screens stay
+// transparent and cards are frosted-glass panels. Dialogs and sheets are near-opaque tinted glass
+// so their text stays readable. Video keeps its own pure black (see VideoPlayerSurface).
+val TerminalBlack = Color(0x00000000)
+val TerminalRaisedPanel = Color(0x26FFFFFF)
+val TerminalSurfaceElevated = Color(0xF2221B44)
+val TerminalSurfaceHighlight = Color(0x3DFFFFFF)
+val GlassBase = Color(0xFF0B0820)
+val GlassPopup = Color(0xF2221B44)
 
 // Neutral default accent; user-selected accent colours remain independent highlights.
 val WarmIvory = Color(0xFFE6E6EB)
 val MutedText = Color(0xFFA6A6AE)
 val SubduedText = Color(0xFF777780)
-val TerminalBorder = Color(0x38FFFFFF)
+val TerminalBorder = Color(0x47FFFFFF)
 val PrimaryText = Color(0xFFFFFFFF)
 val SecondaryText = Color(0xFFD0D0D6)
 

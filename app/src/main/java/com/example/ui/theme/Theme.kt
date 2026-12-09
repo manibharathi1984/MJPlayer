@@ -16,8 +16,8 @@ fun MJPlayerTheme(
     accentColor: Color = WarmIvory,
     content: @Composable () -> Unit
 ) {
-    // MJ Player stays in a true-black appearance. The selected accent is used only
-    // for highlights and controls; it never recolors the app background or surfaces.
+    // Glass appearance: transparent screens over GlassBackground, frosted panels. The selected
+    // accent is used only for highlights and controls.
     val colors = darkColorScheme(
         primary = accentColor,
         onPrimary = buttonContentColorFor(accentColor),
@@ -31,13 +31,14 @@ fun MJPlayerTheme(
         onTertiary = Color(0xFF000000),
         background = TerminalBlack,
         onBackground = PrimaryText,
-        surface = Color(0xFF101012),
+        surface = Color(0x1AFFFFFF),
         onSurface = PrimaryText,
         surfaceVariant = TerminalRaisedPanel,
         onSurfaceVariant = SecondaryText,
-        surfaceContainer = TerminalRaisedPanel,
-        surfaceContainerHigh = TerminalSurfaceElevated,
-        surfaceContainerHighest = TerminalSurfaceHighlight,
+        surfaceContainerLow = GlassPopup,
+        surfaceContainer = GlassPopup,
+        surfaceContainerHigh = GlassPopup,
+        surfaceContainerHighest = GlassPopup,
         outline = TerminalBorder,
         outlineVariant = TerminalBorder.copy(alpha = 0.6f),
         error = Color(0xFFE05D52),

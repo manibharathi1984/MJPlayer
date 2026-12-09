@@ -104,7 +104,7 @@ fun AudioPlayerContent(
     val duration by viewModel.durationMs.collectAsState()
     val total = (duration.takeIf { it > 0L } ?: track?.durationMs ?: 0L).coerceAtLeast(0L)
     var dragging by remember(track?.id) { mutableStateOf(false) }
-    var dragFraction by remember(track?.id) { mutableFloatStateOf(0f) }
+    var dragFraction by remember(track?.id) { mutableStateOf(0f) }
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
@@ -207,17 +207,19 @@ fun AudioPlayerContent(
                         contentAlignment = Alignment.Center
                     ) {
                         if (lyricsOpen) {
-                            LyricsPanel(
-                                viewModel,
-                                Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                            Box(
+                                modifier = Modifier.fillMaxSize()
+                                    .clip(RoundedCornerShape(18.dp))
                                     .background(Color.Black.copy(alpha = 0.24f))
-                            )
+                            ) {
+                                LyricsPanel(viewModel, Modifier.fillMaxSize())
+                            }
                         } else {
                             AsyncImage(
                                 model = track.artModel,
                                 contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp)
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                                     .clip(RoundedCornerShape(18.dp))
                             )
                         }

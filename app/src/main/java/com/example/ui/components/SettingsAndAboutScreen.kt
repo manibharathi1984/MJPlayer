@@ -76,6 +76,7 @@ import com.example.ui.theme.DeepRed
 import com.example.ui.theme.SkyBlue
 import com.example.ui.theme.Grape
 import com.example.ui.theme.Gold
+import com.example.ui.theme.GlassBackgroundPalette
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.MoonWhite
 import com.example.ui.theme.MutedText
@@ -272,12 +273,59 @@ fun SettingsScreen(
             }
         }
         } else {
+            SettingsSectionHeader(title = "GLASS BACKGROUND PALETTE")
             Text(
-                text = "Glass Background Theme is active. The app uses a frosted dark background with soft coloured glow effects.",
+                text = "Choose one of 20 colours for your glass background.",
                 style = MaterialTheme.typography.bodySmall,
                 color = SecondaryText,
-                modifier = Modifier.padding(vertical = 10.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
             )
+            GlassBackgroundPalette.chunked(4).forEachIndexed { rowIndex, paletteRow ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    paletteRow.forEachIndexed { columnIndex, option ->
+                        val index = rowIndex * 4 + columnIndex
+                        val selected = settings.glassBackgroundColorIndex == index
+                        Column(
+                            modifier = Modifier.weight(1f).clickable {
+                                viewModel.setGlassBackgroundColor(index)
+                            },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(42.dp)
+                                    .clip(CircleShape)
+                                    .background(option.color)
+                                    .border(
+                                        width = if (selected) 3.dp else 1.dp,
+                                        color = if (selected) accent else TerminalBorder,
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = "Selected",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(5.dp))
+                            Text(
+                                text = option.name,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) accent else SecondaryText,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         }

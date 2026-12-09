@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -138,48 +138,56 @@ fun AudioPlayerContent(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .then(if (landscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(horizontal = if (landscape) 22.dp else 28.dp, vertical = 4.dp),
+                    .padding(vertical = 0.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (landscape) Arrangement.Top else Arrangement.SpaceBetween
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    IconButton(onClick = onOpenHome) {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "Close player", tint = PrimaryText)
-                    }
                     Text(
                         "Now Playing",
                         style = MaterialTheme.typography.titleLarge,
                         color = PrimaryText,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
                     )
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                    IconButton(
+                        onClick = onOpenHome,
+                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+                    ) {
+                        Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
                     }
-                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                        DropdownMenuItem(text = { Text("Song info") }, onClick = {
-                            showMenu = false
-                            onShowSongInfo()
-                        })
-                        DropdownMenuItem(text = { Text("Equalizer") }, onClick = {
-                            showMenu = false
-                            viewModel.openEqualizer()
-                        })
-                        DropdownMenuItem(text = { Text("Sleep timer") }, onClick = {
-                            showMenu = false
-                            viewModel.openSleepTimer()
-                        })
-                        DropdownMenuItem(text = { Text("Add to playlist") }, onClick = {
-                            showMenu = false
-                            track?.let(viewModel::setTrackToAddToPlaylist)
-                        })
-                        DropdownMenuItem(text = { Text("Browse library") }, onClick = {
-                            showMenu = false
-                            viewModel.navigateTo(Screen.LIBRARY)
-                        })
+                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                        IconButton(onClick = { showMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                        }
+                        DropdownMenu(
+                            expanded = showMenu,
+                            onDismissRequest = { showMenu = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("Song info") }, onClick = {
+                                showMenu = false
+                                onShowSongInfo()
+                            })
+                            DropdownMenuItem(text = { Text("Equalizer") }, onClick = {
+                                showMenu = false
+                                viewModel.openEqualizer()
+                            })
+                            DropdownMenuItem(text = { Text("Sleep timer") }, onClick = {
+                                showMenu = false
+                                viewModel.openSleepTimer()
+                            })
+                            DropdownMenuItem(text = { Text("Add to playlist") }, onClick = {
+                                showMenu = false
+                                track?.let(viewModel::setTrackToAddToPlaylist)
+                            })
+                            DropdownMenuItem(text = { Text("Browse library") }, onClick = {
+                                showMenu = false
+                                viewModel.navigateTo(Screen.LIBRARY)
+                            })
+                        }
                     }
                 }
 
@@ -295,7 +303,7 @@ fun AudioPlayerContent(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 12.dp, bottom = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -306,7 +314,7 @@ fun AudioPlayerContent(
 
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {

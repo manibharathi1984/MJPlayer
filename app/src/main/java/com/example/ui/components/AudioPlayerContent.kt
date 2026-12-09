@@ -127,13 +127,19 @@ fun AudioPlayerContent(
                 )
             }
             Box(
-                Modifier.fillMaxSize().background(
-                    if (lyricsOpen) playerBase else Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.10f),
-                        0.38f to Color.Black.copy(alpha = 0.28f),
-                        0.72f to accent.copy(alpha = 0.10f),
-                        1f to playerBase
-                    )
+                Modifier.fillMaxSize().then(
+                    if (lyricsOpen) {
+                        Modifier.background(playerBase)
+                    } else {
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.10f),
+                                0.38f to Color.Black.copy(alpha = 0.28f),
+                                0.72f to accent.copy(alpha = 0.10f),
+                                1f to playerBase
+                            )
+                        )
+                    }
                 )
             )
             Column(

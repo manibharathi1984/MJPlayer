@@ -76,6 +76,7 @@ import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
 import com.example.data.settings.AppThemeMode
 import com.example.ui.theme.MJPlayerTheme
+import com.example.ui.theme.GlassBackgroundPalette
 import com.example.ui.theme.TerminalBlack
 import com.example.ui.theme.TerminalRaisedPanel
 import com.example.ui.theme.TerminalSurfaceElevated
@@ -390,6 +391,9 @@ class MainActivity : ComponentActivity() {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
             val appSettings by viewModel.settings.collectAsState()
             val glassEnabled = appSettings.appThemeMode == AppThemeMode.GLASS_BACKGROUND
+            val glassColor = GlassBackgroundPalette
+                .getOrElse(appSettings.glassBackgroundColorIndex) { GlassBackgroundPalette.first() }
+                .color
 
             MJPlayerTheme(accentColor = activeAccent, glassBackground = glassEnabled) {
                 Box(
@@ -397,11 +401,12 @@ class MainActivity : ComponentActivity() {
                         if (glassEnabled) Color.Transparent else Color.Black
                     )
                 ) {
-                    if (glassEnabled) {
-                        com.example.ui.theme.GlassBackground {
-                            MJPlayerApp(viewModel = viewModel)
-                        }
-                    } else {
+                    // Keep MJPlayerApp at one stable composition position while switching themes.
+                    // This prevents the active Settings screen from being disposed and reset to Home.
+                    com.example.ui.theme.GlassBackground(
+                        color = glassColor,
+                        enabled = glassEnabled
+                    ) {
                         MJPlayerApp(viewModel = viewModel)
                     }
                 }

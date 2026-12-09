@@ -62,7 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -368,9 +367,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), accent.copy(alpha = 0.16f), accent) { viewModel.skipToPrevious() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToPrevious() }
                         TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.45f).height(84.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), accent.copy(alpha = 0.16f), accent) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
                     }
 
 

@@ -67,8 +67,8 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .background(Brush.horizontalGradient(listOf(
-                        accent.copy(alpha = 0.15f),
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                        accent.copy(alpha = 0.13f),
+                        accent.copy(alpha = 0.10f),
                         accent.copy(alpha = 0.08f)
                     )))
                     .padding(start = 10.dp, end = 7.dp, top = 8.dp, bottom = 7.dp),

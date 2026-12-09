@@ -238,7 +238,7 @@ private fun LibraryTile(
 
 @Composable
 private fun ShortcutRow(
-    title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: Color, glass: Color, border: Color, modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
     Card(modifier = modifier.fillMaxWidth().clickable(onClick = onClick),

@@ -217,7 +217,6 @@ fun AudioPlayerContent(
                         if (lyricsOpen) {
                             Box(
                                 modifier = Modifier.fillMaxSize()
-                                    .clip(RoundedCornerShape(18.dp))
                                     .background(Color.Black.copy(alpha = 0.24f))
                             ) {
                                 LyricsPanel(viewModel, Modifier.fillMaxSize())
@@ -228,7 +227,6 @@ fun AudioPlayerContent(
                                 contentDescription = "Artwork for ${track.title}",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
-                                    .clip(RoundedCornerShape(18.dp))
                             )
                             IconButton(
                                 onClick = { viewModel.toggleFavorite(track.id) },
@@ -272,7 +270,7 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    Column(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
                         Slider(
                             value = fraction,

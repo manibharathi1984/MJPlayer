@@ -4,7 +4,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 // Permanent true-black canvas with neutral smoked-glass surfaces.
-val TerminalBlack = Color(0xFF000000)
+val TerminalBlack = Color.Transparent
+val GlassBase = Color(0xFF0B0820)
 val TerminalRaisedPanel = Color(0xCC171719)
 val TerminalSurfaceElevated = Color(0xE6202023)
 val TerminalSurfaceHighlight = Color(0xF02A2A2E)

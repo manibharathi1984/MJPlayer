@@ -30,6 +30,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ui.components.AboutScreen
 import com.example.ui.components.AddToPlaylistDialog
@@ -72,6 +74,7 @@ import com.example.ui.components.PlaylistsScreen
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
+import com.example.data.settings.AppThemeMode
 import com.example.ui.theme.MJPlayerTheme
 import com.example.ui.theme.TerminalBlack
 import com.example.ui.theme.TerminalRaisedPanel
@@ -385,9 +388,23 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
+            val appSettings by viewModel.settings.collectAsState()
+            val glassEnabled = appSettings.appThemeMode == AppThemeMode.GLASS_BACKGROUND
 
-            MJPlayerTheme(accentColor = activeAccent) {
-                MJPlayerApp(viewModel = viewModel)
+            MJPlayerTheme(accentColor = activeAccent, glassBackground = glassEnabled) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(
+                        if (glassEnabled) Color.Transparent else Color.Black
+                    )
+                ) {
+                    if (glassEnabled) {
+                        com.example.ui.theme.GlassBackground {
+                            MJPlayerApp(viewModel = viewModel)
+                        }
+                    } else {
+                        MJPlayerApp(viewModel = viewModel)
+                    }
+                }
             }
         }
     }

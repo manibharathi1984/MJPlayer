@@ -14,6 +14,7 @@ val LocalAccentColor = staticCompositionLocalOf { WarmIvory }
 @Composable
 fun MJPlayerTheme(
     accentColor: Color = WarmIvory,
+    glassBackground: Boolean = false,
     content: @Composable () -> Unit
 ) {
     // MJ Player stays in a true-black appearance. The selected accent is used only
@@ -29,15 +30,15 @@ fun MJPlayerTheme(
         onSecondaryContainer = PrimaryText,
         tertiary = TerminalGreen,
         onTertiary = Color(0xFF000000),
-        background = TerminalBlack,
+        background = if (glassBackground) Color.Transparent else Color(0xFF000000),
         onBackground = PrimaryText,
-        surface = Color(0xFF101012),
+        surface = if (glassBackground) Color(0x1AFFFFFF) else Color(0xFF101012),
         onSurface = PrimaryText,
         surfaceVariant = TerminalRaisedPanel,
         onSurfaceVariant = SecondaryText,
-        surfaceContainer = TerminalRaisedPanel,
-        surfaceContainerHigh = TerminalSurfaceElevated,
-        surfaceContainerHighest = TerminalSurfaceHighlight,
+        surfaceContainer = if (glassBackground) Color(0xCC221B44) else TerminalRaisedPanel,
+        surfaceContainerHigh = if (glassBackground) Color(0xE6221B44) else TerminalSurfaceElevated,
+        surfaceContainerHighest = if (glassBackground) Color(0xF2221B44) else TerminalSurfaceHighlight,
         outline = TerminalBorder,
         outlineVariant = TerminalBorder.copy(alpha = 0.6f),
         error = Color(0xFFE05D52),

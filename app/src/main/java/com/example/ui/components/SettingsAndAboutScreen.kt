@@ -63,6 +63,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.settings.AppThemeMode
 import com.example.data.settings.AccentMode
 import com.example.ui.theme.CelestialCyan
 import com.example.ui.theme.RoyalBlue
@@ -161,6 +162,41 @@ fun SettingsScreen(
         ) {
 
         if (shows(SettingsSection.APPEARANCE)) {
+        SettingsSectionHeader(title = "APP THEME")
+        Spacer(modifier = Modifier.height(8.dp))
+
+        listOf(
+            AppThemeMode.ACCENT_COLOR to "Accent Color Theme",
+            AppThemeMode.GLASS_BACKGROUND to "Glass Background Theme"
+        ).forEach { (mode, label) ->
+            val selected = settings.appThemeMode == mode
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = TerminalRaisedPanel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) accent else TerminalBorder),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    .clickable { viewModel.setAppThemeMode(mode) }
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PrimaryText,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                    if (selected) {
+                        Icon(Icons.Default.Check, contentDescription = "Selected", tint = accent, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+        if (settings.appThemeMode == AppThemeMode.ACCENT_COLOR) {
         SettingsSectionHeader(title = "ACCENT COLOR")
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -234,6 +270,14 @@ fun SettingsScreen(
                     }
                 }
             }
+        }
+        } else {
+            Text(
+                text = "Glass Background Theme is active. The app uses a frosted dark background with soft coloured glow effects.",
+                style = MaterialTheme.typography.bodySmall,
+                color = SecondaryText,
+                modifier = Modifier.padding(vertical = 10.dp)
+            )
         }
 
         }

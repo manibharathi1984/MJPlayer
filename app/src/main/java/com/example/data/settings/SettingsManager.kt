@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.map
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "mj_player_settings")
 
+enum class AppThemeMode { ACCENT_COLOR, GLASS_BACKGROUND }
+
 enum class AccentMode {
     DYNAMIC_COVER,
     WARM_IVORY,
@@ -42,6 +44,7 @@ enum class AccentMode {
 }
 
 data class PlayerSettings(
+    val appThemeMode: AppThemeMode = AppThemeMode.ACCENT_COLOR,
     val accentMode: AccentMode = AccentMode.DYNAMIC_COVER,
     val playbackSpeed: Float = 1.0f,
     val resumeOnLaunch: Boolean = true,
@@ -103,6 +106,7 @@ private fun parseArtistSplits(entries: Set<String>?): Map<String, List<Boolean>>
 
 class SettingsManager(private val context: Context) {
     companion object {
+        val KEY_APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val KEY_ACCENT_MODE = stringPreferencesKey("accent_mode")
         val KEY_PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val KEY_RESUME_ON_LAUNCH = booleanPreferencesKey("resume_on_launch")
@@ -139,6 +143,7 @@ class SettingsManager(private val context: Context) {
     }
 
     val settingsFlow: Flow<PlayerSettings> = context.dataStore.data.map { prefs ->
+        val appThemeMode = try { AppThemeMode.valueOf(prefs[KEY_APP_THEME_MODE] ?: AppThemeMode.ACCENT_COLOR.name) } catch (_: Exception) { AppThemeMode.ACCENT_COLOR }
         val modeStr = prefs[KEY_ACCENT_MODE] ?: AccentMode.DYNAMIC_COVER.name
         val mode = try {
             AccentMode.valueOf(modeStr)
@@ -147,6 +152,7 @@ class SettingsManager(private val context: Context) {
         }
 
         PlayerSettings(
+            appThemeMode = appThemeMode,
             accentMode = mode,
             playbackSpeed = prefs[KEY_PLAYBACK_SPEED] ?: 1.0f,
             resumeOnLaunch = prefs[KEY_RESUME_ON_LAUNCH] ?: true,
@@ -195,6 +201,10 @@ class SettingsManager(private val context: Context) {
             prefs[KEY_ARTIST_SPLITS] = others.toSet() +
                 listOfNotNull(splits?.let { s -> tag + FIX_MARK + s.joinToString("") { if (it) "1" else "0" } })
         }
+    }
+
+    suspend fun setAppThemeMode(mode: AppThemeMode) {
+        context.dataStore.edit { it[KEY_APP_THEME_MODE] = mode.name }
     }
 
     suspend fun setAccentMode(mode: AccentMode) {

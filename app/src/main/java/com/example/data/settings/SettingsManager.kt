@@ -46,6 +46,8 @@ enum class AccentMode {
 data class PlayerSettings(
     val appThemeMode: AppThemeMode = AppThemeMode.ACCENT_COLOR,
     val glassBackgroundColorIndex: Int = 0,
+    // -1 keeps the original pure-black appearance; 0..19 select a unified glass colourway.
+    val themeColorIndex: Int = -1,
     val accentMode: AccentMode = AccentMode.DYNAMIC_COVER,
     val playbackSpeed: Float = 1.0f,
     val resumeOnLaunch: Boolean = true,
@@ -109,6 +111,7 @@ class SettingsManager(private val context: Context) {
     companion object {
         val KEY_APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val KEY_GLASS_BACKGROUND_COLOR = intPreferencesKey("glass_background_color")
+        val KEY_THEME_COLOR_INDEX = intPreferencesKey("theme_color_index")
         val KEY_ACCENT_MODE = stringPreferencesKey("accent_mode")
         val KEY_PLAYBACK_SPEED = floatPreferencesKey("playback_speed")
         val KEY_RESUME_ON_LAUNCH = booleanPreferencesKey("resume_on_launch")
@@ -156,6 +159,7 @@ class SettingsManager(private val context: Context) {
         PlayerSettings(
             appThemeMode = appThemeMode,
             glassBackgroundColorIndex = (prefs[KEY_GLASS_BACKGROUND_COLOR] ?: 0).coerceIn(0, 19),
+            themeColorIndex = (prefs[KEY_THEME_COLOR_INDEX] ?: -1).coerceIn(-1, 19),
             accentMode = mode,
             playbackSpeed = prefs[KEY_PLAYBACK_SPEED] ?: 1.0f,
             resumeOnLaunch = prefs[KEY_RESUME_ON_LAUNCH] ?: true,
@@ -212,6 +216,11 @@ class SettingsManager(private val context: Context) {
 
     suspend fun setGlassBackgroundColor(index: Int) {
         context.dataStore.edit { it[KEY_GLASS_BACKGROUND_COLOR] = index.coerceIn(0, 19) }
+    }
+
+    /** One setting controls both the glass backdrop and its matching accent colour. -1 is Dark. */
+    suspend fun setThemeColor(index: Int) {
+        context.dataStore.edit { it[KEY_THEME_COLOR_INDEX] = index.coerceIn(-1, 19) }
     }
 
     suspend fun setAccentMode(mode: AccentMode) {

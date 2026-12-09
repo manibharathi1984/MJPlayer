@@ -24,6 +24,7 @@ import com.example.data.repository.MusicRepository
 import com.example.data.repository.folderNameFromTreeUri
 import com.example.data.repository.folderPlaylistsOf
 import com.example.data.repository.pickQuickPlaylists
+import com.example.data.settings.AppThemeMode
 import com.example.data.settings.AccentMode
 import com.example.data.settings.PlayerSettings
 import com.example.data.settings.SettingsManager
@@ -1345,6 +1346,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // The song playing now counts from zero too, not with time from before the reset.
         listenTimer.take()
         viewModelScope.launch { repository.resetStats() }
+    }
+
+    fun setAppThemeMode(mode: AppThemeMode) {
+        viewModelScope.launch { settingsManager.setAppThemeMode(mode) }
     }
 
     fun setAccentMode(mode: AccentMode) {

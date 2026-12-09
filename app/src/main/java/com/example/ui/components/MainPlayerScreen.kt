@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.WindowInsets
@@ -301,24 +303,30 @@ fun MainPlayerScreen(
     ) {
         val maxW = maxWidth
         val maxH = maxHeight
+        val isLandscape = maxW > maxH
         val contentWidthModifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 520.dp)
             .align(Alignment.Center)
 
-        // No scrolling: the cover shrinks to fit short screens, and weighted spacers share out
-        // whatever height is left so the controls never pool at one end.
+        // Audio playback remains a compact, balanced column in portrait. In landscape,
+        // allow the complete player surface to scroll vertically instead of clipping controls.
         Column(
             modifier = contentWidthModifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
+                .then(
+                    if (isLandscape) Modifier
+                        .heightIn(min = maxH)
+                        .verticalScroll(rememberScrollState())
+                    else Modifier.fillMaxSize()
+                )
+                .padding(horizontal = if (isLandscape) 12.dp else 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // 1. TOP APP BAR
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 8.dp),
+                    .padding(top = if (isLandscape) 2.dp else 12.dp, bottom = if (isLandscape) 2.dp else 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -556,13 +564,19 @@ fun MainPlayerScreen(
 
             // This gap, the one under the cover and the one above Up next stretch equally, so the
             // cover has the same space above and below; title, seek bar and controls stay together.
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+            Spacer(
+                modifier = if (isLandscape) Modifier.height(6.dp)
+                else Modifier.weight(1f).heightIn(min = 12.dp)
+            )
 
-            // 2. SQUARE ALBUM COVER: full content width, unless the screen is too short for that
-            // plus the ~400dp of title, seek bar, controls and Up next below it.
-            val coverSize = (maxW.coerceAtMost(520.dp) - 40.dp)
-                .coerceAtMost(maxH - 400.dp)
-                .coerceAtLeast(140.dp)
+            // 2. SQUARE ALBUM COVER: scale down in landscape so the audio controls remain reachable.
+            val coverSize = if (isLandscape) {
+                (maxH * 0.34f).coerceIn(108.dp, 156.dp)
+            } else {
+                (maxW.coerceAtMost(520.dp) - 40.dp)
+                    .coerceAtMost(maxH - 400.dp)
+                    .coerceAtLeast(140.dp)
+            }
             Box(
                 modifier = Modifier
                     .size(coverSize)
@@ -581,7 +595,10 @@ fun MainPlayerScreen(
                     }
             }
 
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+            Spacer(
+                modifier = if (isLandscape) Modifier.height(6.dp)
+                else Modifier.weight(1f).heightIn(min = 12.dp)
+            )
 
             // 3. TITLE, ARTIST · ALBUM AND FAVOURITE (or how to start, when nothing's loaded)
             if (currentTrack == null) NothingPlayingPrompt(viewModel) else Column(
@@ -749,7 +766,10 @@ fun MainPlayerScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f).heightIn(min = 12.dp))
+            Spacer(
+                modifier = if (isLandscape) Modifier.height(6.dp)
+                else Modifier.weight(1f).heightIn(min = 12.dp)
+            )
 
             // 6. UP NEXT: the next song; tap (or swipe up) for the whole queue
             if (currentTrack != null) {

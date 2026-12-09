@@ -5,6 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +68,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import kotlin.math.abs
+import kotlin.math.sin
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
@@ -107,27 +120,39 @@ fun AudioPlayerContent(
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF211D16))
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     ) {
         val landscape = maxWidth > maxHeight
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
-            if (track != null) {
+            val themedBackground = MaterialTheme.colorScheme.background
+            val playerBase = if (themedBackground.alpha < 0.01f) {
+                accent.copy(alpha = 0.22f)
+            } else {
+                themedBackground
+            }
+            if (track != null && !lyricsOpen) {
                 AsyncImage(
                     model = track.artModel,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.FillBounds,
                     modifier = Modifier.fillMaxSize()
                 )
             }
             Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0f to Color(0x6617150F),
-                        0.34f to Color(0x991C1912),
-                        0.62f to Color(0xE21D1911),
-                        1f to Color(0xFF17130D)
-                    )
+                Modifier.fillMaxSize().then(
+                    if (lyricsOpen) {
+                        Modifier.background(playerBase)
+                    } else {
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.10f),
+                                0.38f to Color.Black.copy(alpha = 0.28f),
+                                0.72f to accent.copy(alpha = 0.10f),
+                                1f to playerBase
+                            )
+                        )
+                    }
                 )
             )
             Column(
@@ -142,7 +167,7 @@ fun AudioPlayerContent(
                 verticalArrangement = if (landscape) Arrangement.Top else Arrangement.SpaceBetween
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    modifier = Modifier.fillMaxWidth().height(54.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -158,7 +183,7 @@ fun AudioPlayerContent(
                     ) {
                         Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
                     }
-                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp, top = 14.dp)) {
+                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
                         IconButton(onClick = { showMenu = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                         }
@@ -224,7 +249,7 @@ fun AudioPlayerContent(
                             AsyncImage(
                                 model = track.artModel,
                                 contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.FillBounds,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Column(
@@ -240,7 +265,7 @@ fun AudioPlayerContent(
                             ) {
                                 Text(
                                     track.title,
-                                    color = Color.White,
+                                    color = accent,
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontSize = 27.sp,
                                     fontWeight = FontWeight.Bold,
@@ -250,7 +275,7 @@ fun AudioPlayerContent(
                                 Text(
                                     listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title })
                                         .filterNotNull().joinToString(" · "),
-                                    color = Color.White.copy(alpha = 0.82f),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontSize = 16.sp,
                                     maxLines = 1,
@@ -260,26 +285,72 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
-                        Slider(
-                            value = fraction,
-                            onValueChange = { dragging = true; dragFraction = it },
-                            onValueChangeFinished = {
-                                viewModel.seekTo((dragFraction * total).toLong())
-                                dragging = false
-                            },
-                            modifier = Modifier.fillMaxWidth().height(32.dp).testTag("player_seek_slider"),
-                            colors = SliderDefaults.colors(
-                                thumbColor = accent,
-                                activeTrackColor = accent,
-                                inactiveTrackColor = accent.copy(alpha = 0.28f)
-                            )
+                        val waveformTransition = rememberInfiniteTransition(label = "audio_waveform")
+                        val waveformPhase by waveformTransition.animateFloat(
+                            initialValue = 0f,
+                            targetValue = (2.0 * Math.PI).toFloat(),
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 1100, easing = LinearEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "waveform_phase"
                         )
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(46.dp)
+                                .testTag("player_seek_slider")
+                                .pointerInput(total) {
+                                    detectTapGestures { tap ->
+                                        val next = (tap.x / size.width).coerceIn(0f, 1f)
+                                        dragFraction = next
+                                        viewModel.seekTo((next * total).toLong())
+                                    }
+                                }
+                                .pointerInput(total) {
+                                    detectDragGestures(
+                                        onDragStart = { offset ->
+                                            dragging = true
+                                            dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
+                                        },
+                                        onDrag = { change, _ ->
+                                            change.consume()
+                                            dragFraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                                        },
+                                        onDragEnd = {
+                                            viewModel.seekTo((dragFraction * total).toLong())
+                                            dragging = false
+                                        },
+                                        onDragCancel = { dragging = false }
+                                    )
+                                }
+                        ) {
+                            val progress = if (dragging) dragFraction else fraction
+                            val count =  72
+                            val gap = 3.dp.toPx()
+                            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(1.dp.toPx())
+                            val centerY = size.height / 2f
+                            val maxHeight = size.height * 0.88f
+                            for (i in 0 until count) {
+                                val normalized = i.toFloat() / (count - 1)
+                                val base = 0.18f + 0.82f * abs(sin(i * 0.57f))
+                                val pulse = if (isPlaying) 0.58f + 0.42f * abs(sin(i * 0.31f + waveformPhase)) else 0.72f
+                                val barHeight = (maxHeight * base * pulse).coerceAtLeast(3.dp.toPx())
+                                val x = i * (barWidth + gap)
+                                drawRoundRect(
+                                    color = if (normalized <= progress) accent else accent.copy(alpha = 0.28f),
+                                    topLeft = Offset(x, centerY - barHeight / 2f),
+                                    size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                                    cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                                )
+                            }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
-                            Surface(color = Color.White.copy(alpha = 0.09f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))) {
-                                Text(techText.ifBlank { "Audio" }, color = Color(0xFFF0D58B), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
+                            Surface(color = accent.copy(alpha = 0.14f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, accent.copy(alpha = 0.38f))) {
+                                Text(techText.ifBlank { "Audio" }, color = accent, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
                             }
                             Text(
                                 if (showRemainingTime) "-${Track.formatDuration((total - position).coerceAtLeast(0L))}" else Track.formatDuration(total),
@@ -335,7 +406,7 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background, border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.38f))) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }

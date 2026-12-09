@@ -1957,7 +1957,7 @@ private fun FullscreenVideoPlayer(
             Surface(
                 modifier = Modifier.align(Alignment.Center),
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f)
+                color = Color.Black.copy(alpha = 0.55f)
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),

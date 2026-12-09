@@ -217,7 +217,7 @@ private fun HomeSectionTitle(title: String, accent: Color, action: String? = nul
 
 @Composable
 private fun LibraryTile(
-    title: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: Color, glass: Color, border: Color, modifier: Modifier, onClick: () -> Unit
 ) {
     Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(23.dp),

@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.content.res.Configuration
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -69,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -125,12 +130,14 @@ fun LibraryScreen(
     LaunchedEffect(persistedGridView) {
         gridView = persistedGridView
     }
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.16f), TerminalBlack, accent.copy(alpha = 0.07f))))
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            .then(if (isLandscape) Modifier.verticalScroll(rememberScrollState()) else Modifier)
     ) {
         // TOP APP BAR
         Row(
@@ -353,8 +360,8 @@ fun LibraryScreen(
         if (tracks.isEmpty()) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
+                    .fillMaxWidth()
+                    .then(if (isLandscape) Modifier.heightIn(min = 180.dp) else Modifier.fillMaxSize().weight(1f)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -398,7 +405,7 @@ fun LibraryScreen(
                 }
             }
         } else {
-            if (gridView) {
+            if (gridView && !isLandscape) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize().weight(1f),
@@ -418,6 +425,33 @@ fun LibraryScreen(
                                 viewModel.playTrackList(tracks, index, source = title)
                                 viewModel.navigateTo(Screen.PLAYER)
                             }
+                        )
+                    }
+                }
+            } else if (isLandscape) {
+                // In landscape, keep the header, search field, actions and every track in
+                // one scrollable column so the search controls do not consume the list viewport.
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    tracks.forEachIndexed { index, track ->
+                        val isCurrent = track.id == currentTrack?.id
+                        TrackListItem(
+                            track = track,
+                            index = index + 1,
+                            isCurrent = isCurrent,
+                            isPlaying = isCurrent && isPlaying,
+                            isFavorite = favoriteIds.contains(track.id),
+                            accentColor = accent,
+                            onPlay = {
+                                viewModel.playTrackList(tracks, index, source = title)
+                                viewModel.navigateTo(Screen.PLAYER)
+                            },
+                            onPlayNext = { viewModel.playNext(track) },
+                            onAddToQueue = { viewModel.addToQueue(track) },
+                            onAddToPlaylist = { viewModel.setTrackToAddToPlaylist(track) },
+                            onToggleFavorite = { viewModel.toggleFavorite(track.id) }
                         )
                     }
                 }

@@ -139,8 +139,8 @@ fun LibraryScreen(
         searchAndSort(folderTracks, searchQuery, sortOrder)
     } else allMediaTracks
     var showSortMenu by remember { mutableStateOf(false) }
-    val persistedGridView by viewModel.listGridView(title).collectAsState(initial = false)
-    var gridView by remember(title) { mutableStateOf(false) }
+    val persistedGridView by viewModel.listGridView(title).collectAsState(initial = true)
+    var gridView by remember(title) { mutableStateOf(true) }
 
     LaunchedEffect(persistedGridView) {
         gridView = persistedGridView
@@ -512,7 +512,7 @@ fun LibraryScreen(
         } else {
             if (gridView && !isLandscape) {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(3),
                     modifier = Modifier.fillMaxSize().weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -606,7 +606,7 @@ private fun TrackGridCard(
         border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder)
     ) {
         Column {
-            Box(modifier = Modifier.fillMaxWidth().height(150.dp).background(TerminalSurfaceElevated)) {
+            Box(modifier = Modifier.fillMaxWidth().height(104.dp).background(TerminalSurfaceElevated)) {
                 if (track.isVideo) {
                     VideoThumbnail(track)
                 } else {
@@ -624,13 +624,13 @@ private fun TrackGridCard(
                         tint = accentColor, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp))
                 }
             }
-            Column(Modifier.padding(10.dp)) {
-                Text(track.title, color = PrimaryText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.padding(7.dp)) {
+                Text(track.title, color = PrimaryText, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (track.isVideo) {
                     VideoMetadataLabel(track = track, color = SecondaryText, fontSize = 11.sp, showDuration = true)
                 } else {
                     Text(track.artist.ifBlank { "Unknown artist" },
-                        color = SecondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        color = SecondaryText, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

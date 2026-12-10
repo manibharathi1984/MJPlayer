@@ -121,6 +121,25 @@ fun AudioPlayerContent(
         val artworkHeight = if (landscape) maxHeight * 0.52f else maxHeight * 0.62f
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
+            // Full-display artwork layer: remains visible behind the status/cutout and navigation areas.
+            if (track != null) {
+                AsyncImage(
+                    model = track.artModel,
+                    contentDescription = "Full-screen artwork for ${track.title}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (lyricsOpen) {
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.34f))) {
+                        LyricsPanel(
+                            viewModel,
+                            Modifier.fillMaxSize()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                                .padding(top = 24.dp)
+                        )
+                    }
+                }
+            }
             Column(
                 modifier = Modifier
                     .width(panelWidth)
@@ -167,33 +186,14 @@ fun AudioPlayerContent(
                         }
                     }
                 } else {
-                    // Show the actual artwork for the current song, not only its blurred backdrop.
+                    // Foreground metadata and controls sit over the full-display artwork layer.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(artworkHeight),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (lyricsOpen) {
-                            Box(
-                                modifier = Modifier.fillMaxSize()
-                                    .background(Color.Black.copy(alpha = 0.24f))
-                            ) {
-                                LyricsPanel(
-                                    viewModel,
-                                    Modifier.fillMaxSize()
-                                        .windowInsetsPadding(
-                                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-                                        )
-                                )
-                            }
-                        } else {
-                            AsyncImage(
-                                model = track.artModel,
-                                contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.FillWidth,
-                                modifier = Modifier.fillMaxSize()
-                            )
+                        if (!lyricsOpen) {
                             Column(
                                 modifier = Modifier.align(Alignment.BottomStart)
                                     .fillMaxWidth()
@@ -232,7 +232,8 @@ fun AudioPlayerContent(
                             modifier = Modifier.align(Alignment.TopCenter)
                                 .fillMaxWidth()
                                 .windowInsetsPadding(WindowInsets.statusBars)
-                                .height(64.dp),
+                                .height(56.dp)
+                                .padding(top = 2.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(

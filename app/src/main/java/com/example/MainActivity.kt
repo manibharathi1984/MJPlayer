@@ -55,7 +55,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import android.app.Activity
 import androidx.compose.ui.Modifier
@@ -446,7 +445,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     SideEffect {
         val activity = systemBarView.context as? Activity
         val controller = activity?.window?.let { WindowInsetsControllerCompat(it, systemBarView) }
-        if (currentScreen == Screen.PLAYER && currentTrack?.isVideo != true) {
+        if ((currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE) && currentTrack?.isVideo != true) {
             controller?.hide(WindowInsetsCompat.Type.statusBars())
             controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         } else {

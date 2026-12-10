@@ -167,50 +167,70 @@ fun AudioPlayerContent(
                         }
                     }
                 } else {
-                    // Header is kept in its own theme surface area below the camera cutout.
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .height(58.dp)
-                            .background(MaterialTheme.colorScheme.background),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Now Playing", style = MaterialTheme.typography.titleLarge, color = PrimaryText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                        IconButton(onClick = onOpenHome, modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
-                            Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
-                        }
-                        Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
-                            IconButton(onClick = { showMenu = true }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
-                            }
-                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                                DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
-                                DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
-                                DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
-                                DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
-                                DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
-                            }
-                        }
-                    }
-
-                    // Fill all available space between the Now Playing header and song title.
-                    // In portrait, weight expands the artwork to occupy that entire region.
-                    Box(
+                    // The artwork is the background of the entire upper player region.
+                    // This lets it continue behind the punch-hole while the header controls
+                    // remain safely positioned below the camera cutout.
+                    Column(
                         modifier = Modifier.fillMaxWidth()
-                            .then(if (landscape) Modifier.height(artworkHeight) else Modifier.weight(1f))
-                            .background(MaterialTheme.colorScheme.surface),
-                        contentAlignment = Alignment.Center
+                            .then(if (landscape) Modifier.height(artworkHeight + 58.dp) else Modifier.weight(1f)),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (lyricsOpen) {
-                            LyricsPanel(viewModel, Modifier.fillMaxSize())
-                        } else {
-                            AsyncImage(
-                                model = track.artModel,
-                                contentDescription = "Album artwork for ${track.title}",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
+                        Box(Modifier.fillMaxSize()) {
+                            if (!lyricsOpen) {
+                                AsyncImage(
+                                    model = track.artModel,
+                                    contentDescription = "Album artwork for ${track.title}",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                                        .height(58.dp)
+                                        .background(Color.Transparent),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "Now Playing",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = PrimaryText,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    IconButton(
+                                        onClick = onOpenHome,
+                                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+                                    ) {
+                                        Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
+                                    }
+                                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                                        IconButton(onClick = { showMenu = true }) {
+                                            Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                                        }
+                                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                            DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
+                                            DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
+                                            DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
+                                            DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
+                                            DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
+                                        }
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().weight(1f),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (lyricsOpen) {
+                                        LyricsPanel(viewModel, Modifier.fillMaxSize())
+                                    }
+                                }
+                            }
                         }
                     }
 

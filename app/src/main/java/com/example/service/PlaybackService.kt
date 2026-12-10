@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Binder
 import android.os.IBinder
 import androidx.annotation.OptIn
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.TrackSelectionOverride
@@ -33,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
@@ -165,8 +167,23 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
 
-        // Keep the equalizer attached to the real local ExoPlayer audio session.
+        // The audio session may be assigned/reassigned after the player is created.
+        // Reattach the Android effects whenever ExoPlayer reports a new session id.
+        localPlayer.addAnalyticsListener(object : AnalyticsListener {
+            override fun onAudioSessionIdChanged(
+                eventTime: AnalyticsListener.EventTime,
+                audioSessionId: Int
+            ) {
+                equalizerHelper.init(audioSessionId)
+            }
+        })
         equalizerHelper.init(localPlayer.audioSessionId)
+        serviceScope.launch {
+            val savedEqualizer = settingsManager.settingsFlow.first()
+            equalizerHelper.applyPreset(savedEqualizer.equalizerPreset)
+            equalizerHelper.setBassBoost(savedEqualizer.bassBoostStrength)
+            equalizerHelper.setEnabled(savedEqualizer.equalizerEnabled)
+        }
 
         // CastPlayer delegates to localPlayer until a Cast route is selected. For phone-local
         // videos, the Cast receiver cannot read content:// URIs directly, so the remote player

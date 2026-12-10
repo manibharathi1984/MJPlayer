@@ -386,6 +386,13 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
+        // Allow the now-playing artwork to extend behind the camera punch-hole.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        }
 
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
@@ -451,8 +458,11 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         containerColor = if (autoMediaTheme) Color.Transparent else TerminalBlack,
         // Video owns the full physical display; its own overlay applies safe insets
         // while the TextureView remains free to draw under the camera cutout.
-        contentWindowInsets = if (currentTrack?.isVideo == true &&
-            (currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE)) {
+        contentWindowInsets = if (
+            currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE
+        ) {
+            // The player owns the full top display; artwork draws behind the status bar
+            // and punch-hole. Player controls and lyrics apply their own safe insets.
             androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
         } else {
             androidx.compose.material3.ScaffoldDefaults.contentWindowInsets

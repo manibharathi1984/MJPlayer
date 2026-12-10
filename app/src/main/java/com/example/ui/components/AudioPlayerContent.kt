@@ -115,7 +115,7 @@ fun AudioPlayerContent(
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF17130D))
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     ) {
         val landscape = maxWidth > maxHeight
         val artworkHeight = if (landscape) maxHeight * 0.52f else maxHeight * 0.62f
@@ -200,8 +200,8 @@ fun AudioPlayerContent(
                                     .background(
                                         Brush.verticalGradient(
                                             0f to Color.Transparent,
-                                            0.62f to Color(0xCC17130D),
-                                            1f to Color(0xFF17130D)
+                                            0.62f to Color.Black.copy(alpha = 0.78f),
+                                            1f to Color.Black.copy(alpha = 0.94f)
                                         )
                                     )
                                     .padding(horizontal = 18.dp, vertical = 22.dp)
@@ -305,8 +305,8 @@ fun AudioPlayerContent(
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
-                            Surface(color = Color.White.copy(alpha = 0.09f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))) {
-                                Text(techText.ifBlank { "Audio" }, color = Color(0xFFF0D58B), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
+                            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                                Text(techText.ifBlank { "Audio" }, color = accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
                             }
                             Text(
                                 if (showRemainingTime) "-${Track.formatDuration((total - position).coerceAtLeast(0L))}" else Track.formatDuration(total),
@@ -322,9 +322,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(84.dp).testTag("previous_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.45f).height(84.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(84.dp).testTag("next_button"), Color.White.copy(alpha = 0.13f), Color(0xFFFFEBC0)) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(76.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.35f).height(82.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(76.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
                     }
 
 
@@ -362,7 +362,9 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(30.dp), color = background) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(26.dp), color = background,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 3.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }
@@ -381,8 +383,8 @@ private fun PlayerUtilityButton(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = if (active) accent.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.055f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.55f) else TerminalBorder),
+        color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.58f) else MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.size(54.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {

@@ -181,7 +181,7 @@ fun AudioPlayerContent(
                                     model = track.artModel,
                                     contentDescription = "Album artwork for ${track.title}",
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
+                                    modifier = Modifier.matchParentSize()
                                 )
                             }
                             Column(
@@ -196,13 +196,8 @@ fun AudioPlayerContent(
                                         .background(Color.Transparent),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        "Now Playing",
-                                        style = MaterialTheme.typography.titleLarge,
-                                        color = PrimaryText,
-                                        fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center
-                                    )
+                                    // Keep this top overlay free of a centered title: the artwork
+                                    // remains visible behind the Home and overflow controls.
                                     IconButton(
                                         onClick = onOpenHome,
                                         modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
@@ -194,9 +195,11 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    // Artwork/lyrics are confined to this upper panel only.
+                    // Fill all available space between the Now Playing header and song title.
+                    // In portrait, weight expands the artwork to occupy that entire region.
                     Box(
-                        modifier = Modifier.fillMaxWidth().height(artworkHeight)
+                        modifier = Modifier.fillMaxWidth()
+                            .then(if (landscape) Modifier.height(artworkHeight) else Modifier.weight(1f))
                             .background(MaterialTheme.colorScheme.surface),
                         contentAlignment = Alignment.Center
                     ) {

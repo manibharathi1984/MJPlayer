@@ -181,7 +181,7 @@ fun AudioPlayerContent(
                             AsyncImage(
                                 model = track.artModel,
                                 contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.FillWidth,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Column(

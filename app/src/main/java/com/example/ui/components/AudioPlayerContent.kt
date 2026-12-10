@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -108,13 +112,7 @@ fun AudioPlayerContent(
     var showMenu by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                0f to Color(0xFF211D16),
-                0.52f to Color(0xFF1D1911),
-                1f to Color(0xFF17130D)
-            )
-        )
+        modifier = Modifier.fillMaxSize().background(Color(0xFF17130D))
     ) {
         val landscape = maxWidth > maxHeight
         val panelWidth = maxWidth.coerceAtMost(560.dp)
@@ -169,8 +167,7 @@ fun AudioPlayerContent(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(if (landscape) 0.65f else 1f, fill = !landscape)
-                            .heightIn(min = if (landscape) 100.dp else 220.dp),
+                            .height(if (landscape) maxHeight * 0.52f else maxHeight * 0.62f),
                         contentAlignment = Alignment.Center
                     ) {
                         if (lyricsOpen) {
@@ -184,7 +181,7 @@ fun AudioPlayerContent(
                             AsyncImage(
                                 model = track.artModel,
                                 contentDescription = "Artwork for ${track.title}",
-                                contentScale = ContentScale.Fit,
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
                             Column(
@@ -193,7 +190,8 @@ fun AudioPlayerContent(
                                     .background(
                                         Brush.verticalGradient(
                                             0f to Color.Transparent,
-                                            1f to Color.Black.copy(alpha = 0.78f)
+                                            0.62f to Color(0xCC17130D),
+                                            1f to Color(0xFF17130D)
                                         )
                                     )
                                     .padding(horizontal = 18.dp, vertical = 22.dp)
@@ -257,20 +255,43 @@ fun AudioPlayerContent(
 
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
-                        Slider(
-                            value = fraction,
-                            onValueChange = { dragging = true; dragFraction = it },
-                            onValueChangeFinished = {
-                                viewModel.seekTo((dragFraction * total).toLong())
-                                dragging = false
-                            },
-                            modifier = Modifier.fillMaxWidth().height(32.dp).testTag("player_seek_slider"),
-                            colors = SliderDefaults.colors(
-                                thumbColor = accent,
-                                activeTrackColor = accent,
-                                inactiveTrackColor = accent.copy(alpha = 0.28f)
+                        Box(Modifier.fillMaxWidth().height(38.dp)) {
+                            Canvas(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 7.dp)) {
+                                val bars = 72
+                                val gap = 2.dp.toPx()
+                                val barWidth = ((size.width - gap * (bars - 1)) / bars).coerceAtLeast(1f)
+                                for (i in 0 until bars) {
+                                    val wave = (kotlin.math.sin(i * 0.47f) * 0.28f +
+                                        kotlin.math.sin(i * 0.19f) * 0.22f + 0.5f).coerceIn(0.12f, 1f)
+                                    val barHeight = size.height * (0.18f + wave * 0.82f)
+                                    val x = i * (barWidth + gap)
+                                    val y = (size.height - barHeight) / 2f
+                                    val played = i.toFloat() / bars <= fraction
+                                    drawRoundRect(
+                                        color = if (played) accent else accent.copy(alpha = 0.28f),
+                                        topLeft = Offset(x, y),
+                                        size = Size(barWidth, barHeight),
+                                        cornerRadius = CornerRadius(barWidth / 2f)
+                                    )
+                                }
+                            }
+                            Slider(
+                                value = fraction,
+                                onValueChange = { dragging = true; dragFraction = it },
+                                onValueChangeFinished = {
+                                    viewModel.seekTo((dragFraction * total).toLong())
+                                    dragging = false
+                                },
+                                modifier = Modifier.fillMaxSize().testTag("player_seek_slider"),
+                                colors = SliderDefaults.colors(
+                                    thumbColor = Color.Transparent,
+                                    activeTrackColor = Color.Transparent,
+                                    inactiveTrackColor = Color.Transparent,
+                                    activeTickColor = Color.Transparent,
+                                    inactiveTickColor = Color.Transparent
+                                )
                             )
-                        )
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
                             Surface(color = Color.White.copy(alpha = 0.09f), shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))) {

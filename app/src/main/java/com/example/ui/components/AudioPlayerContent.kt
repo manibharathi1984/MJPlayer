@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -200,11 +201,11 @@ fun AudioPlayerContent(
                                     // remains visible behind the Home and overflow controls.
                                     IconButton(
                                         onClick = onOpenHome,
-                                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+                                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp).offset(y = (-4).dp)
                                     ) {
                                         Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
                                     }
-                                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                                    Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).offset(y = (-4).dp)) {
                                         IconButton(onClick = { showMenu = true }) {
                                             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                                         }
@@ -299,7 +300,7 @@ fun AudioPlayerContent(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp, bottom = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {

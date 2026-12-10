@@ -299,7 +299,7 @@ fun AudioPlayerContent(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 12.dp, bottom = 4.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {

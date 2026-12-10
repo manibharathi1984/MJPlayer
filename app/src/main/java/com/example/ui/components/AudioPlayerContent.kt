@@ -271,20 +271,25 @@ fun AudioPlayerContent(
                                 initialValue = 0f,
                                 targetValue = (2f * Math.PI).toFloat(),
                                 animationSpec = infiniteRepeatable(
-                                    animation = tween(durationMillis = 1200, easing = LinearEasing),
+                                    animation = tween(durationMillis = 850, easing = LinearEasing),
                                     repeatMode = RepeatMode.Restart
                                 ),
                                 label = "audio_waveform_phase"
                             )
+                        // Read the phase during composition so every animation frame invalidates
+                        // the Canvas content instead of leaving a captured, static draw value.
+                        val visibleWavePhase = if (isPlaying) waveformPhase else 0f
                         Box(Modifier.fillMaxWidth().height(38.dp)) {
                             Canvas(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 7.dp)) {
                                 val bars = 72
                                 val gap = 2.dp.toPx()
                                 val barWidth = ((size.width - gap * (bars - 1)) / bars).coerceAtLeast(1f)
                                 for (i in 0 until bars) {
-                                    val wave = (kotlin.math.sin(i * 0.47f + waveformPhase) * 0.34f +
-                                        kotlin.math.sin(i * 0.19f - waveformPhase * 0.72f) * 0.26f + 0.5f).coerceIn(0.08f, 1f)
-                                    val barHeight = size.height * (0.14f + wave * 0.86f)
+                                    val travel = i * 0.22f - visibleWavePhase
+                                    val envelope = (0.5f + 0.5f * kotlin.math.sin(travel)).coerceIn(0f, 1f)
+                                    val detail = 0.5f + 0.5f * kotlin.math.sin(i * 0.51f + visibleWavePhase * 1.7f)
+                                    val wave = (0.12f + envelope * 0.66f + detail * 0.22f).coerceIn(0.08f, 1f)
+                                    val barHeight = size.height * (0.12f + wave * 0.88f)
                                     val x = i * (barWidth + gap)
                                     val y = (size.height - barHeight) / 2f
                                     val played = i.toFloat() / bars <= fraction

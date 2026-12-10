@@ -40,7 +40,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewList
@@ -344,61 +343,6 @@ fun LibraryScreen(
                 Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("Folders")
-            }
-        }
-
-        // PLAY ALL / SHUFFLE ALL BAR
-        if (tracks.isNotEmpty() && !(folderMode && selectedFolder == null)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = {
-                        viewModel.playTrackList(tracks, 0, source = title)
-                        viewModel.navigateTo(Screen.PLAYER)
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accent,
-                        contentColor = com.example.ui.theme.buttonContentColorFor(accent)
-                    ),
-                    shape = RoundedCornerShape(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Play All", fontWeight = FontWeight.Bold)
-                }
-
-                Button(
-                    onClick = {
-                        val shuffled = tracks.shuffled()
-                        viewModel.playTrackList(shuffled, 0, source = title)
-                        viewModel.navigateTo(Screen.PLAYER)
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = TerminalRaisedPanel,
-                        contentColor = PrimaryText
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
-                    shape = RoundedCornerShape(6.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Shuffle,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                        tint = accent
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Shuffle")
-                }
             }
         }
 

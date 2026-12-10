@@ -4,30 +4,59 @@ import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.util.Log
 
+/**
+ * Keeps the requested EQ curve independently of the Android audio-effect instance.
+ * ExoPlayer can create/replace its audio session after the service starts; when that happens
+ * [init] attaches a fresh effect and reapplies the user's settings to the new session.
+ */
 class EqualizerHelper {
     private var equalizer: Equalizer? = null
     private var bassBoost: BassBoost? = null
+    private var attachedSessionId: Int = 0
+
+    private var requestedEnabled: Boolean = true
+    private var requestedBassStrength: Int = 0
+    private var requestedBandLevels: IntArray = IntArray(5)
     var isSupported: Boolean = false
         private set
 
     fun init(audioSessionId: Int) {
-        if (audioSessionId == 0) return
-        release()
+        if (audioSessionId <= 0 || audioSessionId == attachedSessionId && equalizer != null) return
+        releaseEffects()
+        attachedSessionId = audioSessionId
+
         try {
-            equalizer = Equalizer(0, audioSessionId).apply {
-                enabled = true
+            equalizer = Equalizer(0, audioSessionId).also { eq ->
+                val range = eq.bandLevelRange
+                for (band in 0 until minOf(eq.numberOfBands.toInt(), requestedBandLevels.size)) {
+                    eq.setBandLevel(
+                        band.toShort(),
+                        requestedBandLevels[band].coerceIn(range[0].toInt(), range[1].toInt()).toShort()
+                    )
+                }
+                eq.enabled = requestedEnabled
             }
-            bassBoost = BassBoost(0, audioSessionId).apply {
-                enabled = true
-            }
-            isSupported = true
         } catch (e: Exception) {
-            Log.w("EqualizerHelper", "Hardware Equalizer not supported on this device/emulator: ${e.message}")
-            isSupported = false
+            Log.w("EqualizerHelper", "Unable to attach Equalizer to audio session $audioSessionId: ${e.message}")
+            try { equalizer?.release() } catch (_: Exception) {}
+            equalizer = null
         }
+
+        try {
+            bassBoost = BassBoost(0, audioSessionId).also { boost ->
+                boost.setStrength(requestedBassStrength.coerceIn(0, 1000).toShort())
+                boost.enabled = requestedEnabled
+            }
+        } catch (e: Exception) {
+            Log.w("EqualizerHelper", "Unable to attach BassBoost to audio session $audioSessionId: ${e.message}")
+            try { bassBoost?.release() } catch (_: Exception) {}
+            bassBoost = null
+        }
+        isSupported = equalizer != null
     }
 
     fun setEnabled(enabled: Boolean) {
+        requestedEnabled = enabled
         try {
             equalizer?.enabled = enabled
             bassBoost?.enabled = enabled
@@ -37,21 +66,25 @@ class EqualizerHelper {
     }
 
     fun getBandLevels(): IntArray {
-        val eq = equalizer ?: return intArrayOf(0, 0, 0, 0, 0)
+        val eq = equalizer ?: return requestedBandLevels.copyOf()
         return try {
-            val numBands = eq.numberOfBands.toInt()
-            IntArray(numBands) { band -> eq.getBandLevel(band.toShort()).toInt() }
+            val count = minOf(eq.numberOfBands.toInt(), requestedBandLevels.size)
+            requestedBandLevels.copyOf().also { levels ->
+                for (band in 0 until count) levels[band] = eq.getBandLevel(band.toShort()).toInt()
+            }
         } catch (e: Exception) {
-            intArrayOf(0, 0, 0, 0, 0)
+            requestedBandLevels.copyOf()
         }
     }
 
     fun setBandLevel(bandIndex: Int, levelMilliBels: Int) {
+        if (bandIndex !in requestedBandLevels.indices) return
+        requestedBandLevels[bandIndex] = levelMilliBels.coerceIn(-1000, 1000)
         try {
             val eq = equalizer ?: return
-            val min = eq.bandLevelRange[0]
-            val max = eq.bandLevelRange[1]
-            val clamped = levelMilliBels.coerceIn(min.toInt(), max.toInt()).toShort()
+            if (bandIndex >= eq.numberOfBands.toInt()) return
+            val range = eq.bandLevelRange
+            val clamped = requestedBandLevels[bandIndex].coerceIn(range[0].toInt(), range[1].toInt()).toShort()
             eq.setBandLevel(bandIndex.toShort(), clamped)
         } catch (e: Exception) {
             Log.w("EqualizerHelper", "Error setting band level: ${e.message}")
@@ -59,33 +92,26 @@ class EqualizerHelper {
     }
 
     fun setBassBoost(strength: Int) {
+        requestedBassStrength = strength.coerceIn(0, 1000)
         try {
-            val bb = bassBoost ?: return
-            bb.setStrength(strength.coerceIn(0, 1000).toShort())
+            bassBoost?.setStrength(requestedBassStrength.toShort())
         } catch (e: Exception) {
             Log.w("EqualizerHelper", "Error setting bass boost: ${e.message}")
         }
     }
 
     fun applyPreset(presetName: String) {
-        presetGains(presetName).forEachIndexed { index, level ->
-            setBandLevel(index, level)
-        }
+        val gains = presetGains(presetName)
+        requestedBandLevels = gains.copyOf()
+        gains.forEachIndexed { index, level -> setBandLevel(index, level) }
     }
 
     companion object {
-        /** Preset names in display order. */
         val PRESETS = listOf(
             "Flat", "Bass Boost", "Vocal", "Rock", "Pop", "Jazz",
             "Classical", "Dance", "Hip Hop", "Heavy Metal", "Folk"
         )
 
-        /**
-         * Per-band gains in millibels (100 mB = 1 dB) for the 60/230/910/3600/14000 Hz bands;
-         * the equalizer UI shows the same values. Named genre curves are Android's own
-         * (AOSP EffectBundle.h, EQNB_5BandSoftPresets, the table the platform EQ applies).
-         * Bass Boost and Vocal aren't in AOSP: a low shelf, and a mid/presence lift with low cut.
-         */
         fun presetGains(presetName: String): IntArray = when (presetName.lowercase()) {
             "bass boost" -> intArrayOf(600, 400, 100, 0, 0)
             "vocal" -> intArrayOf(-200, 0, 400, 300, 0)
@@ -97,19 +123,20 @@ class EqualizerHelper {
             "hip hop" -> intArrayOf(500, 300, 0, 100, 300)
             "heavy metal" -> intArrayOf(400, 100, 900, 300, 0)
             "folk" -> intArrayOf(300, 0, 0, 200, -100)
-            else -> intArrayOf(0, 0, 0, 0, 0) // Flat
+            else -> intArrayOf(0, 0, 0, 0, 0)
         }
     }
 
-    fun release() {
-        try {
-            equalizer?.release()
-        } catch (_: Exception) {}
-        try {
-            bassBoost?.release()
-        } catch (_: Exception) {}
+    private fun releaseEffects() {
+        try { equalizer?.release() } catch (_: Exception) {}
+        try { bassBoost?.release() } catch (_: Exception) {}
         equalizer = null
         bassBoost = null
         isSupported = false
+    }
+
+    fun release() {
+        releaseEffects()
+        attachedSessionId = 0
     }
 }

@@ -146,7 +146,13 @@ fun AudioPlayerContent(
                             IconButton(onClick = { showMenu = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                             }
-                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                            DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false },
+                                modifier = Modifier.background(Color.Black),
+                                containerColor = Color.Black,
+                                tonalElevation = 0.dp
+                            ) {
                                 DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
                                 DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
                                 DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
@@ -209,7 +215,13 @@ fun AudioPlayerContent(
                                         IconButton(onClick = { showMenu = true }) {
                                             Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
                                         }
-                                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                        DropdownMenu(
+                                expanded = showMenu,
+                                onDismissRequest = { showMenu = false },
+                                modifier = Modifier.background(Color.Black),
+                                containerColor = Color.Black,
+                                tonalElevation = 0.dp
+                            ) {
                                             DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
                                             DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
                                             DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })

@@ -298,7 +298,7 @@ class SettingsManager(private val context: Context) {
 
     /** Persist whether a library page is shown as a grid (true) or list (false). */
     fun listGridView(page: String): Flow<Boolean> =
-        context.dataStore.data.map { it[booleanPreferencesKey("list_grid_$page")] ?: false }
+        context.dataStore.data.map { it[booleanPreferencesKey("list_grid_$page")] ?: true }
 
     suspend fun setListGridView(page: String, grid: Boolean) {
         context.dataStore.edit { it[booleanPreferencesKey("list_grid_$page")] = grid }

@@ -303,9 +303,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(76.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.35f).height(82.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(76.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(64.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.35f).height(68.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(64.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
                     }
 
 

@@ -445,11 +445,13 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     SideEffect {
         val activity = systemBarView.context as? Activity
         val controller = activity?.window?.let { WindowInsetsControllerCompat(it, systemBarView) }
-        if ((currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE) && currentTrack?.isVideo != true) {
-            controller?.hide(WindowInsetsCompat.Type.statusBars())
-            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        } else {
-            controller?.show(WindowInsetsCompat.Type.statusBars())
+        when {
+            (currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE) && currentTrack?.isVideo == true -> Unit
+            currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE -> {
+                controller?.hide(WindowInsetsCompat.Type.statusBars())
+                controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+            else -> controller?.show(WindowInsetsCompat.Type.statusBars())
         }
     }
 

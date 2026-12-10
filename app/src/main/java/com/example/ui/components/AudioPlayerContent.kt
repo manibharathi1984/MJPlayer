@@ -115,6 +115,7 @@ fun AudioPlayerContent(
         modifier = Modifier.fillMaxSize().background(Color(0xFF17130D))
     ) {
         val landscape = maxWidth > maxHeight
+        val artworkHeight = if (landscape) maxHeight * 0.52f else maxHeight * 0.62f
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
             Column(
@@ -167,7 +168,7 @@ fun AudioPlayerContent(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(if (landscape) maxHeight * 0.52f else maxHeight * 0.62f),
+                            .height(artworkHeight),
                         contentAlignment = Alignment.Center
                     ) {
                         if (lyricsOpen) {

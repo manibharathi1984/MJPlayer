@@ -2,6 +2,11 @@ package com.example.ui.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -260,15 +265,26 @@ fun AudioPlayerContent(
 
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
                         val fraction = if (total > 0L) (if (dragging) dragFraction else position.toFloat() / total).coerceIn(0f, 1f) else 0f
+                        // Animate a continuous phase so the waveform visibly travels while audio is displayed.
+                        val waveformPhase by rememberInfiniteTransition(label = "audio_waveform")
+                            .animateFloat(
+                                initialValue = 0f,
+                                targetValue = (2f * Math.PI).toFloat(),
+                                animationSpec = infiniteRepeatable(
+                                    animation = tween(durationMillis = 1200, easing = LinearEasing),
+                                    repeatMode = RepeatMode.Restart
+                                ),
+                                label = "audio_waveform_phase"
+                            )
                         Box(Modifier.fillMaxWidth().height(38.dp)) {
                             Canvas(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 7.dp)) {
                                 val bars = 72
                                 val gap = 2.dp.toPx()
                                 val barWidth = ((size.width - gap * (bars - 1)) / bars).coerceAtLeast(1f)
                                 for (i in 0 until bars) {
-                                    val wave = (kotlin.math.sin(i * 0.47f) * 0.28f +
-                                        kotlin.math.sin(i * 0.19f) * 0.22f + 0.5f).coerceIn(0.12f, 1f)
-                                    val barHeight = size.height * (0.18f + wave * 0.82f)
+                                    val wave = (kotlin.math.sin(i * 0.47f + waveformPhase) * 0.34f +
+                                        kotlin.math.sin(i * 0.19f - waveformPhase * 0.72f) * 0.26f + 0.5f).coerceIn(0.08f, 1f)
+                                    val barHeight = size.height * (0.14f + wave * 0.86f)
                                     val x = i * (barWidth + gap)
                                     val y = (size.height - barHeight) / 2f
                                     val played = i.toFloat() / bars <= fraction

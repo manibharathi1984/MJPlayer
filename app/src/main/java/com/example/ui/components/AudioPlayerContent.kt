@@ -118,28 +118,9 @@ fun AudioPlayerContent(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
     ) {
         val landscape = maxWidth > maxHeight
-        val artworkHeight = if (landscape) maxHeight * 0.52f else maxHeight * 0.62f
+        val artworkHeight = if (landscape) maxHeight * 0.34f else maxHeight * 0.43f
         val panelWidth = maxWidth.coerceAtMost(560.dp)
         Box(Modifier.fillMaxSize()) {
-            // Full-display artwork layer: remains visible behind the status/cutout and navigation areas.
-            if (track != null) {
-                AsyncImage(
-                    model = track.artModel,
-                    contentDescription = "Full-screen artwork for ${track.title}",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                if (lyricsOpen) {
-                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.34f))) {
-                        LyricsPanel(
-                            viewModel,
-                            Modifier.fillMaxSize()
-                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                                .padding(top = 24.dp)
-                        )
-                    }
-                }
-            }
             Column(
                 modifier = Modifier
                     .width(panelWidth)
@@ -186,82 +167,65 @@ fun AudioPlayerContent(
                         }
                     }
                 } else {
-                    // Foreground metadata and controls sit over the full-display artwork layer.
+                    // Header is kept in its own theme surface area below the camera cutout.
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(artworkHeight),
+                            .windowInsetsPadding(WindowInsets.statusBars)
+                            .height(58.dp)
+                            .background(MaterialTheme.colorScheme.background),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (!lyricsOpen) {
-                            Column(
-                                modifier = Modifier.align(Alignment.BottomStart)
-                                    .fillMaxWidth()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            0f to Color.Transparent,
-                                            0.62f to Color.Black.copy(alpha = 0.78f),
-                                            1f to Color.Black.copy(alpha = 0.94f)
-                                        )
-                                    )
-                                    .padding(horizontal = 18.dp, vertical = 22.dp)
-                            ) {
-                                Text(
-                                    track.title,
-                                    color = Color.White,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontSize = 27.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title })
-                                        .filterNotNull().joinToString(" · "),
-                                    color = Color.White.copy(alpha = 0.82f),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                        Text("Now Playing", style = MaterialTheme.typography.titleLarge, color = PrimaryText, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        IconButton(onClick = onOpenHome, modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
+                            Icon(Icons.Default.Home, contentDescription = "Home", tint = PrimaryText)
+                        }
+                        Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = PrimaryText)
+                            }
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
+                                DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
+                                DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
+                                DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
+                                DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
                             }
                         }
-                        // Keep the artwork behind the punch-hole; place all three controls
-                        // below the status-bar/cutout inset, on top of the artwork.
-                        Box(
-                            modifier = Modifier.align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .windowInsetsPadding(WindowInsets.statusBars)
-                                .height(56.dp)
-                                .padding(top = 2.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                "Now Playing",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
+                    }
+
+                    // Artwork/lyrics are confined to this upper panel only.
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(artworkHeight)
+                            .background(MaterialTheme.colorScheme.surface),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (lyricsOpen) {
+                            LyricsPanel(viewModel, Modifier.fillMaxSize())
+                        } else {
+                            AsyncImage(
+                                model = track.artModel,
+                                contentDescription = "Album artwork for ${track.title}",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
-                            IconButton(
-                                onClick = onOpenHome,
-                                modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
-                            ) {
-                                Icon(Icons.Default.Home, contentDescription = "Home", tint = Color.White)
-                            }
-                            Box(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp)) {
-                                IconButton(onClick = { showMenu = true }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "More options", tint = Color.White)
-                                }
-                                DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                                    DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
-                                    DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
-                                    DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
-                                    DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
-                                    DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
-                                }
-                            }
                         }
+                    }
+
+                    // Song metadata always uses the selected theme, never the artwork image.
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(horizontal = 22.dp, vertical = 12.dp),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(track.title, color = PrimaryText, style = MaterialTheme.typography.headlineSmall,
+                            fontSize = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title }).filterNotNull().joinToString(" · "),
+                            color = SecondaryText, style = MaterialTheme.typography.bodyLarge, fontSize = 15.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
                     }
 
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {

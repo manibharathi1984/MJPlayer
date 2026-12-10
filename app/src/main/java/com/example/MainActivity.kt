@@ -448,6 +448,24 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         when {
             (currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE) && currentTrack?.isVideo == true -> Unit
             currentScreen == Screen.PLAYER || currentScreen == Screen.QUEUE -> {
+                // Reassert edge-to-edge for the audio viewer whenever it becomes active.
+                // This prevents the window from reserving a black status-bar/cutout strip:
+                // the artwork layer can draw underneath, while Compose keeps the controls
+                // inside WindowInsets.safeDrawing below the physical camera cutout.
+                activity?.let { host ->
+                    WindowCompat.setDecorFitsSystemWindows(host.window, false)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        val attributes = host.window.attributes
+                        if (attributes.layoutInDisplayCutoutMode !=
+                            android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        ) {
+                            host.window.attributes = attributes.apply {
+                                layoutInDisplayCutoutMode =
+                                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                            }
+                        }
+                    }
+                }
                 controller?.hide(WindowInsetsCompat.Type.statusBars())
                 controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             }

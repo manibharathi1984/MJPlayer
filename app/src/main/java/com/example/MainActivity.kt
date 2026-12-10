@@ -53,6 +53,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import android.app.Activity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -434,6 +439,20 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val favoriteTracks by viewModel.favoriteTracks.collectAsState(initial = emptyList())
     val playHistory by viewModel.playHistory.collectAsState()
     val onboardingComplete by viewModel.onboardingComplete.collectAsState()
+    val systemBarView = LocalView.current
+
+    // Hide only the status bar on the audio player. Keep navigation controls available;
+    // the artwork itself draws behind both system-bar regions and the camera cutout.
+    SideEffect {
+        val activity = systemBarView.context as? Activity
+        val controller = activity?.window?.let { WindowInsetsControllerCompat(it, systemBarView) }
+        if (currentScreen == Screen.PLAYER && currentTrack?.isVideo != true) {
+            controller?.hide(WindowInsetsCompat.Type.statusBars())
+            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        } else {
+            controller?.show(WindowInsetsCompat.Type.statusBars())
+        }
+    }
 
     if (onboardingComplete == false) OnboardingDialog(viewModel = viewModel)
 

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Lyrics
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -119,6 +120,18 @@ fun AudioPlayerContent(
     var dragging by remember(track?.id) { mutableStateOf(false) }
     var dragFraction by remember(track?.id) { mutableStateOf(0f) }
     var showMenu by remember { mutableStateOf(false) }
+    var showOnlineVideo by remember(track?.id) { mutableStateOf(false) }
+    var resumeAudioAfterVideo by remember(track?.id) { mutableStateOf(false) }
+
+    if (showOnlineVideo && track != null) {
+        OnlineMusicVideoDialog(track = track, onDismiss = {
+            showOnlineVideo = false
+            if (resumeAudioAfterVideo) {
+                viewModel.togglePlayPause()
+                resumeAudioAfterVideo = false
+            }
+        })
+    }
 
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
@@ -348,8 +361,15 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
-                            if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
+                                if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
+                            }
+                            PlayerUtilityButton(Icons.Default.VideoLibrary, "Online Video", showOnlineVideo, accent, "online_video_button") {
+                                resumeAudioAfterVideo = isPlaying
+                                if (isPlaying) viewModel.togglePlayPause()
+                                showOnlineVideo = true
+                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
                             PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }

@@ -31,6 +31,7 @@ _Requires Android 7.0 (API 24) or higher._
 
 - **Your folders, nothing else.** Pick one or more folders with Android's folder picker and MJ Player finds every song inside them, subfolders included. No storage permission, and the library loads instantly from its saved scan.
 - **Player:** a full-screen Material 3 now-playing surface with softly blurred album artwork, translucent glass controls, a warm accent seek bar, large transport buttons, volume, lyrics, shuffle and repeat. Playback, queue, song info, equalizer and sleep timer remain connected to the existing media session. The accent colour follows each album cover, or pick a preset or your wallpaper colour (Android 12+).
+- **Online music video:** tap Video beside Lyrics to search YouTube for the current song and play a selected result inside MJ Player. Search opens only on demand; no YouTube API key or media URL extraction is used.
 - **Synced lyrics:** tap the cover to swap it for lyrics that follow the song; tap a line to jump there. Scroll away and an arrow brings you back to the line being sung. Lyrics come from a `.lrc` file next to the song, from lyrics stored in the song file itself (MP3, M4A, FLAC, Ogg, Opus), or, if you allow it, from [LRCLIB](https://lrclib.net/). Songs can switch between Original, Romaji and Translation. When a song has lyrics from several places, the line under them says which one is shown; tap it to pick another for that song. Synced lyrics win by default, then the source order you set in Settings › Lyrics.
 - **Queue:** swipe up from the player. Drag (long-press the handle) to reorder, Play Next from a song's menu, played songs fold away, and the whole queue can be saved as a playlist.
 - **Playlists:** your own playlists with drag-to-reorder, plus every library folder as a live playlist that always matches its contents.
@@ -70,7 +71,8 @@ By default a `.lrc` file comes first, then LRCLIB, then lyrics stored in the son
 - Folder access is limited to the folders you pick. The app never requests a storage permission.
 - The app goes online for two optional things only:
   - **Lyrics lookups**, chosen at first start: off, only when you tap Look up, or automatically (and changeable in Settings › Lyrics). A lookup sends the song's title, artist, album and length to LRCLIB, nothing else.
-  - **Scrobble stats**, only if you connect a Last.fm or Libre.fm username. They're read from that account's public profile; MJ Player never logs in or scrobbles.
+  - **Scrobble stats**, only if you connect a Last.fm or Libre.fm username.
+  - **Online video**, only when you tap Video; YouTube receives the search query and handles playback inside the app. They're read from that account's public profile; MJ Player never logs in or scrobbles.
 - Your library, playlists, favorites, statistics and saved lyrics stay on the device.
 - No analytics, ads or crash reporting.
 

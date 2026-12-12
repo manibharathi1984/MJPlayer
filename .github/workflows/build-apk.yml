@@ -9,6 +9,7 @@ on:
       - feature/dynamic-glass-cast-abloop-video
       - feature/unified-premium-themes
       - feature/online-music-video
+      - fix/instant-inapp-video
 
 permissions:
   contents: read

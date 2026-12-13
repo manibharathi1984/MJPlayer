@@ -143,12 +143,12 @@ fun RadioScreen(
     val player = service?.player
     val selected = tamilFmStations.getOrNull(selectedIndex)
     val categories = listOf("All", "Akashvani", "Private FM")
-    val tunerStations = matchingStations.ifEmpty { tamilFmStations }
     val matchingStations = tamilFmStations.filter { station ->
         (selectedCategory == "All" || station.category == selectedCategory) &&
             (searchQuery.isBlank() || station.name.contains(searchQuery, ignoreCase = true) ||
                 station.city.contains(searchQuery, ignoreCase = true))
     }
+    val tunerStations = matchingStations.ifEmpty { tamilFmStations }
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
@@ -348,7 +348,7 @@ fun RadioScreen(
                                 Spacer(Modifier.fillMaxWidth().height(if (offset == 0) 54.dp else 38.dp))
                             }
                         }
-                    }                    Text("SWIPE UP OR DOWN TO BROWSE", color = SecondaryText,
+                    }\n                    Text("SWIPE UP OR DOWN TO BROWSE", color = SecondaryText,
                         fontSize = 9.sp, letterSpacing = 1.1.sp)
                 }
             }

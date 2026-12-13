@@ -94,20 +94,20 @@ data class RadioStation(
     val key: String get() = "$name|$city"
 }
 
-private val oldCommunityStreams = "http://163.172.158.94"
-private const val currentTamilStreamHost = "https://tamil.crabdance.com:8002"
-private const val legacyTamilStreamHost = "http://radios.crabdance.com:8002"
+private const val privateFmStreamHost = "http://radios.crabdance.com:8002"
 
 private fun air(name: String, city: String, frequency: String, stream: String) = RadioStation(
     name, city, frequency, listOf(stream), "Akashvani"
 )
 
 val tamilFmStations = listOf(
-    RadioStation("Suryan FM", "Chennai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3")),
-    RadioStation("Radio Mirchi", "Chennai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3", "http://51.222.87.239:7200/1")),
-    RadioStation("Hello FM", "Chennai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
-    RadioStation("BIG FM", "Chennai", "92.7 MHz", listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
-    RadioStation("Radio City", "Chennai", "91.1 MHz", listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
+    // User-tested primary stream. Keep this first so the player starts with the known-good URL.
+    RadioStation("Suryan FM", "Chennai", "93.5 MHz", listOf("$privateFmStreamHost/2")),
+    // User-provided private FM endpoints; unverified stations automatically advance on stream errors.
+    RadioStation("Hello FM", "Chennai", "106.4 MHz", listOf("$privateFmStreamHost/3")),
+    RadioStation("Radio Mirchi", "Chennai", "98.3 MHz", listOf("$privateFmStreamHost/1")),
+    RadioStation("BIG FM", "Chennai", "92.7 MHz", listOf("http://51.222.87.239:7200/3")),
+    RadioStation("Radio City", "Chennai", "91.1 MHz", listOf("http://51.222.87.239:7200/2")),
     air("Akashvani Tamil Nadu", "Tamil Nadu", "720 kHz", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
     air("FM Gold Chennai", "Chennai", "100.1 MHz", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
     air("FM Rainbow Chennai", "Chennai", "101.4 MHz", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),

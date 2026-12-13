@@ -98,13 +98,6 @@ val tamilFmStations = listOf(
         listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
         listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
-    RadioStation("Fever FM", "Chennai", "91.9 MHz", emptyList()),
-    RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
-    RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
-    RadioStation("Hello FM", "Madurai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
-    RadioStation("Suryan FM", "Coimbatore", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
-    RadioStation("Radio Mirchi", "Coimbatore", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
-    RadioStation("Hello FM", "Coimbatore", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
     air("Akashvani Tamil Nadu", "Tamil Nadu", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
     air("FM Gold Chennai", "Chennai", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
     air("FM Rainbow Chennai", "Chennai", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
@@ -121,7 +114,6 @@ val tamilFmStations = listOf(
     air("Akashvani Tiruchirappalli FM", "Tiruchirappalli", "https://radio.wavespb.com/live/340834aaac8e1081/340834aaac8e1081.m3u8"),
     air("Akashvani Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/ee7f2a29ab3b6bf9/ee7f2a29ab3b6bf9.m3u8"),
     air("FM Rainbow Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8"),
-    air("Akashvani Tuticorin", "Tuticorin", "https://radio.wavespb.com/live/2e8cfad789dc692d/2e8cfad789dc692d.m3u8")
 )
 
 @Composable
@@ -247,10 +239,15 @@ fun RadioScreen(
                         style = MaterialTheme.typography.displaySmall, fontSize = 38.sp,
                         lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(selected?.let { "${it.city} · ${it.frequency}" } ?: "Tamil Internet Radio",
                         color = SecondaryText, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.fillMaxWidth().height(104.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Radio, contentDescription = "Radio playback",
+                            tint = accent.copy(alpha = 0.82f), modifier = Modifier.size(76.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
                     Surface(shape = RoundedCornerShape(50),
                         color = if (isPlaying) red.copy(alpha = 0.16f)
                             else MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -295,19 +292,19 @@ fun RadioScreen(
                 }
             }
 
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(onClick = {
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current - 1 + candidates.size) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(54.dp), shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipPrevious, contentDescription = "Previous station",
-                            tint = PrimaryText, modifier = Modifier.size(30.dp))
+                            tint = PrimaryText, modifier = Modifier.size(24.dp))
                     }
                 }
 
@@ -325,12 +322,12 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
-                    color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
+                }, modifier = Modifier.size(72.dp), shape = RoundedCornerShape(50),
+                    color = if (isPlaying) red else MaterialTheme.colorScheme.surfaceContainerHigh, border = BorderStroke(1.dp, if (isPlaying) red.copy(alpha = 0.75f) else TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (isPlaying) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(48.dp))
+                            tint = if (isPlaying) Color.White else PrimaryText, modifier = Modifier.size(32.dp))
                     }
                 }
 
@@ -338,16 +335,16 @@ fun RadioScreen(
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current + 1) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(54.dp), shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipNext, contentDescription = "Next station",
-                            tint = PrimaryText, modifier = Modifier.size(30.dp))
+                            tint = PrimaryText, modifier = Modifier.size(24.dp))
                     }
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

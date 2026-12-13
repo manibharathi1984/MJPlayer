@@ -5,5 +5,6 @@
         <domain includeSubdomains="true">radios.crabdance.com</domain>
         <domain includeSubdomains="false">163.172.158.94</domain>
         <domain includeSubdomains="false">104.238.193.114</domain>
+        <domain includeSubdomains="false">51.222.87.239</domain>
     </domain-config>
 </network-security-config>

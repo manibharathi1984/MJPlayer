@@ -177,6 +177,11 @@ fun RadioScreen(
             delay(100)
             service = PlaybackService.instance
         }
+        val activeKey = RadioStationStore.lastPlayedKey(context)
+        val restoredIndex = tamilFmStations.indexOfFirst { it.key == activeKey }
+        if (initialStationIndex == null && restoredIndex >= 0) selectedIndex = restoredIndex
+        radioEnabled = service?.isRadioActive() == true
+        isPlaying = radioEnabled && service?.player?.isPlaying == true
     }
 
     LaunchedEffect(initialStationIndex) {
@@ -301,8 +306,13 @@ fun RadioScreen(
                             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(if (isLandscape) 12.dp else 18.dp))
-                    val selectedListIndex = matchingStations.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }.coerceAtLeast(0)
-                    val stationListState = rememberLazyListState(initialFirstVisibleItemIndex = selectedListIndex)
+                    val stationListState = rememberLazyListState()
+                    LaunchedEffect(stationListState, matchingStations, selectedIndex) {
+                        val targetIndex = matchingStations.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
+                        if (targetIndex >= 0 && !stationListState.isScrollInProgress) {
+                            stationListState.scrollToItem(targetIndex)
+                        }
+                    }
                     LaunchedEffect(stationListState, matchingStations, radioEnabled) {
                         snapshotFlow {
                             val info = stationListState.layoutInfo
@@ -318,8 +328,11 @@ fun RadioScreen(
                                     selectedIndex = globalIndex
                                     playbackError = null
                                     RadioStationStore.recordRecent(context, stations[centerIndex].key)
-                                    if (radioEnabled) service?.playRadioStation(stations[centerIndex].name,
-                                        stations[centerIndex].city, stations[centerIndex].streamUrls)
+                                    if (radioEnabled) {
+                                        RadioStationStore.recordLastPlayed(context, stations[centerIndex].key)
+                                        service?.playRadioStation(stations[centerIndex].name,
+                                            stations[centerIndex].city, stations[centerIndex].streamUrls)
+                                    }
                                 }
                             }
                         }
@@ -357,20 +370,6 @@ fun RadioScreen(
                                 }
                             }
                         }
-                        Surface(
-                            modifier = Modifier.align(Alignment.Center).fillMaxWidth()
-                                .padding(horizontal = 4.dp).height(52.dp),
-                            shape = RoundedCornerShape(15.dp),
-                            color = accent.copy(alpha = 0.20f),
-                            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.85f)),
-                            shadowElevation = 2.dp
-                        ) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-                                Text("SELECTED", modifier = Modifier.padding(start = 14.dp),
-                                    color = accent.copy(alpha = 0.9f), fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                            }
-                        }
                     }
                 }
             }
@@ -405,6 +404,7 @@ fun RadioScreen(
                             service?.playRadioStation(station.name, station.city, station.streamUrls)
                             radioEnabled = true
                             RadioStationStore.recordRecent(context, station.key)
+                            RadioStationStore.recordLastPlayed(context, station.key)
                         }
                     }
                 }, modifier = Modifier.size(if (isLandscape) 76.dp else 108.dp), shape = CircleShape,

@@ -162,6 +162,10 @@ fun RadioScreen(
         onDispose { player?.removeListener(listener) }
     }
 
+    LaunchedEffect(service) {
+        isPlaying = service?.isRadioActive() == true && service?.player?.isPlaying == true
+    }
+
     LaunchedEffect(Unit) {
         RadioStationStore.load(context)
         while (service == null) {

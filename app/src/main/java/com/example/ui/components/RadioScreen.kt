@@ -183,7 +183,7 @@ fun RadioScreen(
             RadioStationStore.recordRecent(context, selected.key)
             when {
                 selected.streamUrls.isEmpty() -> {
-                    if (activeService?.isRadioActive() == true) activeService.stopRadioPlayback()
+                    activeService?.let { if (it.isRadioActive()) it.stopRadioPlayback() }
                     playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
                 }
                 activeService != null ->

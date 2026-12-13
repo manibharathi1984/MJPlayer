@@ -70,19 +70,21 @@ data class RadioStation(
 )
 
 private val oldCommunityStreams = "http://163.172.158.94"
+private const val currentTamilStreamHost = "https://tamil.crabdance.com:8002"
+private const val legacyTamilStreamHost = "http://radios.crabdance.com:8002"
 val tamilFmStations = listOf(
     RadioStation("Hello FM", "Chennai", "106.4 MHz",
-        listOf("http://radios.crabdance.com:8002/3", "$oldCommunityStreams:8048/;stream.mp3")),
+        listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
     RadioStation("Radio Mirchi", "Chennai", "98.3 MHz",
-        listOf("http://radios.crabdance.com:8002/1", "$oldCommunityStreams:8052/;stream.mp3")),
+        listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3")),
     RadioStation("BIG FM", "Chennai", "92.7 MHz",
-        listOf("$oldCommunityStreams:8062/;stream.mp3")),
+        listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3")),
     RadioStation("FM Rainbow", "Chennai", "101.4 MHz",
         listOf("$oldCommunityStreams:8066/;stream.mp3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
         listOf("$oldCommunityStreams:8064/;stream.mp3")),
     RadioStation("Suryan FM", "Chennai", "93.5 MHz",
-        listOf("http://radios.crabdance.com:8002/2", "http://104.238.193.114:7077/;stream.mp3"))
+        listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3"))
 )
 
 @Composable

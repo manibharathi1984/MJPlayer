@@ -199,6 +199,7 @@ fun RadioScreen(
         RadioStationStore.recordRecent(context, tamilFmStations[selectedIndex].key)
         if (radioEnabled) {
             val station = tamilFmStations[selectedIndex]
+            RadioStationStore.recordLastPlayed(context, station.key)
             if (station.streamUrls.isNotEmpty()) service?.playRadioStation(station.name, station.city, station.streamUrls)
             else playbackError = "This station stream is currently unavailable."
         }

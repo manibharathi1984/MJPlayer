@@ -24,7 +24,9 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Card
@@ -128,38 +130,42 @@ fun RadioScreen(
     onInitialStationConsumed: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    var selectedIndex by remember { mutableStateOf(initialStationIndex) }
-    var streamAttemptIndex by remember { mutableStateOf(0) }
+    val accent = LocalAccentColor.current
+    val red = Color(0xFFE83A0B)
+    var selectedIndex by remember { mutableStateOf(initialStationIndex ?: tamilFmStations.indexOfFirst { it.name == "Radio Mirchi" }.coerceAtLeast(0)) }
+    var selectedCategory by remember { mutableStateOf("All") }
+    var searchOpen by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
     var isPlaying by remember { mutableStateOf(false) }
     var playbackError by remember { mutableStateOf<String?>(null) }
-    var selectedCategory by remember { mutableStateOf("All") }
-    val favorites by RadioStationStore.favorites.collectAsState()
-    val accent = LocalAccentColor.current
-
     var service by remember { mutableStateOf(PlaybackService.instance) }
     val player = service?.player
+    val selected = tamilFmStations.getOrNull(selectedIndex)
+    val categories = listOf("All", "Akashvani", "Private FM")
+    val matchingStations = tamilFmStations.filter { station ->
+        (selectedCategory == "All" || station.category == selectedCategory) &&
+            (searchQuery.isBlank() || station.name.contains(searchQuery, ignoreCase = true) ||
+                station.city.contains(searchQuery, ignoreCase = true))
+    }
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
-                isPlaying = playing
+                isPlaying = playing && service?.isRadioActive() == true
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 isPlaying = false
-                playbackError = "இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் இணைக்க முயற்சிக்கிறது..."
+                playbackError = "இணைப்பு கிடைக்கவில்லை. மாற்று ஒலிபரப்பை முயற்சிக்கிறது..."
             }
         }
         player?.addListener(listener)
         onDispose { player?.removeListener(listener) }
     }
 
-        val selected = selectedIndex?.let(tamilFmStations::getOrNull)
-    val categories = listOf("All", "Akashvani", "Private FM", "Favorites")
-    val visibleStations = when (selectedCategory) {
-        "All" -> tamilFmStations
-        "Favorites" -> tamilFmStations.filter { it.key in favorites }
-        else -> tamilFmStations.filter { it.category == selectedCategory }
+    LaunchedEffect(service) {
+        isPlaying = service?.isRadioActive() == true && service?.player?.isPlaying == true
     }
+
     LaunchedEffect(Unit) {
         RadioStationStore.load(context)
         while (service == null) {
@@ -171,200 +177,177 @@ fun RadioScreen(
     LaunchedEffect(initialStationIndex) {
         if (initialStationIndex != null) {
             selectedIndex = initialStationIndex.coerceIn(tamilFmStations.indices)
-            streamAttemptIndex = 0
-            playbackError = null
             onInitialStationConsumed()
-        }
-    }
-    LaunchedEffect(selectedIndex, service) {
-        playbackError = null
-        val activeService = service
-        if (selected != null) {
-            RadioStationStore.recordRecent(context, selected.key)
-            when {
-                selected.streamUrls.isEmpty() -> {
-                    activeService?.let { if (it.isRadioActive()) it.stopRadioPlayback() }
-                    playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
-                }
-                activeService != null ->
-                    activeService.playRadioStation(selected.name, selected.city, selected.streamUrls)
-                else ->
-                    playbackError = "Radio service is not ready. Please reopen Radio."
-            }
         }
     }
 
     fun chooseStation(index: Int) {
-        RadioStationStore.recordRecent(context, tamilFmStations[index].key)
-        streamAttemptIndex = 0
+        selectedIndex = index.coerceIn(tamilFmStations.indices)
         playbackError = null
-        selectedIndex = index
+        searchOpen = false
+        searchQuery = ""
+        RadioStationStore.recordRecent(context, tamilFmStations[selectedIndex].key)
+        if (isPlaying) {
+            val station = tamilFmStations[selectedIndex]
+            service?.playRadioStation(station.name, station.city, station.streamUrls)
+        }
     }
 
-    BackHandler(enabled = selectedIndex != null) { selectedIndex = null }
+    BackHandler(enabled = searchOpen) {
+        searchOpen = false
+        searchQuery = ""
+    }
 
-    if (selected == null) {
-        Column(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text("Internet Radio", style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold, color = PrimaryText)
-            Text("Tamil Nadu FM stations · Live online",
-                style = MaterialTheme.typography.bodyMedium, color = SecondaryText)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                categories.forEach { category ->
-                    Surface(
-                        onClick = { selectedCategory = category },
-                        shape = RoundedCornerShape(22.dp),
-                        color = if (selectedCategory == category) accent.copy(alpha = 0.18f)
-                            else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, if (selectedCategory == category) accent else TerminalBorder)
-                    ) {
-                        Text(category, color = if (selectedCategory == category) accent else SecondaryText,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                    }
-                }
-            }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(visibleStations, key = { it.key }) { station ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            chooseStation(tamilFmStations.indexOf(station))
-                        },
-                        colors = CardDefaults.cardColors(containerColor = TerminalRaisedPanel),
-                        border = BorderStroke(1.dp, TerminalBorder),
-                        shape = RoundedCornerShape(18.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(15.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(shape = RoundedCornerShape(14.dp),
-                                color = accent.copy(alpha = 0.14f), modifier = Modifier.size(48.dp)) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Radio, contentDescription = null,
-                                        tint = accent, modifier = Modifier.size(26.dp))
-                                }
-                            }
-                            Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                                Text(station.name, fontWeight = FontWeight.SemiBold, color = PrimaryText)
-                                Text("${station.city}  ·  ${station.frequency}",
-                                    style = MaterialTheme.typography.bodySmall, color = SecondaryText)
-                                Text(station.category, style = MaterialTheme.typography.labelSmall, color = SecondaryText)
-                            }
-                            IconButton(onClick = { RadioStationStore.toggleFavorite(context, station.key) }) {
-                                Icon(
-                                    if (station.key in favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                    contentDescription = "Toggle favorite",
-                                    tint = if (station.key in favorites) accent else SecondaryText
-                                )
-                            }
-                            Icon(Icons.Default.PlayArrow, contentDescription = "Listen", tint = accent)
-                        }
-                    }
-                }
+    Column(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 22.dp, vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("RADIO", color = PrimaryText, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
+                Icon(if (searchOpen) Icons.Default.ArrowBack else Icons.Default.Search,
+                    contentDescription = if (searchOpen) "Close search" else "Search radio stations",
+                    tint = PrimaryText, modifier = Modifier.size(26.dp))
             }
         }
-    } else {
-        Column(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    IconButton(onClick = { selectedIndex = null },
-                        modifier = Modifier.align(Alignment.CenterStart)) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryText)
-                    }
-                    Text("NOW PLAYING", color = PrimaryText, fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium, letterSpacing = 1.1.sp)
-                }
-                Spacer(Modifier.height(18.dp))
-                Surface(
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 22.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, TerminalBorder)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Radio, contentDescription = null,
-                            modifier = Modifier.size(112.dp), tint = accent)
-                    }
-                }
-                Spacer(Modifier.height(22.dp))
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(selected.name, color = PrimaryText, style = MaterialTheme.typography.headlineSmall,
-                        fontSize = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${selected.city} · ${selected.frequency}", color = SecondaryText,
-                        style = MaterialTheme.typography.bodyLarge, fontSize = 15.sp)
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(30.dp), color = accent.copy(alpha = 0.14f)) {
-                            Text(if (isPlaying) "LIVE" else "INTERNET RADIO",
-                                color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.5.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
+
+        if (searchOpen) {
+            androidx.compose.material3.OutlinedTextField(
+                value = searchQuery, onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                placeholder = { Text("Search radio station") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
+            )
+            androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(matchingStations, key = { it.key }) { station ->
+                    Surface(onClick = { chooseStation(tamilFmStations.indexOf(station)) },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = RoundedCornerShape(14.dp)) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                            Text(station.name, color = PrimaryText, fontWeight = FontWeight.SemiBold)
+                            Text("${station.city} · ${station.frequency}", color = SecondaryText,
+                                style = MaterialTheme.typography.bodySmall)
                         }
-                        if (playbackError != null) {
-                            Text(playbackError!!, color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(start = 10.dp).weight(1f))
+                    }
+                }
+            }
+        } else {
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.Center) {
+                    Text(if (selected?.name == "Radio Mirchi") "Radio Mirchi Tamil" else selected?.name ?: "Radio Mirchi Tamil", color = PrimaryText,
+                        style = MaterialTheme.typography.displaySmall, fontSize = 38.sp,
+                        lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(12.dp))
+                    Text(selected?.let { "${it.city} · ${it.frequency}" } ?: "Tamil Internet Radio",
+                        color = SecondaryText, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(22.dp))
+                    Surface(shape = RoundedCornerShape(50),
+                        color = if (isPlaying) red.copy(alpha = 0.16f)
+                            else MaterialTheme.colorScheme.surfaceContainerHigh) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(9.dp).background(
+                                if (isPlaying) red else SecondaryText, RoundedCornerShape(50)))
+                            Spacer(Modifier.width(8.dp))
+                            Text(if (isPlaying) "நேரலை  ·  ON AIR" else "OFF AIR",
+                                color = if (isPlaying) red else SecondaryText,
+                                fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                        }
+                    }
+                    if (playbackError != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(playbackError!!, color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                categories.forEach { category ->
+                    val active = selectedCategory == category
+                    Surface(onClick = {
+                        selectedCategory = category
+                        if (category != "All") {
+                            val first = tamilFmStations.indexOfFirst { it.category == category }
+                            if (first >= 0 && selected?.category != category) chooseStation(first)
+                        }
+                    }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(28.dp),
+                        color = if (active) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+                        border = BorderStroke(1.dp, if (active) accent else TerminalBorder)) {
+                        Box(Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center) {
+                            Text(category, color = if (active) PrimaryText else SecondaryText,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 12.sp, maxLines = 1)
                         }
                     }
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp, bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    onClick = { chooseStation(((selectedIndex ?: 0) - 1 + tamilFmStations.size) % tamilFmStations.size) },
-                    modifier = Modifier.weight(1f).height(64.dp),
-                    shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
+            Spacer(Modifier.height(26.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Surface(onClick = {
+                    val candidates = matchingStations.ifEmpty { tamilFmStations }
+                    val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
+                    chooseStation(tamilFmStations.indexOf(candidates[(current - 1 + candidates.size) % candidates.size]))
+                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipPrevious, contentDescription = "Previous station",
-                            tint = PrimaryText, modifier = Modifier.size(25.dp))
+                            tint = PrimaryText, modifier = Modifier.size(30.dp))
                     }
                 }
-                Surface(
-                    onClick = {
-                        if (player?.isPlaying == true) service?.pauseRadioPlayback() else {
+
+                Surface(onClick = {
+                    val station = selected
+                    if (station != null) {
+                        if (isPlaying) {
+                            service?.stopRadioPlayback()
+                            isPlaying = false
+                        } else if (station.streamUrls.isEmpty()) {
+                            playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
+                        } else {
                             playbackError = null
-                            service?.resumeRadioPlayback()
+                            service?.playRadioStation(station.name, station.city, station.streamUrls)
+                            RadioStationStore.recordRecent(context, station.key)
                         }
-                    },
-                    modifier = Modifier.weight(1.35f).height(68.dp),
-                    shape = RoundedCornerShape(26.dp), color = accent
-                ) {
+                    }
+                }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
+                    color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                            contentDescription = if (isPlaying) "Pause" else "Play",
-                            tint = buttonContentColorFor(accent), modifier = Modifier.size(29.dp))
+                        Icon(Icons.Default.PowerSettingsNew,
+                            contentDescription = if (isPlaying) "Turn radio off" else "Turn radio on",
+                            tint = Color.White, modifier = Modifier.size(48.dp))
                     }
                 }
-                Surface(
-                    onClick = { chooseStation(((selectedIndex ?: 0) + 1) % tamilFmStations.size) },
-                    modifier = Modifier.weight(1f).height(64.dp),
-                    shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
+
+                Surface(onClick = {
+                    val candidates = matchingStations.ifEmpty { tamilFmStations }
+                    val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
+                    chooseStation(tamilFmStations.indexOf(candidates[(current + 1) % candidates.size]))
+                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipNext, contentDescription = "Next station",
-                            tint = PrimaryText, modifier = Modifier.size(32.dp))
+                            tint = PrimaryText, modifier = Modifier.size(30.dp))
                     }
                 }
             }
+            Spacer(Modifier.height(18.dp))
         }
     }
 }

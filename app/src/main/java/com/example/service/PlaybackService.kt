@@ -20,6 +20,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.RemoteCastPlayer
@@ -185,7 +186,11 @@ class PlaybackService : MediaSessionService() {
             .setReadTimeoutMs(30_000)
 
         localPlayer = ExoPlayer.Builder(this, renderersFactory)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(this).setDataSourceFactory(radioHttpDataSourceFactory))
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(this).setDataSourceFactory(
+                    DefaultDataSource.Factory(this, radioHttpDataSourceFactory)
+                )
+            )
             .setAudioAttributes(audioAttributes, /* handleAudioFocus= */ true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)

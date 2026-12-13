@@ -9,6 +9,7 @@ on:
       - feature/dynamic-glass-cast-abloop-video
       - feature/unified-premium-themes
       - feature/radio-eight-updates
+      - feature/radio-ui-playback-stability
 
 permissions:
   contents: read

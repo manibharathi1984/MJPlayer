@@ -428,6 +428,9 @@ class PlaybackService : MediaSessionService() {
         startPositionMs: Long = 0L,
         playWhenReady: Boolean = true
     ) {
+        radioRetryJob?.cancel()
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
         if (tracks.isEmpty()) return
         _queue.value = tracks
         _currentIndex.value = startIndex.coerceIn(0, tracks.lastIndex)

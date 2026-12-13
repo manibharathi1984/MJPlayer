@@ -46,6 +46,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberInfiniteTransition
+import androidx.compose.runtime.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -142,6 +147,7 @@ fun RadioScreen(
     var searchQuery by remember { mutableStateOf("") }
     var isPlaying by remember { mutableStateOf(false) }
     var radioEnabled by remember { mutableStateOf(false) }
+    val livePulse = rememberInfiniteTransition(label = "livePulse").animateFloat(initialValue = 0.35f, targetValue = 1f, animationSpec = infiniteRepeatable(animation = tween(700), repeatMode = RepeatMode.Reverse), label = "livePulseAlpha").value
     var playbackError by remember { mutableStateOf<String?>(null) }
     var service by remember { mutableStateOf(PlaybackService.instance) }
     val player = service?.player
@@ -246,8 +252,30 @@ fun RadioScreen(
                 }
             }
         } else {
-            Spacer(Modifier.height(16.dp))
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                categories.forEach { category ->
+                    val active = selectedCategory == category
+                    Surface(onClick = {
+                        selectedCategory = category
+                        if (category != "All") {
+                            val first = tamilFmStations.indexOfFirst { it.category == category }
+                            if (first >= 0 && selected?.category != category) chooseStation(first)
+                        }
+                    }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(28.dp),
+                        color = if (active) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
+                        border = BorderStroke(1.dp, if (active) accent else TerminalBorder)) {
+                        Box(Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center) {
+                            Text(category, color = if (active) PrimaryText else SecondaryText,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 12.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top) {
                     Text(selected?.name ?: "Radio Station", color = PrimaryText,
@@ -259,7 +287,7 @@ fun RadioScreen(
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         if (radioEnabled) {
-                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E), RoundedCornerShape(50)))
+                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), RoundedCornerShape(50)))
                             Spacer(Modifier.width(6.dp))
                             Text("LIVE", color = Color(0xFF22C55E), fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -304,28 +332,7 @@ fun RadioScreen(
                 }
             }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                categories.forEach { category ->
-                    val active = selectedCategory == category
-                    Surface(onClick = {
-                        selectedCategory = category
-                        if (category != "All") {
-                            val first = tamilFmStations.indexOfFirst { it.category == category }
-                            if (first >= 0 && selected?.category != category) chooseStation(first)
-                        }
-                    }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(28.dp),
-                        color = if (active) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
-                        border = BorderStroke(1.dp, if (active) accent else TerminalBorder)) {
-                        Box(Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
-                            contentAlignment = Alignment.Center) {
-                            Text(category, color = if (active) PrimaryText else SecondaryText,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 12.sp, maxLines = 1)
-                        }
-                    }
-                }
-            }
+
 
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -359,12 +366,12 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(82.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
                     color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(34.dp))
+                            tint = Color.White, modifier = Modifier.size(48.dp))
                     }
                 }
 

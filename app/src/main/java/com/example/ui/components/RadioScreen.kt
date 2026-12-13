@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -211,12 +212,15 @@ fun RadioScreen(
         searchQuery = ""
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 22.dp, vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val isLandscape = maxWidth > maxHeight
+        Column(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                .padding(horizontal = if (isLandscape) 14.dp else 22.dp,
+                    vertical = if (isLandscape) 5.dp else 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+        Row(Modifier.fillMaxWidth().height(if (isLandscape) 34.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("RADIO", color = PrimaryText, style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
             Spacer(Modifier.weight(1f))
@@ -265,7 +269,7 @@ fun RadioScreen(
                     }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(28.dp),
                         color = if (active) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
                         border = BorderStroke(1.dp, if (active) accent else TerminalBorder)) {
-                        Box(Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                        Box(Modifier.padding(horizontal = 4.dp, vertical = if (isLandscape) 7.dp else 12.dp),
                             contentAlignment = Alignment.Center) {
                             Text(category, color = if (active) PrimaryText else SecondaryText,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
@@ -274,17 +278,17 @@ fun RadioScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(if (isLandscape) 3.dp else 8.dp))
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top) {
                     Text(selected?.name ?: "Radio Station", color = PrimaryText,
-                        style = MaterialTheme.typography.titleLarge, fontSize = 24.sp,
+                        style = MaterialTheme.typography.titleLarge, fontSize = if (isLandscape) 20.sp else 24.sp,
                         fontWeight = FontWeight.Bold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     Text(selected?.let { "${it.city} · ${it.frequency}" } ?: "Tamil Internet Radio",
                         color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (isLandscape) 4.dp else 10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         if (radioEnabled) {
                             Box(Modifier.size(7.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), RoundedCornerShape(50)))
@@ -301,8 +305,8 @@ fun RadioScreen(
                         Text(playbackError!!, color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
-                    Spacer(Modifier.height(22.dp))
-                    Canvas(Modifier.fillMaxWidth().height(150.dp).pointerInput(selectedIndex) {
+                    Spacer(Modifier.height(if (isLandscape) 6.dp else 22.dp))
+                    Canvas(Modifier.fillMaxWidth().height(if (isLandscape) 62.dp else 150.dp).pointerInput(selectedIndex) {
                         var drag = 0f
                         detectHorizontalDragGestures(
                             onHorizontalDrag = { _, amount -> drag += amount },
@@ -334,14 +338,14 @@ fun RadioScreen(
 
 
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (isLandscape) 5.dp else 18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(onClick = {
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current - 1 + candidates.size) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.weight(1f).size(if (isLandscape) 48.dp else 62.dp), shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -366,12 +370,12 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(120.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(if (isLandscape) 82.dp else 120.dp), shape = RoundedCornerShape(50),
                     color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(52.dp))
+                            tint = Color.White, modifier = Modifier.size(if (isLandscape) 38.dp else 52.dp))
                     }
                 }
 
@@ -388,7 +392,7 @@ fun RadioScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (isLandscape) 4.dp else 18.dp))
         }
     }
 }

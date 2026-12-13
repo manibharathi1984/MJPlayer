@@ -288,7 +288,7 @@ fun RadioScreen(
                     onClick = {
                         if (player.isPlaying) player.pause() else {
                             playbackError = null
-                            if (player.mediaItemCount == 0) {
+                            if (playbackError != null || player.mediaItemCount == 0) {
                                 streamAttemptIndex = 0
                                 player.setMediaItem(MediaItem.fromUri(selected.streamUrls.first()))
                                 player.prepare()

@@ -4,6 +4,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -43,28 +50,74 @@ fun GlassBackground(
     content: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            if (enabled) {
-                drawRect(GlassBase)
-                val radius = maxOf(size.minDimension * 0.95f, size.maxDimension * 0.5f)
-                val glows = listOf(
-                    Triple(Offset(size.width * 0.10f, size.height * 0.10f), radius, color),
-                    Triple(Offset(size.width, size.height * 0.52f), radius * 0.95f, color),
-                    Triple(Offset(size.width * 0.15f, size.height * 0.95f), radius, color)
-                )
-                glows.forEach { (center, r, glowColor) ->
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(glowColor.copy(alpha = 0.50f), glowColor.copy(alpha = 0f)),
-                            center = center,
-                            radius = r
-                        ),
-                        radius = r,
-                        center = center
-                    )
-                }
-            }
+        if (enabled) {
+            AnimatedGlassGlow(color)
         }
         content()
+    }
+}
+
+@Composable
+private fun AnimatedGlassGlow(color: Color) {
+    val transition = rememberInfiniteTransition(label = "glass-background-motion")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 22000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glass-gradient-position"
+    )
+
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        drawRect(GlassBase)
+        val radius = maxOf(size.minDimension * 0.95f, size.maxDimension * 0.5f)
+        val glows = listOf(
+            Triple(
+                Offset(size.width * (0.10f + 0.10f * phase), size.height * (0.10f + 0.05f * phase)),
+                radius,
+                color
+            ),
+            Triple(
+                Offset(size.width * (1f - 0.08f * phase), size.height * (0.52f - 0.08f * phase)),
+                radius * 0.95f,
+                color
+            ),
+            Triple(
+                Offset(size.width * (0.15f + 0.07f * phase), size.height * (0.95f - 0.04f * phase)),
+                radius,
+                color
+            )
+        )
+        glows.forEach { (center, r, glowColor) ->
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        glowColor.copy(alpha = 0.46f),
+                        glowColor.copy(alpha = 0.20f),
+                        glowColor.copy(alpha = 0f)
+                    ),
+                    center = center,
+                    radius = r
+                ),
+                radius = r,
+                center = center
+            )
+        }
+        // A very soft moving highlight adds depth without changing the selected theme colour.
+        val highlightCenter = Offset(
+            size.width * (0.25f + 0.50f * phase),
+            size.height * (0.18f + 0.18f * (1f - phase))
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
+                center = highlightCenter,
+                radius = radius * 0.42f
+            ),
+            radius = radius * 0.42f,
+            center = highlightCenter
+        )
     }
 }

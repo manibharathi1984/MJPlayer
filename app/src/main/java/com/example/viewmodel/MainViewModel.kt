@@ -1343,6 +1343,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settingsManager.setGlassBackgroundColor(index) }
     }
 
+    fun setGlassAnimationDuration(seconds: Int) {
+        viewModelScope.launch { settingsManager.setGlassAnimationDuration(seconds) }
+    }
+
     fun setThemeColor(index: Int) {
         viewModelScope.launch { settingsManager.setThemeColor(index) }
     }

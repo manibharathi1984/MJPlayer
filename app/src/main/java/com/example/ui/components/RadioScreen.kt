@@ -98,23 +98,11 @@ private fun air(name: String, city: String, stream: String) = RadioStation(
 )
 
 val tamilFmStations = listOf(
-    RadioStation("Suryan FM", "Chennai", "93.5 MHz",
-        listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3")),
-    RadioStation("Radio Mirchi", "Chennai", "98.3 MHz",
-        listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3", "http://51.222.87.239:7200/1")),
-    RadioStation("Hello FM", "Chennai", "106.4 MHz",
-        listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
-    RadioStation("BIG FM", "Chennai", "92.7 MHz",
-        listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
-    RadioStation("Radio City", "Chennai", "91.1 MHz",
-        listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
-    RadioStation("Fever FM", "Chennai", "91.9 MHz", emptyList()),
-    RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
-    RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
-    RadioStation("Hello FM", "Madurai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
-    RadioStation("Suryan FM", "Coimbatore", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
-    RadioStation("Radio Mirchi", "Coimbatore", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
-    RadioStation("Hello FM", "Coimbatore", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
+    RadioStation("Suryan FM", "Chennai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3")),
+    RadioStation("Radio Mirchi", "Chennai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3", "http://51.222.87.239:7200/1")),
+    RadioStation("Hello FM", "Chennai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
+    RadioStation("BIG FM", "Chennai", "92.7 MHz", listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
+    RadioStation("Radio City", "Chennai", "91.1 MHz", listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
     air("Akashvani Tamil Nadu", "Tamil Nadu", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
     air("FM Gold Chennai", "Chennai", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
     air("FM Rainbow Chennai", "Chennai", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
@@ -130,8 +118,7 @@ val tamilFmStations = listOf(
     air("Akashvani Tiruchirappalli", "Tiruchirappalli", "https://radio.wavespb.com/live/bd8f073da8cde368/bd8f073da8cde368.m3u8"),
     air("Akashvani Tiruchirappalli FM", "Tiruchirappalli", "https://radio.wavespb.com/live/340834aaac8e1081/340834aaac8e1081.m3u8"),
     air("Akashvani Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/ee7f2a29ab3b6bf9/ee7f2a29ab3b6bf9.m3u8"),
-    air("FM Rainbow Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8"),
-    air("Akashvani Tuticorin", "Tuticorin", "https://radio.wavespb.com/live/2e8cfad789dc692d/2e8cfad789dc692d.m3u8")
+    air("FM Rainbow Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8")
 )
 
 @Composable

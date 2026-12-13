@@ -96,6 +96,7 @@ val tamilFmStations = listOf(
         listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
         listOf("$oldCommunityStreams:8064/;stream.mp3")),
+    RadioStation("Fever FM", "Chennai", "91.9 MHz", emptyList()),
     RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
     RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
     RadioStation("Hello FM", "Madurai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
@@ -178,11 +179,14 @@ fun RadioScreen(
     LaunchedEffect(selectedIndex, service) {
         playbackError = null
         if (selected != null) {
-            if (service != null) {
-                RadioStationStore.recordRecent(context, selected.key)
-                service.playRadioStation(selected.name, selected.city, selected.streamUrls)
-            } else {
-                playbackError = "Radio service is not ready. Please reopen Radio."
+            RadioStationStore.recordRecent(context, selected.key)
+            when {
+                selected.streamUrls.isEmpty() ->
+                    playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
+                service != null ->
+                    service.playRadioStation(selected.name, selected.city, selected.streamUrls)
+                else ->
+                    playbackError = "Radio service is not ready. Please reopen Radio."
             }
         }
     }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayCircle
@@ -152,10 +151,6 @@ fun NavigationDrawerContent(
             MinimalDrawerItem(Icons.Default.Settings, "Settings",
                 currentScreen == Screen.SETTINGS, accent) {
                 viewModel.navigateTo(Screen.SETTINGS); onCloseDrawer()
-            }
-            MinimalDrawerItem(Icons.Default.Info, "About MJ Player",
-                currentScreen == Screen.ABOUT, accent) {
-                viewModel.navigateTo(Screen.ABOUT); onCloseDrawer()
             }
         }
     }

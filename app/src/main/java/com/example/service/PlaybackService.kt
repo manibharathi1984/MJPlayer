@@ -95,6 +95,14 @@ class PlaybackService : MediaSessionService() {
     private var progressJob: Job? = null
     private var sleepTimerJob: Job? = null
 
+    // Internet radio shares this foreground MediaSession player so playback survives screen/app closure.
+    private var radioStreamUrls: List<String> = emptyList()
+    private var radioStreamIndex: Int = 0
+    private var isRadioPlayback: Boolean = false
+    private var radioRetryJob: Job? = null
+    private var radioStationName: String = ""
+    private var radioStationCity: String = ""
+
     // Reactive states for UI
     private val _currentTrack = MutableStateFlow<Track?>(null)
     val currentTrack = _currentTrack.asStateFlow()
@@ -298,6 +306,16 @@ class PlaybackService : MediaSessionService() {
 
             // Media3 reports a gone file on a folder URI as a generic I/O error, so ask the provider.
             override fun onPlayerError(error: PlaybackException) {
+                if (isRadioPlayback && radioStreamUrls.isNotEmpty()) {
+                    radioRetryJob?.cancel()
+                    radioRetryJob = serviceScope.launch {
+                        delay(3_000)
+                        if (!isRadioPlayback || radioStreamUrls.isEmpty()) return@launch
+                        radioStreamIndex = (radioStreamIndex + 1) % radioStreamUrls.size
+                        startRadioStream()
+                    }
+                    return
+                }
                 val uri = player.currentMediaItem?.localConfiguration?.uri ?: return
                 if (error.errorCode !in 2000..2999) return // ERROR_CODE_IO_*
                 serviceScope.launch {
@@ -383,7 +401,72 @@ class PlaybackService : MediaSessionService() {
         _currentPositionMs.value = startPositionMs
     }
 
+    /** Starts an Internet radio stream in the app's persistent media-session service. */
+    fun playRadioStation(name: String, city: String, streamUrls: List<String>) {
+        if (streamUrls.isEmpty()) return
+        radioRetryJob?.cancel()
+        radioStationName = name
+        radioStationCity = city
+        radioStreamUrls = streamUrls
+        radioStreamIndex = 0
+        isRadioPlayback = true
+        _queue.value = emptyList()
+        _currentTrack.value = null
+        _currentIndex.value = -1
+        _currentPositionMs.value = 0L
+        _durationMs.value = 0L
+        startRadioStream()
+    }
+
+    private fun startRadioStream() {
+        val url = radioStreamUrls.getOrNull(radioStreamIndex) ?: return
+        val item = MediaItem.Builder()
+            .setUri(url)
+            .setMediaId("radio:$radioStationName:$radioStationCity")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(radioStationName)
+                    .setArtist(radioStationCity)
+                    .setAlbumTitle("Internet Radio")
+                    .build()
+            )
+            .build()
+        player.setMediaItem(item)
+        player.prepare()
+        player.play()
+        ensureAudioMediaSession()
+    }
+
+    fun pauseRadioPlayback() {
+        if (isRadioPlayback) player.pause()
+    }
+
+    fun resumeRadioPlayback() {
+        if (!isRadioPlayback) return
+        if (player.mediaItemCount == 0) startRadioStream() else player.play()
+    }
+
+    fun stopRadioPlayback() {
+        radioRetryJob?.cancel()
+        radioRetryJob = null
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
+        player.stop()
+        player.clearMediaItems()
+        _queue.value = emptyList()
+        _currentTrack.value = null
+        _currentIndex.value = -1
+        _isPlaying.value = false
+        _currentPositionMs.value = 0L
+        _durationMs.value = 0L
+    }
+
+    fun isRadioActive(): Boolean = isRadioPlayback
+
     fun playTrack(track: Track) {
+        radioRetryJob?.cancel()
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
         val currentQ = _queue.value.toMutableList()
         val index = currentQ.indexOfFirst { it.id == track.id }
         if (index >= 0) {

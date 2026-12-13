@@ -178,13 +178,14 @@ fun RadioScreen(
     }
     LaunchedEffect(selectedIndex, service) {
         playbackError = null
+        val activeService = service
         if (selected != null) {
             RadioStationStore.recordRecent(context, selected.key)
             when {
                 selected.streamUrls.isEmpty() ->
                     playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
-                service != null ->
-                    service.playRadioStation(selected.name, selected.city, selected.streamUrls)
+                activeService != null ->
+                    activeService.playRadioStation(selected.name, selected.city, selected.streamUrls)
                 else ->
                     playbackError = "Radio service is not ready. Please reopen Radio."
             }

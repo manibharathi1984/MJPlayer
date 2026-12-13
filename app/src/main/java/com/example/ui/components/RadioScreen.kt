@@ -59,6 +59,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.example.service.PlaybackService
+import kotlinx.coroutines.delay
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.PrimaryText
 import com.example.ui.theme.SecondaryText
@@ -134,7 +135,7 @@ fun RadioScreen(
     val favorites by RadioStationStore.favorites.collectAsState()
     val accent = LocalAccentColor.current
 
-    val service = remember { PlaybackService.instance }
+    var service by remember { mutableStateOf(PlaybackService.instance) }
     val player = service?.player
 
     DisposableEffect(player) {
@@ -158,6 +159,14 @@ fun RadioScreen(
         "Favorites" -> tamilFmStations.filter { it.key in favorites }
         else -> tamilFmStations.filter { it.category == selectedCategory }
     }
+    LaunchedEffect(Unit) {
+        RadioStationStore.load(context)
+        while (service == null) {
+            delay(100)
+            service = PlaybackService.instance
+        }
+    }
+
     LaunchedEffect(initialStationIndex) {
         if (initialStationIndex != null) {
             selectedIndex = initialStationIndex.coerceIn(tamilFmStations.indices)

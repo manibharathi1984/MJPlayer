@@ -64,7 +64,7 @@ private fun AnimatedGlassGlow(color: Color) {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 22000, easing = LinearEasing),
+            animation = tween(durationMillis = 48000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "glass-gradient-position"

@@ -47,25 +47,24 @@ val GlassBackgroundPalette = listOf(
 fun GlassBackground(
     color: Color,
     enabled: Boolean,
-    animationDurationSeconds: Int = 48,
     content: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (enabled) {
-            AnimatedGlassGlow(color, animationDurationSeconds)
+            AnimatedGlassGlow(color)
         }
         content()
     }
 }
 
 @Composable
-private fun AnimatedGlassGlow(color: Color, durationSeconds: Int) {
+private fun AnimatedGlassGlow(color: Color) {
     val transition = rememberInfiniteTransition(label = "glass-background-motion")
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = durationSeconds.coerceIn(24, 72) * 1000, easing = LinearEasing),
+            animation = tween(durationMillis = 12_000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "glass-gradient-position"
@@ -76,17 +75,17 @@ private fun AnimatedGlassGlow(color: Color, durationSeconds: Int) {
         val radius = maxOf(size.minDimension * 0.95f, size.maxDimension * 0.5f)
         val glows = listOf(
             Triple(
-                Offset(size.width * (0.10f + 0.10f * phase), size.height * (0.10f + 0.05f * phase)),
+                Offset(size.width * (0.06f + 0.30f * phase), size.height * (0.06f + 0.20f * phase)),
                 radius,
                 color
             ),
             Triple(
-                Offset(size.width * (1f - 0.08f * phase), size.height * (0.52f - 0.08f * phase)),
+                Offset(size.width * (0.94f - 0.30f * phase), size.height * (0.58f - 0.22f * phase)),
                 radius * 0.95f,
                 color
             ),
             Triple(
-                Offset(size.width * (0.15f + 0.07f * phase), size.height * (0.95f - 0.04f * phase)),
+                Offset(size.width * (0.08f + 0.28f * phase), size.height * (0.94f - 0.16f * phase)),
                 radius,
                 color
             )
@@ -95,8 +94,8 @@ private fun AnimatedGlassGlow(color: Color, durationSeconds: Int) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        glowColor.copy(alpha = 0.46f),
-                        glowColor.copy(alpha = 0.20f),
+                        glowColor.copy(alpha = 0.58f),
+                        glowColor.copy(alpha = 0.27f),
                         glowColor.copy(alpha = 0f)
                     ),
                     center = center,
@@ -108,12 +107,12 @@ private fun AnimatedGlassGlow(color: Color, durationSeconds: Int) {
         }
         // A very soft moving highlight adds depth without changing the selected theme colour.
         val highlightCenter = Offset(
-            size.width * (0.25f + 0.50f * phase),
-            size.height * (0.18f + 0.18f * (1f - phase))
+            size.width * (0.08f + 0.84f * phase),
+            size.height * (0.10f + 0.48f * (1f - phase))
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = 0.055f), Color.Transparent),
+                colors = listOf(Color.White.copy(alpha = 0.085f), Color.Transparent),
                 center = highlightCenter,
                 radius = radius * 0.42f
             ),

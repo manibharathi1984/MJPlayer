@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.Canvas
@@ -200,9 +198,6 @@ fun RadioScreen(
         }
     }
 
-    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
-    val latestTunerStations by rememberUpdatedState(tunerStations)
-    val latestChooseStation by rememberUpdatedState<(Int) -> Unit> { index -> chooseStation(index) }
 
     BackHandler(enabled = searchOpen) {
         searchOpen = false
@@ -305,92 +300,36 @@ fun RadioScreen(
                             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(if (isLandscape) 12.dp else 18.dp))
-                    val currentTunerPosition = tunerStations.indexOfFirst {
-                        tamilFmStations.indexOf(it) == selectedIndex
-                    }.coerceAtLeast(0)
-                    Column(
-                        modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp)
-                            .pointerInput(selectedCategory, searchQuery) {
-                                // Observe at Initial pass so child Surface(onClick) handlers cannot
-                                // consume the vertical movement before the tuner sees it.
-                                var activePointerId: androidx.compose.ui.input.pointer.PointerId? = null
-                                var dragDistance = 0f
-                                var dragCurrentStationIndex = latestSelectedIndex
-                                val threshold = 30.dp.toPx()
-                                awaitPointerEventScope {
-                                    while (true) {
-                                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                                        if (activePointerId == null) {
-                                            activePointerId = event.changes.firstOrNull { it.pressed }?.id
-                                            if (activePointerId != null) {
-                                                dragCurrentStationIndex = latestSelectedIndex
-                                                dragDistance = 0f
-                                            }
-                                        }
-                                        val change = event.changes.firstOrNull { it.id == activePointerId }
-                                        if (change == null || !change.pressed) {
-                                            activePointerId = null
-                                            dragDistance = 0f
-                                        } else {
-                                            val delta = change.positionChange().y
-                                            if (delta != 0f) {
-                                                dragDistance += delta
-                                                while (kotlin.math.abs(dragDistance) >= threshold) {
-                                                    val direction = if (dragDistance < 0f) 1 else -1
-                                                    val stations = latestTunerStations
-                                                    if (stations.isEmpty()) break
-                                                    val current = stations.indexOfFirst {
-                                                        tamilFmStations.indexOf(it) == dragCurrentStationIndex
-                                                    }.coerceAtLeast(0)
-                                                    val target = (current + direction).coerceIn(0, stations.lastIndex)
-                                                    if (target != current) {
-                                                        dragCurrentStationIndex = tamilFmStations.indexOf(stations[target])
-                                                        latestChooseStation(dragCurrentStationIndex)
-                                                        dragDistance -= direction * threshold
-                                                    } else {
-                                                        dragDistance = 0f
-                                                    }
-                                                }
-                                                change.consume()
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                        verticalArrangement = Arrangement.Center
+                    androidx.compose.foundation.lazy.LazyColumn(
+                        modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)
                     ) {
-                        (-3..3).forEach { offset ->
-                            val station = tunerStations.getOrNull(currentTunerPosition + offset)
-                            if (station != null) {
-                                val active = offset == 0
-                                Surface(
-                                    onClick = { chooseStation(tamilFmStations.indexOf(station)) },
-                                    modifier = Modifier.fillMaxWidth().height(if (active) 52.dp else 36.dp)
-                                        .padding(horizontal = if (active) 4.dp else 18.dp, vertical = 1.dp),
-                                    shape = RoundedCornerShape(if (active) 16.dp else 10.dp),
-                                    color = if (active) accent.copy(alpha = 0.20f) else Color.Transparent,
-                                    border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.75f)) else null
-                                ) {
-                                    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically) {
-                                        Text(station.name, modifier = Modifier.weight(1f),
-                                            color = if (active) PrimaryText else SecondaryText.copy(alpha = if (kotlin.math.abs(offset) == 1) 0.78f else 0.48f),
-                                            fontSize = if (active) 17.sp else 13.sp,
-                                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(station.frequency, color = if (active) accent else SecondaryText.copy(alpha = 0.55f),
-                                            fontSize = if (active) 11.sp else 10.sp,
-                                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
-                                    }
+                        items(matchingStations, key = { it.key }) { station ->
+                            val active = tamilFmStations.indexOf(station) == selectedIndex
+                            Surface(
+                                onClick = { chooseStation(tamilFmStations.indexOf(station)) },
+                                modifier = Modifier.fillMaxWidth().height(if (active) 52.dp else 44.dp)
+                                    .padding(horizontal = if (active) 4.dp else 12.dp),
+                                shape = RoundedCornerShape(if (active) 16.dp else 12.dp),
+                                color = if (active) accent.copy(alpha = 0.20f) else Color.Transparent,
+                                border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.75f)) else null
+                            ) {
+                                Row(Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(station.name, modifier = Modifier.weight(1f),
+                                        color = if (active) PrimaryText else SecondaryText,
+                                        fontSize = if (active) 17.sp else 14.sp,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(station.frequency,
+                                        color = if (active) accent else SecondaryText.copy(alpha = 0.72f),
+                                        fontSize = 11.sp,
+                                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
                                 }
-                            } else {
-                                Spacer(Modifier.fillMaxWidth().height(if (offset == 0) 52.dp else 36.dp))
                             }
                         }
                     }
-                    Text("SWIPE OR TAP TO SELECT", modifier = Modifier.fillMaxWidth(),
-                        color = SecondaryText, fontSize = 10.sp, letterSpacing = 1.1.sp,
-                        textAlign = TextAlign.Center)
                 }
             }
 

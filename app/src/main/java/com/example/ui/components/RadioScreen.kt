@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -137,6 +141,7 @@ fun RadioScreen(
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var isPlaying by remember { mutableStateOf(false) }
+    var radioEnabled by remember { mutableStateOf(false) }
     var playbackError by remember { mutableStateOf<String?>(null) }
     var service by remember { mutableStateOf(PlaybackService.instance) }
     val player = service?.player
@@ -164,6 +169,7 @@ fun RadioScreen(
 
     LaunchedEffect(service) {
         isPlaying = service?.isRadioActive() == true && service?.player?.isPlaying == true
+        radioEnabled = service?.isRadioActive() == true
     }
 
     LaunchedEffect(Unit) {
@@ -187,9 +193,10 @@ fun RadioScreen(
         searchOpen = false
         searchQuery = ""
         RadioStationStore.recordRecent(context, tamilFmStations[selectedIndex].key)
-        if (isPlaying) {
+        if (radioEnabled) {
             val station = tamilFmStations[selectedIndex]
-            service?.playRadioStation(station.name, station.city, station.streamUrls)
+            if (station.streamUrls.isNotEmpty()) service?.playRadioStation(station.name, station.city, station.streamUrls)
+            else playbackError = "This station stream is currently unavailable."
         }
     }
 
@@ -241,34 +248,59 @@ fun RadioScreen(
         } else {
             Spacer(Modifier.height(16.dp))
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start,
-                    verticalArrangement = Arrangement.Center) {
-                    Text(if (selected?.name == "Radio Mirchi") "Radio Mirchi Tamil" else selected?.name ?: "Radio Mirchi Tamil", color = PrimaryText,
-                        style = MaterialTheme.typography.displaySmall, fontSize = 38.sp,
-                        lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top) {
+                    Text(selected?.name ?: "Radio Station", color = PrimaryText,
+                        style = MaterialTheme.typography.titleLarge, fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     Text(selected?.let { "${it.city} · ${it.frequency}" } ?: "Tamil Internet Radio",
-                        color = SecondaryText, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(22.dp))
-                    Surface(shape = RoundedCornerShape(50),
-                        color = if (isPlaying) red.copy(alpha = 0.16f)
-                            else MaterialTheme.colorScheme.surfaceContainerHigh) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(9.dp).background(
-                                if (isPlaying) red else SecondaryText, RoundedCornerShape(50)))
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (isPlaying) "நேரலை  ·  ON AIR" else "OFF AIR",
-                                color = if (isPlaying) red else SecondaryText,
-                                fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+                        color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                        if (radioEnabled) {
+                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E), RoundedCornerShape(50)))
+                            Spacer(Modifier.width(6.dp))
+                            Text("LIVE", color = Color(0xFF22C55E), fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        } else {
+                            Text("OFF AIR", color = SecondaryText, fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
                         }
                     }
                     if (playbackError != null) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(playbackError!!, color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall)
+                            style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
+                    Spacer(Modifier.height(22.dp))
+                    Canvas(Modifier.fillMaxWidth().height(150.dp).pointerInput(selectedIndex) {
+                        var drag = 0f
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { _, amount -> drag += amount },
+                            onDragEnd = {
+                                val stations = matchingStations.ifEmpty { tamilFmStations }
+                                val current = stations.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }.coerceAtLeast(0)
+                                if (drag < -35f) chooseStation(tamilFmStations.indexOf(stations[(current + 1) % stations.size]))
+                                else if (drag > 35f) chooseStation(tamilFmStations.indexOf(stations[(current - 1 + stations.size) % stations.size]))
+                                drag = 0f
+                            }
+                        )
+                    }) {
+                        val cx = size.width / 2f
+                        val cy = size.height / 2f
+                        val gap = 12.dp.toPx()
+                        for (i in -18..18) {
+                            val x = cx + i * gap
+                            val major = i % 5 == 0
+                            val h = if (i == 0) 86.dp.toPx() else if (major) 52.dp.toPx() else 27.dp.toPx()
+                            drawLine(accent.copy(alpha = if (i == 0) 1f else 0.58f),
+                                Offset(x, cy - h / 2), Offset(x, cy + h / 2),
+                                strokeWidth = if (i == 0) 2.5.dp.toPx() else 1.5.dp.toPx())
+                        }
+                    }
+                    Text("SWIPE TO CHANGE STATION", color = SecondaryText,
+                        fontSize = 9.sp, letterSpacing = 1.1.sp)
                 }
             }
 
@@ -295,7 +327,7 @@ fun RadioScreen(
                 }
             }
 
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(onClick = {
@@ -314,23 +346,25 @@ fun RadioScreen(
                 Surface(onClick = {
                     val station = selected
                     if (station != null) {
-                        if (isPlaying) {
+                        if (radioEnabled) {
                             service?.stopRadioPlayback()
+                            radioEnabled = false
                             isPlaying = false
                         } else if (station.streamUrls.isEmpty()) {
                             playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
                         } else {
                             playbackError = null
                             service?.playRadioStation(station.name, station.city, station.streamUrls)
+                            radioEnabled = true
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(82.dp), shape = RoundedCornerShape(50),
                     color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
-                            contentDescription = if (isPlaying) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(48.dp))
+                            contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
+                            tint = Color.White, modifier = Modifier.size(34.dp))
                     }
                 }
 

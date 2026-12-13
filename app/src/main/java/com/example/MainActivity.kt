@@ -483,7 +483,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             Screen.PLAYER, Screen.QUEUE -> viewModel.navigateTo(Screen.HOME)
             Screen.AUDIO, Screen.LIBRARY, Screen.VIDEO, Screen.VIDEOS, Screen.OTHERS,
             Screen.SETTINGS, Screen.ABOUT, Screen.PLAYLISTS, Screen.FAVORITES,
-            Screen.HISTORY, Screen.STATS, Screen.ALBUMS, Screen.ARTISTS ->
+            Screen.HISTORY, Screen.STATS, Screen.ALBUMS, Screen.ARTISTS, Screen.RADIO ->
                 viewModel.navigateTo(Screen.HOME)
             Screen.HOME -> Unit
         }

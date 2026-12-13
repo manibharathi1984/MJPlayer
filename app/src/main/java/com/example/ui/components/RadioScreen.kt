@@ -58,6 +58,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.example.service.PlaybackService
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.PrimaryText
 import com.example.ui.theme.SecondaryText
@@ -127,48 +128,24 @@ fun RadioScreen(
     val favorites by RadioStationStore.favorites.collectAsState()
     val accent = LocalAccentColor.current
 
-    val player = remember {
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("MJ Player Android")
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(30_000)
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
-            .build()
-            .apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(C.USAGE_MEDIA)
-                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                        .build(),
-                    true
-                )
-                setHandleAudioBecomingNoisy(true)
-                addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(playing: Boolean) {
-                        isPlaying = playing
-                    }
-
-                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                        val station = selectedIndex?.let(tamilFmStations::getOrNull)
-                        if (station != null && streamAttemptIndex < station.streamUrls.lastIndex) {
-                            streamAttemptIndex += 1
-                        } else {
-                            playbackError = "இந்த FM-ன் இணைய ஒலிபரப்பு இணைப்பு கிடைக்கவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்."
-                            isPlaying = false
-                        }
-                    }
-                })
-            }
-    }
+    val service = remember { PlaybackService.instance }
+    val player = service?.player
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+            }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                isPlaying = false
+                playbackError = "இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் இணைக்க முயற்சிக்கிறது..."
+            }
+        }
+        player?.addListener(listener)
+        onDispose { player?.removeListener(listener) }
     }
 
-    LaunchedEffect(Unit) { RadioStationStore.load(context) }
-    val selected = selectedIndex?.let(tamilFmStations::getOrNull)
+        val selected = selectedIndex?.let(tamilFmStations::getOrNull)
     val categories = listOf("All", "Akashvani", "Private FM", "Online Tamil Radio")
     val visibleStations = if (selectedCategory == "All") tamilFmStations
         else tamilFmStations.filter { it.category == selectedCategory }
@@ -180,21 +157,15 @@ fun RadioScreen(
             onInitialStationConsumed()
         }
     }
-    LaunchedEffect(selectedIndex, streamAttemptIndex) {
+    LaunchedEffect(selectedIndex) {
         playbackError = null
         if (selected != null) {
-            val stream = selected.streamUrls.getOrNull(streamAttemptIndex)
-            if (stream != null) {
-                player.setMediaItem(MediaItem.fromUri(stream))
-                player.prepare()
-                player.playWhenReady = true
+            if (service != null) {
+                RadioStationStore.recordRecent(context, selected.key)
+                service.playRadioStation(selected.name, selected.city, selected.streamUrls)
             } else {
-                playbackError = "இந்த FM-க்கு தற்போது வேலை செய்யும் இணைய ஒலிபரப்பு இணைப்பு இல்லை."
-                player.stop()
+                playbackError = "Radio service is not ready. Please reopen Radio."
             }
-        } else {
-            player.stop()
-            isPlaying = false
         }
     }
 
@@ -344,15 +315,9 @@ fun RadioScreen(
                 }
                 Surface(
                     onClick = {
-                        if (player.isPlaying) player.pause() else {
-                            val shouldRetry = playbackError != null || player.mediaItemCount == 0
+                        if (player?.isPlaying == true) service?.pauseRadioPlayback() else {
                             playbackError = null
-                            if (shouldRetry) {
-                                streamAttemptIndex = 0
-                                player.setMediaItem(MediaItem.fromUri(selected.streamUrls.first()))
-                                player.prepare()
-                            }
-                            player.play()
+                            service?.resumeRadioPlayback()
                         }
                     },
                     modifier = Modifier.weight(1.35f).height(68.dp),

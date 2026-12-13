@@ -85,17 +85,17 @@ android {
   testOptions {
     unitTests {
       isIncludeAndroidResources = true
-      all {
-        // Robolectric's default repo1.maven.org endpoint can fail on GitHub-hosted runners.
-        // Use Maven Central's canonical hostname for android-all runtime downloads.
-        systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
-      }
     }
   }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
   }
+}
+
+// Configure Robolectric's Android runtime downloads to use Maven Central's canonical hostname.
+tasks.withType(org.gradle.api.tasks.testing.Test::class.java).configureEach {
+  systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
 }
 
 // Some unused dependencies are commented out below instead of being removed.

@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
@@ -100,8 +100,8 @@ fun HomeScreen(viewModel: MainViewModel) {
                         Text("YOUR MEDIA LIBRARY", color = scheme.onSurface.copy(alpha = 0.52f),
                             fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    IconButton(onClick = { viewModel.navigateTo(Screen.ABOUT) }) {
-                        Icon(Icons.Default.Info, contentDescription = "About", tint = antique)
+                    IconButton(onClick = { viewModel.navigateTo(Screen.SEARCH) }) {
+                        Icon(Icons.Default.Search, contentDescription = "Search audio, video and radio", tint = antique)
                     }
                     IconButton(onClick = { viewModel.navigateTo(Screen.SETTINGS) }) {
                         Icon(Icons.Default.Settings, contentDescription = "Settings", tint = antique)

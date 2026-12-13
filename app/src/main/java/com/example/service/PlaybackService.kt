@@ -180,7 +180,14 @@ class PlaybackService : MediaSessionService() {
 
         // Radio providers can redirect HTTPS URLs to HTTP endpoints; allow these redirects.
         val radioHttpDataSourceFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+            .setUserAgent("Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36")
+            .setDefaultRequestProperties(
+                mapOf(
+                    "Referer" to "https://tamildial.com/",
+                    "Origin" to "https://tamildial.com/",
+                    "Accept" to "*/*"
+                )
+            )
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(30_000)

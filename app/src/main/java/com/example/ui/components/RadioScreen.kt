@@ -134,7 +134,7 @@ fun RadioScreen(
     val context = LocalContext.current
     val accent = LocalAccentColor.current
     val red = Color(0xFFE83A0B)
-    var selectedIndex by remember { mutableStateOf(initialStationIndex ?: tamilFmStations.indexOfFirst { it.name == "Radio Mirchi" }.coerceAtLeast(0)) }
+    var selectedIndex by remember { mutableStateOf(initialStationIndex ?: tamilFmStations.indexOfFirst { it.name == "Suryan FM" }.coerceAtLeast(0)) }
     var selectedCategory by remember { mutableStateOf("All") }
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }

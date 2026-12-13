@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -154,7 +156,7 @@ fun RadioScreen(
             }
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 isPlaying = false
-                playbackError = "இணைப்பு கிடைக்கவில்லை. மாற்று ஒலிபரப்பை முயற்சிக்கிறது..."
+                playbackError = "Connection unavailable. Trying an alternate stream..."
             }
         }
         player?.addListener(listener)
@@ -225,6 +227,7 @@ fun RadioScreen(
                 placeholder = { Text("Search radio station") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) }
             )
+            Spacer(Modifier.height(12.dp))
             androidx.compose.foundation.lazy.LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -278,13 +281,13 @@ fun RadioScreen(
                     Spacer(Modifier.height(if (isLandscape) 4.dp else 10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                         if (radioEnabled) {
-                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), RoundedCornerShape(50)))
+                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), CircleShape))
                             Spacer(Modifier.width(6.dp))
                             Text("LIVE", color = Color(0xFF22C55E), fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                        } else {
-                            Text("OFF AIR", color = SecondaryText, fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("ON AIR", color = SecondaryText, fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium, letterSpacing = 0.8.sp)
                         }
                     }
                     if (playbackError != null) {
@@ -332,7 +335,7 @@ fun RadioScreen(
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current - 1 + candidates.size) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(if (isLandscape) 48.dp else 62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(if (isLandscape) 48.dp else 56.dp), shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -349,7 +352,7 @@ fun RadioScreen(
                             radioEnabled = false
                             isPlaying = false
                         } else if (station.streamUrls.isEmpty()) {
-                            playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
+                            playbackError = "Connection unavailable for this station."
                         } else {
                             playbackError = null
                             service?.playRadioStation(station.name, station.city, station.streamUrls)
@@ -357,12 +360,13 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(if (isLandscape) 82.dp else 120.dp), shape = RoundedCornerShape(50),
-                    color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
+                }, modifier = Modifier.size(if (isLandscape) 82.dp else 120.dp), shape = CircleShape,
+                    color = if (radioEnabled) red else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, if (radioEnabled) red.copy(alpha = 0.85f) else TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(if (isLandscape) 38.dp else 52.dp))
+                            tint = if (radioEnabled) Color.White else SecondaryText, modifier = Modifier.size(if (isLandscape) 38.dp else 52.dp))
                     }
                 }
 

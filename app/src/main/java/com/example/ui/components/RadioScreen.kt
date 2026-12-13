@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.lazy.LazyColumn
@@ -309,32 +312,51 @@ fun RadioScreen(
                     Column(
                         modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp)
                             .pointerInput(selectedCategory, searchQuery) {
+                                // Observe at Initial pass so child Surface(onClick) handlers cannot
+                                // consume the vertical movement before the tuner sees it.
+                                var activePointerId: androidx.compose.ui.input.pointer.PointerId? = null
                                 var dragDistance = 0f
                                 var dragCurrentStationIndex = latestSelectedIndex
-                                val threshold = 42.dp.toPx()
-                                detectVerticalDragGestures(
-                                    onDragStart = { dragCurrentStationIndex = latestSelectedIndex },
-                                    onVerticalDrag = { _, amount ->
-                                        dragDistance += amount
-                                        while (kotlin.math.abs(dragDistance) >= threshold) {
-                                            val direction = if (dragDistance < 0f) 1 else -1
-                                            val stations = latestTunerStations
-                                            val current = stations.indexOfFirst {
-                                                tamilFmStations.indexOf(it) == dragCurrentStationIndex
-                                            }.coerceAtLeast(0)
-                                            val target = (current + direction).coerceIn(0, stations.lastIndex)
-                                            if (target != current) {
-                                                dragCurrentStationIndex = tamilFmStations.indexOf(stations[target])
-                                                latestChooseStation(dragCurrentStationIndex)
-                                                dragDistance -= direction * threshold
-                                            } else {
+                                val threshold = 30.dp.toPx()
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        if (activePointerId == null) {
+                                            activePointerId = event.changes.firstOrNull { it.pressed }?.id
+                                            if (activePointerId != null) {
+                                                dragCurrentStationIndex = latestSelectedIndex
                                                 dragDistance = 0f
                                             }
                                         }
-                                    },
-                                    onDragEnd = { dragDistance = 0f },
-                                    onDragCancel = { dragDistance = 0f }
-                                )
+                                        val change = event.changes.firstOrNull { it.id == activePointerId }
+                                        if (change == null || !change.pressed) {
+                                            activePointerId = null
+                                            dragDistance = 0f
+                                        } else {
+                                            val delta = change.positionChange().y
+                                            if (delta != 0f) {
+                                                dragDistance += delta
+                                                while (kotlin.math.abs(dragDistance) >= threshold) {
+                                                    val direction = if (dragDistance < 0f) 1 else -1
+                                                    val stations = latestTunerStations
+                                                    if (stations.isEmpty()) break
+                                                    val current = stations.indexOfFirst {
+                                                        tamilFmStations.indexOf(it) == dragCurrentStationIndex
+                                                    }.coerceAtLeast(0)
+                                                    val target = (current + direction).coerceIn(0, stations.lastIndex)
+                                                    if (target != current) {
+                                                        dragCurrentStationIndex = tamilFmStations.indexOf(stations[target])
+                                                        latestChooseStation(dragCurrentStationIndex)
+                                                        dragDistance -= direction * threshold
+                                                    } else {
+                                                        dragDistance = 0f
+                                                    }
+                                                }
+                                                change.consume()
+                                            }
+                                        }
+                                    }
+                                }
                             },
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -405,13 +427,13 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(if (isLandscape) 82.dp else 120.dp), shape = CircleShape,
+                }, modifier = Modifier.size(if (isLandscape) 76.dp else 108.dp), shape = CircleShape,
                     color = if (radioEnabled) red else MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, if (radioEnabled) red.copy(alpha = 0.85f) else TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
-                            tint = if (radioEnabled) Color.White else SecondaryText, modifier = Modifier.size(if (isLandscape) 38.dp else 52.dp))
+                            tint = if (radioEnabled) Color.White else SecondaryText, modifier = Modifier.size(if (isLandscape) 35.dp else 46.dp))
                     }
                 }
 

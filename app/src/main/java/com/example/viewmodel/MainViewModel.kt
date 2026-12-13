@@ -868,7 +868,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
     private fun updateAccentColor(track: Track?) {
-        if (settings.value.themeMode != ThemeMode.AUTO_MEDIA) return
+        if (settings.value.themeMode != ThemeMode.AUTO_MEDIA || _currentScreen.value == Screen.RADIO) return
 
         accentColorJob?.cancel()
         accentColorJob = viewModelScope.launch {
@@ -1002,6 +1002,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
 
     fun navigateTo(screen: Screen) {
+        if (screen == Screen.RADIO) accentColorJob?.cancel()
         _currentScreen.value = screen
         // Coming back to Playlists later shows the list, not the folder last opened.
         if (screen != Screen.PLAYLISTS) _openFolderPlaylist.value = null

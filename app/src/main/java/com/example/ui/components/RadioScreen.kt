@@ -175,7 +175,7 @@ fun RadioScreen(
             onInitialStationConsumed()
         }
     }
-    LaunchedEffect(selectedIndex) {
+    LaunchedEffect(selectedIndex, service) {
         playbackError = null
         if (selected != null) {
             if (service != null) {

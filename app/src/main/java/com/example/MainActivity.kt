@@ -639,7 +639,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                         CollectionScreen(viewModel, CollectionKind.HISTORY, "Recently played",
                             historyTracks, onBack = { viewModel.navigateTo(Screen.HOME) })
                     }
-                    Screen.SETTINGS -> SettingsScreen(viewModel, onBack = { viewModel.navigateTo(Screen.HOME) })
+                    Screen.SETTINGS, Screen.ABOUT -> SettingsScreen(viewModel, onBack = { viewModel.navigateTo(Screen.HOME) })
                 }
             }
 

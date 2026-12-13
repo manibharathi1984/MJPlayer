@@ -597,7 +597,10 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                 modifier = Modifier.weight(1f)
             ) { screen ->
                 when (screen) {
-                    Screen.HOME -> HomeScreen(viewModel)
+                    Screen.HOME -> HomeScreen(viewModel, onRadioSelected = { station ->
+                        radioLaunchIndex = tamilFmStations.indexOf(station)
+                        viewModel.navigateTo(Screen.RADIO)
+                    })
                     Screen.SEARCH -> SearchScreen(
                         viewModel = viewModel,
                         onBack = { viewModel.navigateTo(Screen.HOME) },

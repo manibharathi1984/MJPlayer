@@ -218,6 +218,37 @@ fun SettingsScreen(
                 }
             }
         }
+
+        if (settings.themeMode == ThemeMode.AUTO_MEDIA) {
+            Spacer(modifier = Modifier.height(12.dp))
+            SettingsSectionHeader(title = "GLASS BACKGROUND ANIMATION")
+            Text(
+                text = "Slow, smooth colour movement. Choose how quickly the background flows.",
+                style = MaterialTheme.typography.bodySmall,
+                color = SecondaryText,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                text = when (settings.glassAnimationDurationSeconds) {
+                    in 0..35 -> "24 seconds · Faster"
+                    in 36..59 -> "48 seconds · Slow"
+                    else -> "72 seconds · Very slow"
+                },
+                color = accent,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+            Slider(
+                value = settings.glassAnimationDurationSeconds.toFloat(),
+                onValueChange = { viewModel.setGlassAnimationDuration(it.toInt()) },
+                valueRange = 24f..72f,
+                steps = 1
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Faster", color = SecondaryText, style = MaterialTheme.typography.labelSmall)
+                Text("Slower", color = SecondaryText, style = MaterialTheme.typography.labelSmall)
+            }
+        }
         }
 
         if (shows(SettingsSection.PLAYBACK)) {

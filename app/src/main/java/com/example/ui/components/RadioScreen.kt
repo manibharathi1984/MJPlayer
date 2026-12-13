@@ -310,21 +310,26 @@ fun RadioScreen(
                         modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp)
                             .pointerInput(selectedCategory, searchQuery) {
                                 var dragDistance = 0f
+                                var dragCurrentStationIndex = latestSelectedIndex
                                 val threshold = 42.dp.toPx()
                                 detectVerticalDragGestures(
+                                    onDragStart = { dragCurrentStationIndex = latestSelectedIndex },
                                     onVerticalDrag = { _, amount ->
                                         dragDistance += amount
                                         while (kotlin.math.abs(dragDistance) >= threshold) {
                                             val direction = if (dragDistance < 0f) 1 else -1
                                             val stations = latestTunerStations
                                             val current = stations.indexOfFirst {
-                                                tamilFmStations.indexOf(it) == latestSelectedIndex
+                                                tamilFmStations.indexOf(it) == dragCurrentStationIndex
                                             }.coerceAtLeast(0)
                                             val target = (current + direction).coerceIn(0, stations.lastIndex)
                                             if (target != current) {
-                                                latestChooseStation(tamilFmStations.indexOf(stations[target]))
+                                                dragCurrentStationIndex = tamilFmStations.indexOf(stations[target])
+                                                latestChooseStation(dragCurrentStationIndex)
+                                                dragDistance -= direction * threshold
+                                            } else {
+                                                dragDistance = 0f
                                             }
-                                            dragDistance -= direction * threshold
                                         }
                                     },
                                     onDragEnd = { dragDistance = 0f },

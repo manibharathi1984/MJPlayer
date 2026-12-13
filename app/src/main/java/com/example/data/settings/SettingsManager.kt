@@ -47,6 +47,7 @@ enum class AccentMode {
 data class PlayerSettings(
     val appThemeMode: AppThemeMode = AppThemeMode.ACCENT_COLOR,
     val glassBackgroundColorIndex: Int = 0,
+    val glassAnimationDurationSeconds: Int = 48,
     // -1 keeps the original pure-black appearance; 0..19 select a unified glass colourway.
     val themeColorIndex: Int = -1, // legacy palette preference; retained for settings migration
     val themeMode: ThemeMode = ThemeMode.DARK,
@@ -113,6 +114,7 @@ class SettingsManager(private val context: Context) {
     companion object {
         val KEY_APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val KEY_GLASS_BACKGROUND_COLOR = intPreferencesKey("glass_background_color")
+        val KEY_GLASS_ANIMATION_DURATION = intPreferencesKey("glass_animation_duration")
         val KEY_THEME_COLOR_INDEX = intPreferencesKey("theme_color_index")
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_ACCENT_MODE = stringPreferencesKey("accent_mode")
@@ -162,6 +164,7 @@ class SettingsManager(private val context: Context) {
         PlayerSettings(
             appThemeMode = appThemeMode,
             glassBackgroundColorIndex = (prefs[KEY_GLASS_BACKGROUND_COLOR] ?: 0).coerceIn(0, 19),
+            glassAnimationDurationSeconds = (prefs[KEY_GLASS_ANIMATION_DURATION] ?: 48).coerceIn(24, 72),
             themeColorIndex = (prefs[KEY_THEME_COLOR_INDEX] ?: -1).coerceIn(-1, 19),
             themeMode = try { ThemeMode.valueOf(prefs[KEY_THEME_MODE] ?: ThemeMode.DARK.name) } catch (_: Exception) { ThemeMode.DARK },
             accentMode = mode,
@@ -220,6 +223,10 @@ class SettingsManager(private val context: Context) {
 
     suspend fun setGlassBackgroundColor(index: Int) {
         context.dataStore.edit { it[KEY_GLASS_BACKGROUND_COLOR] = index.coerceIn(0, 19) }
+    }
+
+    suspend fun setGlassAnimationDuration(seconds: Int) {
+        context.dataStore.edit { it[KEY_GLASS_ANIMATION_DURATION] = seconds.coerceIn(24, 72) }
     }
 
     /** One setting controls both the glass backdrop and its matching accent colour. -1 is Dark. */

@@ -35,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -223,31 +222,12 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
             SettingsSectionHeader(title = "GLASS BACKGROUND ANIMATION")
             Text(
-                text = "Slow, smooth colour movement. Choose how quickly the background flows.",
+                text = "Smooth animated colour flow · 12-second cycle",
                 style = MaterialTheme.typography.bodySmall,
-                color = SecondaryText,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            Text(
-                text = when (settings.glassAnimationDurationSeconds) {
-                    in 0..35 -> "24 seconds · Faster"
-                    in 36..59 -> "48 seconds · Slow"
-                    else -> "72 seconds · Very slow"
-                },
                 color = accent,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 10.dp)
+                modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
             )
-            Slider(
-                value = settings.glassAnimationDurationSeconds.toFloat(),
-                onValueChange = { viewModel.setGlassAnimationDuration(it.toInt()) },
-                valueRange = 24f..72f,
-                steps = 1
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Faster", color = SecondaryText, style = MaterialTheme.typography.labelSmall)
-                Text("Slower", color = SecondaryText, style = MaterialTheme.typography.labelSmall)
-            }
         }
         }
 

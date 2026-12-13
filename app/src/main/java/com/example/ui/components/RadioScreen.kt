@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SkipNext
@@ -238,7 +239,7 @@ fun RadioScreen(
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start,
                     verticalArrangement = Arrangement.Center) {
-                    Text(selected?.name ?: "Radio Mirchi", color = PrimaryText,
+                    Text(if (selected?.name == "Radio Mirchi") "Radio Mirchi Tamil" else selected?.name ?: "Radio Mirchi Tamil", color = PrimaryText,
                         style = MaterialTheme.typography.displaySmall, fontSize = 38.sp,
                         lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -323,7 +324,7 @@ fun RadioScreen(
                 }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
                     color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (isPlaying) "Turn radio off" else "Turn radio on",
                             tint = Color.White, modifier = Modifier.size(48.dp))
                     }

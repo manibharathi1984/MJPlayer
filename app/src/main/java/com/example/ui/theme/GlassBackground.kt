@@ -47,24 +47,25 @@ val GlassBackgroundPalette = listOf(
 fun GlassBackground(
     color: Color,
     enabled: Boolean,
+    animationDurationSeconds: Int = 48,
     content: @Composable () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (enabled) {
-            AnimatedGlassGlow(color)
+            AnimatedGlassGlow(color, animationDurationSeconds)
         }
         content()
     }
 }
 
 @Composable
-private fun AnimatedGlassGlow(color: Color) {
+private fun AnimatedGlassGlow(color: Color, durationSeconds: Int) {
     val transition = rememberInfiniteTransition(label = "glass-background-motion")
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 22000, easing = LinearEasing),
+            animation = tween(durationMillis = durationSeconds.coerceIn(24, 72) * 1000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "glass-gradient-position"

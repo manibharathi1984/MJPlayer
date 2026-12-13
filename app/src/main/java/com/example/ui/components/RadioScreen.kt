@@ -89,13 +89,13 @@ val tamilFmStations = listOf(
     RadioStation("Suryan FM", "Chennai", "93.5 MHz",
         listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3")),
     RadioStation("Radio Mirchi", "Chennai", "98.3 MHz",
-        listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3")),
+        listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3", "http://51.222.87.239:7200/1")),
     RadioStation("Hello FM", "Chennai", "106.4 MHz",
         listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
     RadioStation("BIG FM", "Chennai", "92.7 MHz",
-        listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3")),
+        listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
-        listOf("$oldCommunityStreams:8064/;stream.mp3")),
+        listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
     RadioStation("Fever FM", "Chennai", "91.9 MHz", emptyList()),
     RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
     RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
@@ -154,9 +154,9 @@ fun RadioScreen(
     }
 
         val selected = selectedIndex?.let(tamilFmStations::getOrNull)
-    val categories = listOf("All", "Akashvani", "Private FM", "Online Tamil Radio", "Favorites")
+    val categories = listOf("All", "Akashvani", "Private FM", "Favorites")
     val visibleStations = when (selectedCategory) {
-        "All", "Online Tamil Radio" -> tamilFmStations
+        "All" -> tamilFmStations
         "Favorites" -> tamilFmStations.filter { it.key in favorites }
         else -> tamilFmStations.filter { it.category == selectedCategory }
     }

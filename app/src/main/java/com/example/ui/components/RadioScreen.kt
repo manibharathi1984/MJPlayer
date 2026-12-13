@@ -366,12 +366,12 @@ fun RadioScreen(
                             RadioStationStore.recordRecent(context, station.key)
                         }
                     }
-                }, modifier = Modifier.size(112.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(120.dp), shape = RoundedCornerShape(50),
                     color = red, border = BorderStroke(1.dp, red.copy(alpha = 0.75f))) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.PowerSettingsNew,
                             contentDescription = if (radioEnabled) "Turn radio off" else "Turn radio on",
-                            tint = Color.White, modifier = Modifier.size(48.dp))
+                            tint = Color.White, modifier = Modifier.size(52.dp))
                     }
                 }
 

@@ -12,6 +12,7 @@ object RadioStationStore {
     private const val PREFS = "mj_radio_stations"
     private const val FAVORITES = "favorites"
     private const val RECENTS = "recents"
+    private const val LAST_PLAYED = "last_played"
     private const val LIMIT = 12
 
     private val _favorites = MutableStateFlow<Set<String>>(emptySet())
@@ -36,6 +37,17 @@ object RadioStationStore {
         _favorites.value = updated
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putStringSet(FAVORITES, updated).apply()
+    }
+
+    @Synchronized
+    fun lastPlayedKey(context: Context): String? =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(LAST_PLAYED, null)
+
+    @Synchronized
+    fun recordLastPlayed(context: Context, stationKey: String) {
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(LAST_PLAYED, stationKey).apply()
     }
 
     @Synchronized

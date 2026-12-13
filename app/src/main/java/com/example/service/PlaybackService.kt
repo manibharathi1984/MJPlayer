@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Binder
+import android.os.Bundle
 import android.os.IBinder
 import androidx.annotation.OptIn
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -22,8 +23,13 @@ import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.RemoteCastPlayer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import androidx.media3.session.MediaSessionService
 import com.example.MainActivity
 import com.example.R
@@ -231,11 +237,43 @@ class PlaybackService : MediaSessionService() {
         instance = this
     }
 
+    @OptIn(UnstableApi::class)
     private fun ensureAudioMediaSession() {
         if (mediaSession != null) return
         val pendingIntent = sessionActivityPendingIntent ?: return
+        val stopCommand = SessionCommand("com.example.mjplayer.STOP_RADIO", Bundle.EMPTY)
+        val stopButton = CommandButton.Builder(CommandButton.ICON_STOP)
+            .setDisplayName("Stop")
+            .setSessionCommand(stopCommand)
+            .build()
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(pendingIntent)
+            .setMediaButtonPreferences(listOf(stopButton))
+            .setCallback(object : MediaSession.Callback {
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): MediaSession.ConnectionResult {
+                    val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                        .buildUpon().add(stopCommand).build()
+                    return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+                        .setAvailableSessionCommands(commands)
+                        .setMediaButtonPreferences(listOf(stopButton))
+                        .build()
+                }
+
+                override fun onCustomCommand(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                    customCommand: SessionCommand,
+                    args: Bundle
+                ): ListenableFuture<SessionResult> {
+                    if (customCommand.customAction == stopCommand.customAction) {
+                        if (isRadioPlayback) stopRadioPlayback() else player.stop()
+                    }
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
+            })
             .build()
             // The UI talks to the service via LocalBinder, so no controller ever calls
             // onGetSession; register explicitly so Media3 can publish audio controls.

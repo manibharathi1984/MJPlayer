@@ -55,6 +55,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -197,6 +198,10 @@ fun RadioScreen(
         }
     }
 
+    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
+    val latestTunerStations by rememberUpdatedState(tunerStations)
+    val latestChooseStation by rememberUpdatedState<(Int) -> Unit> { index -> chooseStation(index) }
+
     BackHandler(enabled = searchOpen) {
         searchOpen = false
         searchQuery = ""
@@ -269,26 +274,27 @@ fun RadioScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(if (isLandscape) 3.dp else 8.dp))
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
+            Spacer(Modifier.height(if (isLandscape) 16.dp else 22.dp))
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Top) {
+                    verticalArrangement = Arrangement.Center) {
                     Text(selected?.name ?: "Radio Station", color = PrimaryText,
-                        style = MaterialTheme.typography.titleLarge, fontSize = if (isLandscape) 20.sp else 24.sp,
+                        style = MaterialTheme.typography.titleLarge, fontSize = if (isLandscape) 24.sp else 29.sp,
                         fontWeight = FontWeight.Bold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(3.dp))
                     Text(selected?.let { "${it.city} · ${it.frequency}" } ?: "Tamil Internet Radio",
-                        color = SecondaryText, style = MaterialTheme.typography.bodyMedium)
-                    Spacer(Modifier.height(if (isLandscape) 4.dp else 10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        if (radioEnabled) {
-                            Box(Modifier.size(7.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), CircleShape))
-                            Spacer(Modifier.width(6.dp))
-                            Text("LIVE", color = Color(0xFF22C55E), fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        color = SecondaryText, fontSize = if (isLandscape) 14.sp else 16.sp,
+                        style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(if (isLandscape) 8.dp else 12.dp))
+                    if (radioEnabled) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            Box(Modifier.size(if (isLandscape) 7.dp else 9.dp)
+                                .background(Color(0xFF22C55E).copy(alpha = livePulse), CircleShape))
                             Spacer(Modifier.width(8.dp))
-                            Text("ON AIR", color = SecondaryText, fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium, letterSpacing = 0.8.sp)
+                            Text("LIVE", color = Color(0xFF22C55E).copy(alpha = livePulse),
+                                fontSize = if (isLandscape) 13.sp else 15.sp,
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                         }
                     }
                     if (playbackError != null) {
@@ -296,38 +302,45 @@ fun RadioScreen(
                         Text(playbackError!!, color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
-                    Spacer(Modifier.height(if (isLandscape) 6.dp else 22.dp))
+                    Spacer(Modifier.height(if (isLandscape) 12.dp else 18.dp))
                     val currentTunerPosition = tunerStations.indexOfFirst {
                         tamilFmStations.indexOf(it) == selectedIndex
                     }.coerceAtLeast(0)
                     Column(
-                        modifier = Modifier.fillMaxWidth().height(if (isLandscape) 174.dp else 250.dp)
-                            .pointerInput(selectedIndex, selectedCategory, searchQuery) {
+                        modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp)
+                            .pointerInput(selectedCategory, searchQuery) {
                                 var dragDistance = 0f
+                                val threshold = 42.dp.toPx()
                                 detectVerticalDragGestures(
-                                    onVerticalDrag = { _, amount -> dragDistance += amount },
-                                    onDragEnd = {
-                                        val steps = (kotlin.math.abs(dragDistance) / 48.dp.toPx()).toInt()
-                                            .coerceAtLeast(if (kotlin.math.abs(dragDistance) > 24.dp.toPx()) 1 else 0)
-                                        if (steps > 0) {
+                                    onVerticalDrag = { _, amount ->
+                                        dragDistance += amount
+                                        while (kotlin.math.abs(dragDistance) >= threshold) {
                                             val direction = if (dragDistance < 0f) 1 else -1
-                                            val target = (currentTunerPosition + direction * steps).coerceIn(0, tunerStations.lastIndex)
-                                            chooseStation(tamilFmStations.indexOf(tunerStations[target]))
+                                            val stations = latestTunerStations
+                                            val current = stations.indexOfFirst {
+                                                tamilFmStations.indexOf(it) == latestSelectedIndex
+                                            }.coerceAtLeast(0)
+                                            val target = (current + direction).coerceIn(0, stations.lastIndex)
+                                            if (target != current) {
+                                                latestChooseStation(tamilFmStations.indexOf(stations[target]))
+                                            }
+                                            dragDistance -= direction * threshold
                                         }
-                                        dragDistance = 0f
-                                    }
+                                    },
+                                    onDragEnd = { dragDistance = 0f },
+                                    onDragCancel = { dragDistance = 0f }
                                 )
                             },
                         verticalArrangement = Arrangement.Center
                     ) {
-                        (-2..2).forEach { offset ->
+                        (-3..3).forEach { offset ->
                             val station = tunerStations.getOrNull(currentTunerPosition + offset)
                             if (station != null) {
                                 val active = offset == 0
                                 Surface(
                                     onClick = { chooseStation(tamilFmStations.indexOf(station)) },
-                                    modifier = Modifier.fillMaxWidth().height(if (active) 54.dp else 38.dp)
-                                        .padding(horizontal = if (active) 4.dp else 18.dp, vertical = 2.dp),
+                                    modifier = Modifier.fillMaxWidth().height(if (active) 52.dp else 36.dp)
+                                        .padding(horizontal = if (active) 4.dp else 18.dp, vertical = 1.dp),
                                     shape = RoundedCornerShape(if (active) 16.dp else 10.dp),
                                     color = if (active) accent.copy(alpha = 0.20f) else Color.Transparent,
                                     border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.75f)) else null
@@ -345,19 +358,18 @@ fun RadioScreen(
                                     }
                                 }
                             } else {
-                                Spacer(Modifier.fillMaxWidth().height(if (offset == 0) 54.dp else 38.dp))
+                                Spacer(Modifier.fillMaxWidth().height(if (offset == 0) 52.dp else 36.dp))
                             }
                         }
                     }
-                    Text("SWIPE UP OR DOWN TO BROWSE", color = SecondaryText,
-                        fontSize = 9.sp, letterSpacing = 1.1.sp)
+                    Text("SWIPE OR TAP TO SELECT", modifier = Modifier.fillMaxWidth(),
+                        color = SecondaryText, fontSize = 10.sp, letterSpacing = 1.1.sp,
+                        textAlign = TextAlign.Center)
                 }
             }
 
-
-
-            Spacer(Modifier.height(if (isLandscape) 5.dp else 18.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp),
+            Spacer(Modifier.height(if (isLandscape) 12.dp else 20.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
                 Surface(onClick = {
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
@@ -402,7 +414,7 @@ fun RadioScreen(
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current + 1) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(if (isLandscape) 48.dp else 62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.size(if (isLandscape) 48.dp else 56.dp), shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -411,7 +423,7 @@ fun RadioScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(if (isLandscape) 4.dp else 18.dp))
+            Spacer(Modifier.height(if (isLandscape) 10.dp else 16.dp))
         }
     }
 }

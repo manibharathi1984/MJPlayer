@@ -141,7 +141,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             }
 
             item {
-                HomeSectionTitle("RECENTLY AUDIO", antique, "Open audio") {
+                HomeSectionTitle("RECENTLY ADDED AUDIO", antique, "Open audio") {
                     viewModel.navigateTo(Screen.AUDIO)
                 }
             }
@@ -160,7 +160,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                 }
             }
             item {
-                HomeSectionTitle("RECENT VIDEO", antique, "See all") {
+                HomeSectionTitle("RECENTLY ADDED VIDEO", antique, "See all") {
                     viewModel.navigateTo(Screen.VIDEO)
                 }
             }

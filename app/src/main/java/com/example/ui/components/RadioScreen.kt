@@ -95,6 +95,12 @@ val tamilFmStations = listOf(
         listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
         listOf("$oldCommunityStreams:8064/;stream.mp3")),
+    RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
+    RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
+    RadioStation("Hello FM", "Madurai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
+    RadioStation("Suryan FM", "Coimbatore", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
+    RadioStation("Radio Mirchi", "Coimbatore", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
+    RadioStation("Hello FM", "Coimbatore", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
     air("Akashvani Tamil Nadu", "Tamil Nadu", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
     air("FM Gold Chennai", "Chennai", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
     air("FM Rainbow Chennai", "Chennai", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
@@ -146,9 +152,12 @@ fun RadioScreen(
     }
 
         val selected = selectedIndex?.let(tamilFmStations::getOrNull)
-    val categories = listOf("All", "Akashvani", "Private FM", "Online Tamil Radio")
-    val visibleStations = if (selectedCategory == "All") tamilFmStations
-        else tamilFmStations.filter { it.category == selectedCategory }
+    val categories = listOf("All", "Akashvani", "Private FM", "Online Tamil Radio", "Favorites")
+    val visibleStations = when (selectedCategory) {
+        "All", "Online Tamil Radio" -> tamilFmStations
+        "Favorites" -> tamilFmStations.filter { it.key in favorites }
+        else -> tamilFmStations.filter { it.category == selectedCategory }
+    }
     LaunchedEffect(initialStationIndex) {
         if (initialStationIndex != null) {
             selectedIndex = initialStationIndex.coerceIn(tamilFmStations.indices)
@@ -310,7 +319,7 @@ fun RadioScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipPrevious, contentDescription = "Previous station",
-                            tint = PrimaryText, modifier = Modifier.size(32.dp))
+                            tint = PrimaryText, modifier = Modifier.size(25.dp))
                     }
                 }
                 Surface(
@@ -326,7 +335,7 @@ fun RadioScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = if (isPlaying) "Pause" else "Play",
-                            tint = buttonContentColorFor(accent), modifier = Modifier.size(36.dp))
+                            tint = buttonContentColorFor(accent), modifier = Modifier.size(29.dp))
                     }
                 }
                 Surface(

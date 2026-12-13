@@ -383,7 +383,7 @@ fun RadioScreen(
                     val candidates = matchingStations.ifEmpty { tamilFmStations }
                     val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
                     chooseStation(tamilFmStations.indexOf(candidates[(current + 1) % candidates.size]))
-                }, modifier = Modifier.weight(1f).size(62.dp), shape = RoundedCornerShape(50),
+                }, modifier = Modifier.weight(1f).size(if (isLandscape) 48.dp else 62.dp), shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     border = BorderStroke(1.dp, TerminalBorder)) {
                     Box(contentAlignment = Alignment.Center) {
@@ -395,4 +395,5 @@ fun RadioScreen(
             Spacer(Modifier.height(if (isLandscape) 4.dp else 18.dp))
         }
     }
+}
 }

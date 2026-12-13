@@ -154,6 +154,11 @@ fun SettingsScreen(
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) { page ->
         val tab = tabs[page]
+        if (tab == SettingsTab.ABOUT) {
+            AboutScreen(viewModel = viewModel, onBack = {
+                scope.launch { pager.animateScrollToPage(tabs.lastIndex - 1) }
+            }, modifier = Modifier.fillMaxSize())
+        } else {
         fun shows(s: SettingsSection) = s.tab == tab
         Column(
             modifier = Modifier
@@ -524,6 +529,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(24.dp))
         }
         }
+        }
     }
 }
 
@@ -564,8 +570,8 @@ private fun LyricsSourceOrder(
     }
 }
 
-/** Settings tabs; About is its own screen, in the drawer. */
-internal enum class SettingsTab(val title: String) { PLAYER("Player"), LYRICS("Lyrics"), LOOK("Look"), LIBRARY("Library") }
+/** Settings tabs, with About as the final tab. */
+internal enum class SettingsTab(val title: String) { PLAYER("Player"), LYRICS("Lyrics"), LOOK("Look"), LIBRARY("Library"), ABOUT("About") }
 
 /** Groups of settings and the tab each sits on, in page order. */
 internal enum class SettingsSection(val tab: SettingsTab) {

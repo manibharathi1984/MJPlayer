@@ -17,6 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import kotlin.math.abs
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -192,6 +200,25 @@ fun RadioScreen(
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .pointerInput(selectedIndex, selectedCategory, searchOpen) {
+                var dragDistance = 0f
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, dragAmount ->
+                        dragDistance += dragAmount
+                        change.consume()
+                    },
+                    onDragEnd = {
+                        if (!searchOpen && abs(dragDistance) > 64f) {
+                            val candidates = matchingStations.ifEmpty { tamilFmStations }
+                            val current = candidates.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }.coerceAtLeast(0)
+                            val next = if (dragDistance < 0) (current + 1) % candidates.size else (current - 1 + candidates.size) % candidates.size
+                            chooseStation(tamilFmStations.indexOf(candidates[next]))
+                        }
+                        dragDistance = 0f
+                    },
+                    onDragCancel = { dragDistance = 0f }
+                )
+            }
             .padding(horizontal = 22.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -248,18 +275,12 @@ fun RadioScreen(
                             tint = accent.copy(alpha = 0.82f), modifier = Modifier.size(76.dp))
                     }
                     Spacer(Modifier.height(8.dp))
-                    Surface(shape = RoundedCornerShape(50),
-                        color = if (isPlaying) red.copy(alpha = 0.16f)
-                            else MaterialTheme.colorScheme.surfaceContainerHigh) {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(9.dp).background(
-                                if (isPlaying) red else SecondaryText, RoundedCornerShape(50)))
-                            Spacer(Modifier.width(8.dp))
-                            Text(if (isPlaying) "நேரலை  ·  ON AIR" else "OFF AIR",
-                                color = if (isPlaying) red else SecondaryText,
-                                fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-                        }
+                    if (isPlaying) {
+                        LiveStatusIndicator()
+                    } else {
+                        Text("OFF AIR", color = SecondaryText,
+                            fontWeight = FontWeight.Medium, fontSize = 11.sp,
+                            letterSpacing = 0.7.sp)
                     }
                     if (playbackError != null) {
                         Spacer(Modifier.height(10.dp))
@@ -346,5 +367,25 @@ fun RadioScreen(
             }
             Spacer(Modifier.height(12.dp))
         }
+    }
+}
+
+@Composable
+private fun LiveStatusIndicator() {
+    val transition = rememberInfiniteTransition(label = "radio-live-indicator")
+    val dotAlpha by transition.animateFloat(
+        initialValue = 0.28f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "radio-live-dot-alpha"
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).background(Color(0xFF28D17C).copy(alpha = dotAlpha), RoundedCornerShape(50)))
+        Spacer(Modifier.width(5.dp))
+        Text("LIVE", color = Color(0xFF28D17C), fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold, letterSpacing = 0.7.sp)
     }
 }

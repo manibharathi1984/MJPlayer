@@ -348,7 +348,8 @@ fun RadioScreen(
                                 Spacer(Modifier.fillMaxWidth().height(if (offset == 0) 54.dp else 38.dp))
                             }
                         }
-                    }\n                    Text("SWIPE UP OR DOWN TO BROWSE", color = SecondaryText,
+                    }
+                    Text("SWIPE UP OR DOWN TO BROWSE", color = SecondaryText,
                         fontSize = 9.sp, letterSpacing = 1.1.sp)
                 }
             }

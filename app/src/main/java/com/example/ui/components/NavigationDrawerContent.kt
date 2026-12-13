@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -123,6 +124,10 @@ fun NavigationDrawerContent(
             MinimalDrawerItem(Icons.Default.Movie, "Videos · ${allTracks.count { it.isVideo }}",
                 currentScreen == Screen.VIDEOS, accent) {
                 viewModel.navigateTo(Screen.VIDEOS); onCloseDrawer()
+            }
+            MinimalDrawerItem(Icons.Default.Radio, "Internet Radio",
+                currentScreen == Screen.RADIO, accent) {
+                viewModel.navigateTo(Screen.RADIO); onCloseDrawer()
             }
             MinimalDrawerItem(Icons.Default.LibraryMusic, "Playlists",
                 currentScreen == Screen.PLAYLISTS, accent) {

@@ -417,8 +417,7 @@ class MainActivity : ComponentActivity() {
                     )
                 ) {
                     // Keep the app in one stable composition position while changing colourways.
-                    com.example.ui.theme.GlassBackground(color = glassColor, enabled = glassEnabled,
-                        animationDurationSeconds = appSettings.glassAnimationDurationSeconds) {
+                    com.example.ui.theme.GlassBackground(color = glassColor, enabled = glassEnabled) {
                         MJPlayerApp(viewModel = viewModel)
                     }
                 }

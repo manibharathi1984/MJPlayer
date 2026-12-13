@@ -106,8 +106,7 @@ val tamilFmStations = listOf(
     // User-provided private FM endpoints; unverified stations automatically advance on stream errors.
     RadioStation("Hello FM", "Chennai", "106.4 MHz", listOf("$privateFmStreamHost/3")),
     RadioStation("Radio Mirchi", "Chennai", "98.3 MHz", listOf("$privateFmStreamHost/1")),
-    RadioStation("BIG FM", "Chennai", "92.7 MHz", listOf("http://51.222.87.239:7200/3")),
-    RadioStation("Radio City", "Chennai", "91.1 MHz", listOf("http://51.222.87.239:7200/2")),
+
     air("Akashvani Tamil Nadu", "Tamil Nadu", "720 kHz", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
     air("FM Gold Chennai", "Chennai", "100.1 MHz", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
     air("FM Rainbow Chennai", "Chennai", "101.4 MHz", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),

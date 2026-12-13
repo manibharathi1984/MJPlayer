@@ -85,6 +85,7 @@ import kotlinx.coroutines.launch
 
 enum class Screen {
     HOME,
+    SEARCH,
     RADIO,
     AUDIO,
     VIDEO,

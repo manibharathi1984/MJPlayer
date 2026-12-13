@@ -23,6 +23,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -96,8 +98,8 @@ private val oldCommunityStreams = "http://163.172.158.94"
 private const val currentTamilStreamHost = "https://tamil.crabdance.com:8002"
 private const val legacyTamilStreamHost = "http://radios.crabdance.com:8002"
 
-private fun air(name: String, city: String, stream: String) = RadioStation(
-    name, city, "Online", listOf(stream), "Akashvani"
+private fun air(name: String, city: String, frequency: String, stream: String) = RadioStation(
+    name, city, frequency, listOf(stream), "Akashvani"
 )
 
 val tamilFmStations = listOf(
@@ -106,22 +108,22 @@ val tamilFmStations = listOf(
     RadioStation("Hello FM", "Chennai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
     RadioStation("BIG FM", "Chennai", "92.7 MHz", listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3", "http://51.222.87.239:7200/3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz", listOf("$oldCommunityStreams:8064/;stream.mp3", "http://51.222.87.239:7200/2")),
-    air("Akashvani Tamil Nadu", "Tamil Nadu", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
-    air("FM Gold Chennai", "Chennai", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
-    air("FM Rainbow Chennai", "Chennai", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
-    air("VB Tamil Chennai", "Chennai", "https://radio.wavespb.com/live/f893db91dedcb4ab/f893db91dedcb4ab.m3u8"),
-    air("Akashvani Coimbatore", "Coimbatore", "https://radio.wavespb.com/live/a6eec8ec7d6ee49d/a6eec8ec7d6ee49d.m3u8"),
-    air("FM Rainbow Coimbatore", "Coimbatore", "https://radio.wavespb.com/live/3622d8d5aa1809b2/3622d8d5aa1809b2.m3u8"),
-    air("Akashvani Dharmapuri", "Dharmapuri", "https://radio.wavespb.com/live/36378083c1be092b/36378083c1be092b.m3u8"),
-    air("Akashvani Kodaikanal", "Kodaikanal", "https://radio.wavespb.com/live/eef8fc0421c2cc48/eef8fc0421c2cc48.m3u8"),
-    air("Akashvani Madurai", "Madurai", "https://radio.wavespb.com/live/5c28fdbb318c1f13/5c28fdbb318c1f13.m3u8"),
-    air("Akashvani Madurai FM", "Madurai", "https://radio.wavespb.com/live/f910c4cf0415b953/f910c4cf0415b953.m3u8"),
-    air("FM Nagercoil Kumari", "Nagercoil", "https://radio.wavespb.com/live/10c64309264eb009/10c64309264eb009.m3u8"),
-    air("Akashvani Ooty", "Ooty", "https://radio.wavespb.com/live/e2ac3971fdada7d1/e2ac3971fdada7d1.m3u8"),
-    air("Akashvani Tiruchirappalli", "Tiruchirappalli", "https://radio.wavespb.com/live/bd8f073da8cde368/bd8f073da8cde368.m3u8"),
-    air("Akashvani Tiruchirappalli FM", "Tiruchirappalli", "https://radio.wavespb.com/live/340834aaac8e1081/340834aaac8e1081.m3u8"),
-    air("Akashvani Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/ee7f2a29ab3b6bf9/ee7f2a29ab3b6bf9.m3u8"),
-    air("FM Rainbow Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8")
+    air("Akashvani Tamil Nadu", "Tamil Nadu", "720 kHz", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
+    air("FM Gold Chennai", "Chennai", "100.1 MHz", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
+    air("FM Rainbow Chennai", "Chennai", "101.4 MHz", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
+    air("VB Tamil Chennai", "Chennai", "102.3 MHz", "https://radio.wavespb.com/live/f893db91dedcb4ab/f893db91dedcb4ab.m3u8"),
+    air("Akashvani Coimbatore", "Coimbatore", "999 kHz", "https://radio.wavespb.com/live/a6eec8ec7d6ee49d/a6eec8ec7d6ee49d.m3u8"),
+    air("FM Rainbow Coimbatore", "Coimbatore", "103.0 MHz", "https://radio.wavespb.com/live/3622d8d5aa1809b2/3622d8d5aa1809b2.m3u8"),
+    air("Akashvani Dharmapuri", "Dharmapuri", "102.5 MHz", "https://radio.wavespb.com/live/36378083c1be092b/36378083c1be092b.m3u8"),
+    air("Akashvani Kodaikanal", "Kodaikanal", "100.5 MHz", "https://radio.wavespb.com/live/eef8fc0421c2cc48/eef8fc0421c2cc48.m3u8"),
+    air("Akashvani Madurai", "Madurai", "1269 kHz", "https://radio.wavespb.com/live/5c28fdbb318c1f13/5c28fdbb318c1f13.m3u8"),
+    air("Akashvani Madurai FM", "Madurai", "103.3 MHz", "https://radio.wavespb.com/live/f910c4cf0415b953/f910c4cf0415b953.m3u8"),
+    air("FM Nagercoil Kumari", "Nagercoil", "101.0 MHz", "https://radio.wavespb.com/live/10c64309264eb009/10c64309264eb009.m3u8"),
+    air("Akashvani Ooty", "Ooty", "101.8 MHz", "https://radio.wavespb.com/live/e2ac3971fdada7d1/e2ac3971fdada7d1.m3u8"),
+    air("Akashvani Tiruchirappalli", "Tiruchirappalli", "936 kHz", "https://radio.wavespb.com/live/bd8f073da8cde368/bd8f073da8cde368.m3u8"),
+    air("Akashvani Tiruchirappalli FM", "Tiruchirappalli", "102.1 MHz", "https://radio.wavespb.com/live/340834aaac8e1081/340834aaac8e1081.m3u8"),
+    air("Akashvani Tirunelveli", "Tirunelveli", "1197 kHz", "https://radio.wavespb.com/live/ee7f2a29ab3b6bf9/ee7f2a29ab3b6bf9.m3u8"),
+    air("FM Rainbow Tirunelveli", "Tirunelveli", "102.6 MHz", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8")
 )
 
 @Composable
@@ -273,7 +275,7 @@ fun RadioScreen(
             }
             Spacer(Modifier.height(if (isLandscape) 16.dp else 22.dp))
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                Column(Modifier.fillMaxWidth().padding(bottom = if (isLandscape) 10.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
                     Text(selected?.name ?: "Radio Station", color = PrimaryText,
                         style = MaterialTheme.typography.titleLarge, fontSize = if (isLandscape) 24.sp else 29.sp,
@@ -300,33 +302,74 @@ fun RadioScreen(
                             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
                     Spacer(Modifier.height(if (isLandscape) 12.dp else 18.dp))
-                    androidx.compose.foundation.lazy.LazyColumn(
-                        modifier = Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)
-                    ) {
-                        items(matchingStations, key = { it.key }) { station ->
-                            val active = tamilFmStations.indexOf(station) == selectedIndex
-                            Surface(
-                                onClick = { chooseStation(tamilFmStations.indexOf(station)) },
-                                modifier = Modifier.fillMaxWidth().height(if (active) 52.dp else 44.dp)
-                                    .padding(horizontal = if (active) 4.dp else 12.dp),
-                                shape = RoundedCornerShape(if (active) 16.dp else 12.dp),
-                                color = if (active) accent.copy(alpha = 0.20f) else Color.Transparent,
-                                border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.75f)) else null
-                            ) {
-                                Row(Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Text(station.name, modifier = Modifier.weight(1f),
-                                        color = if (active) PrimaryText else SecondaryText,
-                                        fontSize = if (active) 17.sp else 14.sp,
-                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(station.frequency,
-                                        color = if (active) accent else SecondaryText.copy(alpha = 0.72f),
-                                        fontSize = 11.sp,
-                                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+                    val selectedListIndex = matchingStations.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }.coerceAtLeast(0)
+                    val stationListState = rememberLazyListState(initialFirstVisibleItemIndex = selectedListIndex)
+                    LaunchedEffect(stationListState, matchingStations, radioEnabled) {
+                        snapshotFlow {
+                            val info = stationListState.layoutInfo
+                            val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
+                            val nearest = info.visibleItemsInfo.minByOrNull {
+                                kotlin.math.abs((it.offset + it.size / 2) - center)
+                            }?.index
+                            Triple(stationListState.isScrollInProgress, nearest, matchingStations)
+                        }.collect { (scrolling, centerIndex, stations) ->
+                            if (!scrolling && centerIndex != null && centerIndex in stations.indices) {
+                                val globalIndex = tamilFmStations.indexOf(stations[centerIndex])
+                                if (globalIndex >= 0 && globalIndex != selectedIndex) {
+                                    selectedIndex = globalIndex
+                                    playbackError = null
+                                    RadioStationStore.recordRecent(context, stations[centerIndex].key)
+                                    if (radioEnabled) service?.playRadioStation(stations[centerIndex].name,
+                                        stations[centerIndex].city, stations[centerIndex].streamUrls)
                                 }
+                            }
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth().height(if (isLandscape) 214.dp else 286.dp)) {
+                        LazyColumn(
+                            state = stationListState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                vertical = if (isLandscape) 81.dp else 117.dp
+                            )
+                        ) {
+                            items(matchingStations, key = { it.key }) { station ->
+                                val active = tamilFmStations.indexOf(station) == selectedIndex
+                                Surface(
+                                    onClick = { chooseStation(tamilFmStations.indexOf(station)) },
+                                    modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 12.dp),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (active) accent.copy(alpha = 0.14f) else Color.Transparent,
+                                    border = if (active) BorderStroke(1.dp, accent.copy(alpha = 0.45f)) else null
+                                ) {
+                                    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        Text(station.name, modifier = Modifier.weight(1f),
+                                            color = if (active) PrimaryText else SecondaryText,
+                                            fontSize = 14.sp,
+                                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(station.frequency,
+                                            color = if (active) accent else SecondaryText.copy(alpha = 0.72f),
+                                            fontSize = 11.sp,
+                                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+                                    }
+                                }
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier.align(Alignment.Center).fillMaxWidth()
+                                .padding(horizontal = 4.dp).height(52.dp),
+                            shape = RoundedCornerShape(15.dp),
+                            color = accent.copy(alpha = 0.20f),
+                            border = BorderStroke(1.5.dp, accent.copy(alpha = 0.85f)),
+                            shadowElevation = 2.dp
+                        ) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                                Text("SELECTED", modifier = Modifier.padding(start = 14.dp),
+                                    color = accent.copy(alpha = 0.9f), fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                             }
                         }
                     }

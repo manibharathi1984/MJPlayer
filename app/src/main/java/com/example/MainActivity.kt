@@ -50,10 +50,12 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Radio
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
@@ -61,7 +63,6 @@ import android.app.Activity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import com.example.ui.components.AboutScreen
 import com.example.ui.components.AddToPlaylistDialog
 import com.example.ui.components.CollectionKind
 import com.example.ui.components.CollectionScreen
@@ -77,6 +78,8 @@ import com.example.ui.components.PlaylistDetailScreen
 import com.example.ui.components.PlayerQueuePager
 import com.example.ui.components.PlaylistsScreen
 import com.example.ui.components.RadioScreen
+import com.example.ui.components.SearchScreen
+import com.example.ui.components.tamilFmStations
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
@@ -441,6 +444,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val playHistory by viewModel.playHistory.collectAsState()
     val onboardingComplete by viewModel.onboardingComplete.collectAsState()
     val systemBarView = LocalView.current
+    var radioLaunchIndex by remember { mutableStateOf<Int?>(null) }
 
     // Hide only the status bar on the audio player. Keep navigation controls available;
     // the artwork itself draws behind both system-bar regions and the camera cutout.
@@ -483,7 +487,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             Screen.PLAYER, Screen.QUEUE -> viewModel.navigateTo(Screen.HOME)
             Screen.AUDIO, Screen.LIBRARY, Screen.VIDEO, Screen.VIDEOS, Screen.OTHERS,
             Screen.SETTINGS, Screen.ABOUT, Screen.PLAYLISTS, Screen.FAVORITES,
-            Screen.HISTORY, Screen.STATS, Screen.ALBUMS, Screen.ARTISTS, Screen.RADIO ->
+            Screen.HISTORY, Screen.STATS, Screen.ALBUMS, Screen.ARTISTS, Screen.RADIO, Screen.SEARCH ->
                 viewModel.navigateTo(Screen.HOME)
             Screen.HOME -> Unit
         }
@@ -512,10 +516,9 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                 NavigationBar(containerColor = navigationSurface, tonalElevation = 0.dp) {
                     val tabs = listOf(
                         Triple(Screen.HOME, Icons.Default.Home, "Home"),
-                        Triple(Screen.RADIO, Icons.Default.Radio, "Radio"),
                         Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
                         Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
-                        Triple(Screen.SETTINGS, Icons.Default.Settings, "Settings")
+                        Triple(Screen.RADIO, Icons.Default.Radio, "Radio")
                     )
                     tabs.forEach { (screen, icon, label) ->
                         val selected = currentScreen == screen ||
@@ -528,7 +531,6 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                                     when (screen) {
                                         Screen.AUDIO -> Screen.LIBRARY
                                         Screen.VIDEO -> Screen.VIDEOS
-                                        Screen.SETTINGS -> Screen.SETTINGS
                                         else -> screen
                                     }
                                 )
@@ -552,10 +554,9 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             if (showBottomNav && isLandscape) {
                 val tabs = listOf(
                     Triple(Screen.HOME, Icons.Default.Home, "Home"),
-                    Triple(Screen.RADIO, Icons.Default.Radio, "Radio"),
                     Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
                     Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
-                    Triple(Screen.SETTINGS, Icons.Default.Settings, "Settings")
+                    Triple(Screen.RADIO, Icons.Default.Radio, "Radio")
                 )
                 NavigationRail(containerColor = Color.Transparent) {
                     tabs.forEach { (screen, icon, label) ->
@@ -597,7 +598,15 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             ) { screen ->
                 when (screen) {
                     Screen.HOME -> HomeScreen(viewModel)
-                    Screen.RADIO -> RadioScreen()
+                    Screen.SEARCH -> SearchScreen(
+                        viewModel = viewModel,
+                        onBack = { viewModel.navigateTo(Screen.HOME) },
+                        onRadioSelected = { station ->
+                            radioLaunchIndex = tamilFmStations.indexOf(station)
+                            viewModel.navigateTo(Screen.RADIO)
+                        }
+                    )
+                    Screen.RADIO -> RadioScreen(initialStationIndex = radioLaunchIndex).also { radioLaunchIndex = null }
                     Screen.OTHERS -> viewModel.navigateTo(Screen.HOME)
                     Screen.AUDIO, Screen.LIBRARY -> LibraryScreen(
                         viewModel = viewModel, title = "ALL AUDIO",
@@ -631,7 +640,6 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                             historyTracks, onBack = { viewModel.navigateTo(Screen.HOME) })
                     }
                     Screen.SETTINGS -> SettingsScreen(viewModel, onBack = { viewModel.navigateTo(Screen.HOME) })
-                    Screen.ABOUT -> AboutScreen(viewModel, onBack = { viewModel.navigateTo(Screen.HOME) })
                 }
             }
 

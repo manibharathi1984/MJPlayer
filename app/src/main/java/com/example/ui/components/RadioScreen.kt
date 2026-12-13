@@ -287,8 +287,9 @@ fun RadioScreen(
                 Surface(
                     onClick = {
                         if (player.isPlaying) player.pause() else {
+                            val shouldRetry = playbackError != null || player.mediaItemCount == 0
                             playbackError = null
-                            if (playbackError != null || player.mediaItemCount == 0) {
+                            if (shouldRetry) {
                                 streamAttemptIndex = 0
                                 player.setMediaItem(MediaItem.fromUri(selected.streamUrls.first()))
                                 player.prepare()

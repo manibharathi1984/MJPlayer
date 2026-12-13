@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Binder
+import android.os.Bundle
 import android.os.IBinder
 import androidx.annotation.OptIn
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -22,8 +23,13 @@ import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.RemoteCastPlayer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import androidx.media3.session.MediaSessionService
 import com.example.MainActivity
 import com.example.R
@@ -94,6 +100,14 @@ class PlaybackService : MediaSessionService() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
     private var progressJob: Job? = null
     private var sleepTimerJob: Job? = null
+
+    // Internet radio shares this foreground MediaSession player so playback survives screen/app closure.
+    private var radioStreamUrls: List<String> = emptyList()
+    private var radioStreamIndex: Int = 0
+    private var isRadioPlayback: Boolean = false
+    private var radioRetryJob: Job? = null
+    private var radioStationName: String = ""
+    private var radioStationCity: String = ""
 
     // Reactive states for UI
     private val _currentTrack = MutableStateFlow<Track?>(null)
@@ -223,11 +237,43 @@ class PlaybackService : MediaSessionService() {
         instance = this
     }
 
+    @OptIn(UnstableApi::class)
     private fun ensureAudioMediaSession() {
         if (mediaSession != null) return
         val pendingIntent = sessionActivityPendingIntent ?: return
+        val stopCommand = SessionCommand("com.example.mjplayer.STOP_RADIO", Bundle.EMPTY)
+        val stopButton = CommandButton.Builder(CommandButton.ICON_STOP)
+            .setDisplayName("Stop")
+            .setSessionCommand(stopCommand)
+            .build()
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(pendingIntent)
+            .setMediaButtonPreferences(listOf(stopButton))
+            .setCallback(object : MediaSession.Callback {
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): MediaSession.ConnectionResult {
+                    val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                        .buildUpon().add(stopCommand).build()
+                    return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+                        .setAvailableSessionCommands(commands)
+                        .setMediaButtonPreferences(listOf(stopButton))
+                        .build()
+                }
+
+                override fun onCustomCommand(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo,
+                    customCommand: SessionCommand,
+                    args: Bundle
+                ): ListenableFuture<SessionResult> {
+                    if (customCommand.customAction == stopCommand.customAction) {
+                        if (isRadioPlayback) stopRadioPlayback() else player.stop()
+                    }
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
+            })
             .build()
             // The UI talks to the service via LocalBinder, so no controller ever calls
             // onGetSession; register explicitly so Media3 can publish audio controls.
@@ -298,6 +344,16 @@ class PlaybackService : MediaSessionService() {
 
             // Media3 reports a gone file on a folder URI as a generic I/O error, so ask the provider.
             override fun onPlayerError(error: PlaybackException) {
+                if (isRadioPlayback && radioStreamUrls.isNotEmpty()) {
+                    radioRetryJob?.cancel()
+                    radioRetryJob = serviceScope.launch {
+                        delay(3_000)
+                        if (!isRadioPlayback || radioStreamUrls.isEmpty()) return@launch
+                        radioStreamIndex = (radioStreamIndex + 1) % radioStreamUrls.size
+                        startRadioStream()
+                    }
+                    return
+                }
                 val uri = player.currentMediaItem?.localConfiguration?.uri ?: return
                 if (error.errorCode !in 2000..2999) return // ERROR_CODE_IO_*
                 serviceScope.launch {
@@ -372,6 +428,9 @@ class PlaybackService : MediaSessionService() {
         startPositionMs: Long = 0L,
         playWhenReady: Boolean = true
     ) {
+        radioRetryJob?.cancel()
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
         if (tracks.isEmpty()) return
         _queue.value = tracks
         _currentIndex.value = startIndex.coerceIn(0, tracks.lastIndex)
@@ -383,7 +442,72 @@ class PlaybackService : MediaSessionService() {
         _currentPositionMs.value = startPositionMs
     }
 
+    /** Starts an Internet radio stream in the app's persistent media-session service. */
+    fun playRadioStation(name: String, city: String, streamUrls: List<String>) {
+        if (streamUrls.isEmpty()) return
+        radioRetryJob?.cancel()
+        radioStationName = name
+        radioStationCity = city
+        radioStreamUrls = streamUrls
+        radioStreamIndex = 0
+        isRadioPlayback = true
+        _queue.value = emptyList()
+        _currentTrack.value = null
+        _currentIndex.value = -1
+        _currentPositionMs.value = 0L
+        _durationMs.value = 0L
+        startRadioStream()
+    }
+
+    private fun startRadioStream() {
+        val url = radioStreamUrls.getOrNull(radioStreamIndex) ?: return
+        val item = MediaItem.Builder()
+            .setUri(url)
+            .setMediaId("radio:$radioStationName:$radioStationCity")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(radioStationName)
+                    .setArtist(radioStationCity)
+                    .setAlbumTitle("Internet Radio")
+                    .build()
+            )
+            .build()
+        player.setMediaItem(item)
+        player.prepare()
+        player.play()
+        ensureAudioMediaSession()
+    }
+
+    fun pauseRadioPlayback() {
+        if (isRadioPlayback) player.pause()
+    }
+
+    fun resumeRadioPlayback() {
+        if (!isRadioPlayback) return
+        if (player.mediaItemCount == 0) startRadioStream() else player.play()
+    }
+
+    fun stopRadioPlayback() {
+        radioRetryJob?.cancel()
+        radioRetryJob = null
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
+        player.stop()
+        player.clearMediaItems()
+        _queue.value = emptyList()
+        _currentTrack.value = null
+        _currentIndex.value = -1
+        _isPlaying.value = false
+        _currentPositionMs.value = 0L
+        _durationMs.value = 0L
+    }
+
+    fun isRadioActive(): Boolean = isRadioPlayback
+
     fun playTrack(track: Track) {
+        radioRetryJob?.cancel()
+        isRadioPlayback = false
+        radioStreamUrls = emptyList()
         val currentQ = _queue.value.toMutableList()
         val index = currentQ.indexOfFirst { it.id == track.id }
         if (index >= 0) {

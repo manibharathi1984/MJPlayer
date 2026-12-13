@@ -8,6 +8,7 @@ on:
       - main
       - feature/dynamic-glass-cast-abloop-video
       - feature/unified-premium-themes
+      - feature/radio-eight-updates
 
 permissions:
   contents: read

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -69,9 +71,12 @@ import com.example.viewmodel.MainViewModel
 import com.example.viewmodel.Screen
 
 @Composable
-fun HomeScreen(viewModel: MainViewModel) {
+fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit = {}) {
     val tracks by viewModel.allTracks.collectAsState()
     val history by viewModel.playHistory.collectAsState()
+    val radioRecentKeys by RadioStationStore.recents.collectAsState()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { RadioStationStore.load(context) }
     val scheme = MaterialTheme.colorScheme
     val antique = LocalAccentColor.current
     val glass = scheme.surfaceVariant.copy(alpha = 0.72f)
@@ -80,6 +85,7 @@ fun HomeScreen(viewModel: MainViewModel) {
     val videos = tracks.filter { it.isVideo }.sortedByDescending { it.dateAdded }
     val newestAudio = tracks.filter { !it.isVideo }.sortedByDescending { it.dateAdded }.take(8)
     val recentHistory = history.distinctBy { it.trackId }.take(8)
+    val recentRadio = radioRecentKeys.mapNotNull { key -> tamilFmStations.firstOrNull { it.key == key } }.take(6)
 
     Box(Modifier.fillMaxSize().background(scheme.background)) {
         Box(Modifier.align(Alignment.TopEnd).padding(top = 30.dp, end = 8.dp)
@@ -141,7 +147,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             }
 
             item {
-                HomeSectionTitle("RECENTLY AUDIO", antique, "Open audio") {
+                HomeSectionTitle("RECENTLY ADDED AUDIO", antique, "Open audio") {
                     viewModel.navigateTo(Screen.AUDIO)
                 }
             }
@@ -160,7 +166,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                 }
             }
             item {
-                HomeSectionTitle("RECENT VIDEO", antique, "See all") {
+                HomeSectionTitle("RECENTLY ADDED VIDEO", antique, "See all") {
                     viewModel.navigateTo(Screen.VIDEO)
                 }
             }
@@ -173,6 +179,30 @@ fun HomeScreen(viewModel: MainViewModel) {
                             RecentVideoCard(track, antique, glass, border) {
                                 viewModel.playTrack(track)
                                 viewModel.navigateTo(Screen.PLAYER)
+                            }
+                        }
+                    }
+                }
+            }
+
+            item { HomeSectionTitle("RADIO RECENT", antique, "Open Radio") { viewModel.navigateTo(Screen.RADIO) } }
+            if (recentRadio.isEmpty()) {
+                item { EmptyHomePanel("Recently listened FM stations will appear here", glass, border) }
+            } else {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        recentRadio.forEach { station ->
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(glass)
+                                .border(1.dp, border, RoundedCornerShape(16.dp)).clickable { onRadioSelected(station) }
+                                .padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(43.dp).clip(RoundedCornerShape(11.dp)).background(antique.copy(alpha = 0.13f)),
+                                    contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, contentDescription = null, tint = antique) }
+                                Column(Modifier.weight(1f).padding(start = 11.dp)) {
+                                    Text(station.name, color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(station.city + " · " + station.frequency, color = scheme.onSurface.copy(alpha = 0.55f), fontSize = 10.sp)
+                                }
+                                Text("›", color = antique, fontSize = 22.sp)
                             }
                         }
                     }

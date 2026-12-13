@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
@@ -33,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +58,8 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.example.service.PlaybackService
+import kotlinx.coroutines.delay
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.PrimaryText
 import com.example.ui.theme.SecondaryText
@@ -66,25 +71,55 @@ data class RadioStation(
     val name: String,
     val city: String,
     val frequency: String,
-    val streamUrls: List<String>
-)
+    val streamUrls: List<String>,
+    val category: String = "Private FM"
+) {
+    val key: String get() = "$name|$city"
+}
 
 private val oldCommunityStreams = "http://163.172.158.94"
 private const val currentTamilStreamHost = "https://tamil.crabdance.com:8002"
 private const val legacyTamilStreamHost = "http://radios.crabdance.com:8002"
+
+private fun air(name: String, city: String, stream: String) = RadioStation(
+    name, city, "Online", listOf(stream), "Akashvani"
+)
+
 val tamilFmStations = listOf(
-    RadioStation("Hello FM", "Chennai", "106.4 MHz",
-        listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
+    RadioStation("Suryan FM", "Chennai", "93.5 MHz",
+        listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3")),
     RadioStation("Radio Mirchi", "Chennai", "98.3 MHz",
         listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1", "$oldCommunityStreams:8052/;stream.mp3")),
+    RadioStation("Hello FM", "Chennai", "106.4 MHz",
+        listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3", "$oldCommunityStreams:8048/;stream.mp3")),
     RadioStation("BIG FM", "Chennai", "92.7 MHz",
         listOf("$currentTamilStreamHost/4", "$oldCommunityStreams:8062/;stream.mp3")),
-    RadioStation("FM Rainbow", "Chennai", "101.4 MHz",
-        listOf("$oldCommunityStreams:8066/;stream.mp3")),
     RadioStation("Radio City", "Chennai", "91.1 MHz",
         listOf("$oldCommunityStreams:8064/;stream.mp3")),
-    RadioStation("Suryan FM", "Chennai", "93.5 MHz",
-        listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2", "http://104.238.193.114:7077/;stream.mp3"))
+    RadioStation("Fever FM", "Chennai", "91.9 MHz", emptyList()),
+    RadioStation("Suryan FM", "Madurai", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
+    RadioStation("Radio Mirchi", "Madurai", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
+    RadioStation("Hello FM", "Madurai", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
+    RadioStation("Suryan FM", "Coimbatore", "93.5 MHz", listOf("$currentTamilStreamHost/2", "$legacyTamilStreamHost/2")),
+    RadioStation("Radio Mirchi", "Coimbatore", "98.3 MHz", listOf("$currentTamilStreamHost/1", "$legacyTamilStreamHost/1")),
+    RadioStation("Hello FM", "Coimbatore", "106.4 MHz", listOf("$currentTamilStreamHost/3", "$legacyTamilStreamHost/3")),
+    air("Akashvani Tamil Nadu", "Tamil Nadu", "https://radio.wavespb.com/live/d533f2af4f49bd6f/d533f2af4f49bd6f.m3u8"),
+    air("FM Gold Chennai", "Chennai", "https://radio.wavespb.com/live/84ad819b3f45dc08/84ad819b3f45dc08.m3u8"),
+    air("FM Rainbow Chennai", "Chennai", "https://radio.wavespb.com/live/b20ff2fc0bb34b3d/b20ff2fc0bb34b3d.m3u8"),
+    air("VB Tamil Chennai", "Chennai", "https://radio.wavespb.com/live/f893db91dedcb4ab/f893db91dedcb4ab.m3u8"),
+    air("Akashvani Coimbatore", "Coimbatore", "https://radio.wavespb.com/live/a6eec8ec7d6ee49d/a6eec8ec7d6ee49d.m3u8"),
+    air("FM Rainbow Coimbatore", "Coimbatore", "https://radio.wavespb.com/live/3622d8d5aa1809b2/3622d8d5aa1809b2.m3u8"),
+    air("Akashvani Dharmapuri", "Dharmapuri", "https://radio.wavespb.com/live/36378083c1be092b/36378083c1be092b.m3u8"),
+    air("Akashvani Kodaikanal", "Kodaikanal", "https://radio.wavespb.com/live/eef8fc0421c2cc48/eef8fc0421c2cc48.m3u8"),
+    air("Akashvani Madurai", "Madurai", "https://radio.wavespb.com/live/5c28fdbb318c1f13/5c28fdbb318c1f13.m3u8"),
+    air("Akashvani Madurai FM", "Madurai", "https://radio.wavespb.com/live/f910c4cf0415b953/f910c4cf0415b953.m3u8"),
+    air("FM Nagercoil Kumari", "Nagercoil", "https://radio.wavespb.com/live/10c64309264eb009/10c64309264eb009.m3u8"),
+    air("Akashvani Ooty", "Ooty", "https://radio.wavespb.com/live/e2ac3971fdada7d1/e2ac3971fdada7d1.m3u8"),
+    air("Akashvani Tiruchirappalli", "Tiruchirappalli", "https://radio.wavespb.com/live/bd8f073da8cde368/bd8f073da8cde368.m3u8"),
+    air("Akashvani Tiruchirappalli FM", "Tiruchirappalli", "https://radio.wavespb.com/live/340834aaac8e1081/340834aaac8e1081.m3u8"),
+    air("Akashvani Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/ee7f2a29ab3b6bf9/ee7f2a29ab3b6bf9.m3u8"),
+    air("FM Rainbow Tirunelveli", "Tirunelveli", "https://radio.wavespb.com/live/a8b9f00a52568fbd/a8b9f00a52568fbd.m3u8"),
+    air("Akashvani Tuticorin", "Tuticorin", "https://radio.wavespb.com/live/2e8cfad789dc692d/2e8cfad789dc692d.m3u8")
 )
 
 @Composable
@@ -97,49 +132,42 @@ fun RadioScreen(
     var streamAttemptIndex by remember { mutableStateOf(0) }
     var isPlaying by remember { mutableStateOf(false) }
     var playbackError by remember { mutableStateOf<String?>(null) }
+    var selectedCategory by remember { mutableStateOf("All") }
+    val favorites by RadioStationStore.favorites.collectAsState()
     val accent = LocalAccentColor.current
 
-    val player = remember {
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setUserAgent("MJ Player Android")
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(30_000)
-        ExoPlayer.Builder(context)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
-            .build()
-            .apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(C.USAGE_MEDIA)
-                        .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                        .build(),
-                    true
-                )
-                setHandleAudioBecomingNoisy(true)
-                addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(playing: Boolean) {
-                        isPlaying = playing
-                    }
-
-                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-                        val station = selectedIndex?.let(tamilFmStations::getOrNull)
-                        if (station != null && streamAttemptIndex < station.streamUrls.lastIndex) {
-                            streamAttemptIndex += 1
-                        } else {
-                            playbackError = "இந்த FM-ன் இணைய ஒலிபரப்பு இணைப்பு கிடைக்கவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்."
-                            isPlaying = false
-                        }
-                    }
-                })
-            }
-    }
+    var service by remember { mutableStateOf(PlaybackService.instance) }
+    val player = service?.player
 
     DisposableEffect(player) {
-        onDispose { player.release() }
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+            }
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                isPlaying = false
+                playbackError = "இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் இணைக்க முயற்சிக்கிறது..."
+            }
+        }
+        player?.addListener(listener)
+        onDispose { player?.removeListener(listener) }
     }
 
-    val selected = selectedIndex?.let(tamilFmStations::getOrNull)
+        val selected = selectedIndex?.let(tamilFmStations::getOrNull)
+    val categories = listOf("All", "Akashvani", "Private FM", "Online Tamil Radio", "Favorites")
+    val visibleStations = when (selectedCategory) {
+        "All", "Online Tamil Radio" -> tamilFmStations
+        "Favorites" -> tamilFmStations.filter { it.key in favorites }
+        else -> tamilFmStations.filter { it.category == selectedCategory }
+    }
+    LaunchedEffect(Unit) {
+        RadioStationStore.load(context)
+        while (service == null) {
+            delay(100)
+            service = PlaybackService.instance
+        }
+    }
+
     LaunchedEffect(initialStationIndex) {
         if (initialStationIndex != null) {
             selectedIndex = initialStationIndex.coerceIn(tamilFmStations.indices)
@@ -148,25 +176,26 @@ fun RadioScreen(
             onInitialStationConsumed()
         }
     }
-    LaunchedEffect(selectedIndex, streamAttemptIndex) {
+    LaunchedEffect(selectedIndex, service) {
         playbackError = null
+        val activeService = service
         if (selected != null) {
-            val stream = selected.streamUrls.getOrNull(streamAttemptIndex)
-            if (stream != null) {
-                player.setMediaItem(MediaItem.fromUri(stream))
-                player.prepare()
-                player.playWhenReady = true
-            } else {
-                playbackError = "இந்த FM-க்கு தற்போது வேலை செய்யும் இணைய ஒலிபரப்பு இணைப்பு இல்லை."
-                player.stop()
+            RadioStationStore.recordRecent(context, selected.key)
+            when {
+                selected.streamUrls.isEmpty() -> {
+                    activeService?.let { if (it.isRadioActive()) it.stopRadioPlayback() }
+                    playbackError = "இந்த நிலையத்தின் நேரடி இணைய ஒலிபரப்பு இணைப்பு தற்போது கிடைக்கவில்லை."
+                }
+                activeService != null ->
+                    activeService.playRadioStation(selected.name, selected.city, selected.streamUrls)
+                else ->
+                    playbackError = "Radio service is not ready. Please reopen Radio."
             }
-        } else {
-            player.stop()
-            isPlaying = false
         }
     }
 
     fun chooseStation(index: Int) {
+        RadioStationStore.recordRecent(context, tamilFmStations[index].key)
         streamAttemptIndex = 0
         playbackError = null
         selectedIndex = index
@@ -184,8 +213,23 @@ fun RadioScreen(
                 fontWeight = FontWeight.Bold, color = PrimaryText)
             Text("Tamil Nadu FM stations · Live online",
                 style = MaterialTheme.typography.bodyMedium, color = SecondaryText)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                categories.forEach { category ->
+                    Surface(
+                        onClick = { selectedCategory = category },
+                        shape = RoundedCornerShape(22.dp),
+                        color = if (selectedCategory == category) accent.copy(alpha = 0.18f)
+                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, if (selectedCategory == category) accent else TerminalBorder)
+                    ) {
+                        Text(category, color = if (selectedCategory == category) accent else SecondaryText,
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    }
+                }
+            }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(tamilFmStations, key = { it.name }) { station ->
+                items(visibleStations, key = { it.key }) { station ->
                     Card(
                         modifier = Modifier.fillMaxWidth().clickable {
                             chooseStation(tamilFmStations.indexOf(station))
@@ -209,6 +253,14 @@ fun RadioScreen(
                                 Text(station.name, fontWeight = FontWeight.SemiBold, color = PrimaryText)
                                 Text("${station.city}  ·  ${station.frequency}",
                                     style = MaterialTheme.typography.bodySmall, color = SecondaryText)
+                                Text(station.category, style = MaterialTheme.typography.labelSmall, color = SecondaryText)
+                            }
+                            IconButton(onClick = { RadioStationStore.toggleFavorite(context, station.key) }) {
+                                Icon(
+                                    if (station.key in favorites) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = "Toggle favorite",
+                                    tint = if (station.key in favorites) accent else SecondaryText
+                                )
                             }
                             Icon(Icons.Default.PlayArrow, contentDescription = "Listen", tint = accent)
                         }
@@ -283,20 +335,14 @@ fun RadioScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.SkipPrevious, contentDescription = "Previous station",
-                            tint = PrimaryText, modifier = Modifier.size(32.dp))
+                            tint = PrimaryText, modifier = Modifier.size(25.dp))
                     }
                 }
                 Surface(
                     onClick = {
-                        if (player.isPlaying) player.pause() else {
-                            val shouldRetry = playbackError != null || player.mediaItemCount == 0
+                        if (player?.isPlaying == true) service?.pauseRadioPlayback() else {
                             playbackError = null
-                            if (shouldRetry) {
-                                streamAttemptIndex = 0
-                                player.setMediaItem(MediaItem.fromUri(selected.streamUrls.first()))
-                                player.prepare()
-                            }
-                            player.play()
+                            service?.resumeRadioPlayback()
                         }
                     },
                     modifier = Modifier.weight(1.35f).height(68.dp),
@@ -305,7 +351,7 @@ fun RadioScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = if (isPlaying) "Pause" else "Play",
-                            tint = buttonContentColorFor(accent), modifier = Modifier.size(36.dp))
+                            tint = buttonContentColorFor(accent), modifier = Modifier.size(29.dp))
                     }
                 }
                 Surface(

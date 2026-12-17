@@ -111,6 +111,8 @@ fun LibraryScreen(
 ) {
     val filteredTracks by viewModel.filteredTracks.collectAsState()
     val currentTrack by viewModel.currentTrack.collectAsState()
+    val playHistory by viewModel.playHistory.collectAsState()
+    val allLibraryTracks by viewModel.allTracks.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
     val favoriteIdList by viewModel.favoriteTrackIds.collectAsState()
     // Set lookup per row instead of scanning the favourites list for every visible item
@@ -190,6 +192,26 @@ fun LibraryScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val resumeTrack = playHistory.firstNotNullOfOrNull { entry ->
+                    allLibraryTracks.firstOrNull { track ->
+                        track.id == entry.trackId && (if (tracksOverride != null) track.isVideo else !track.isVideo)
+                    }
+                }
+                if (resumeTrack != null) {
+                    IconButton(
+                        onClick = {
+                            viewModel.playTrack(resumeTrack)
+                            viewModel.navigateTo(Screen.PLAYER)
+                        },
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = if (tracksOverride != null) "Resume video" else "Resume audio",
+                            tint = PrimaryText
+                        )
+                    }
+                }
                 IconButton(
                     onClick = {
                         val nextGrid = !gridView

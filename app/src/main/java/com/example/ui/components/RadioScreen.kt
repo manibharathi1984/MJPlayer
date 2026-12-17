@@ -133,6 +133,9 @@ fun RadioScreen(
     val context = LocalContext.current
     val accent = LocalAccentColor.current
     val red = Color(0xFFE83A0B)
+    val glassMode = MaterialTheme.colorScheme.background == Color.Transparent
+    val radioPanelColor = if (glassMode) Color(0xA8101018) else MaterialTheme.colorScheme.surfaceContainer
+    val radioListPanelColor = if (glassMode) Color(0x99101018) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
     var selectedIndex by remember { mutableStateOf(initialStationIndex ?: tamilFmStations.indexOfFirst { it.name == "Suryan FM" }.coerceAtLeast(0)) }
     var selectedCategory by remember { mutableStateOf("All") }
     var searchOpen by remember { mutableStateOf(false) }
@@ -269,8 +272,8 @@ fun RadioScreen(
                 }
                 Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
                 Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.5f)), tonalElevation = 2.dp) {
+                    color = radioPanelColor,
+                    border = BorderStroke(1.dp, accent.copy(alpha = if (glassMode) 0.34f else 0.5f)), tonalElevation = 2.dp) {
                     Box(Modifier.fillMaxSize()) {
                         Canvas(Modifier.fillMaxSize()) {
                             for (side in 0..1) {
@@ -337,10 +340,11 @@ fun RadioScreen(
                                         }
                                     }
                                 }, modifier = Modifier.size(if (landscape) 74.dp else 100.dp), shape = CircleShape,
-                                    color = accent.copy(alpha = 0.22f), border = BorderStroke(2.dp, accent)) {
+                                    color = if (radioEnabled) red else accent,
+                                    border = BorderStroke(2.dp, if (radioEnabled) red else accent)) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(Icons.Default.PowerSettingsNew, if (radioEnabled) "Turn radio off" else "Turn radio on",
-                                            tint = PrimaryText, modifier = Modifier.size(if (landscape) 34.dp else 44.dp))
+                                            tint = Color.White, modifier = Modifier.size(if (landscape) 34.dp else 44.dp))
                                     }
                                 }
                                 Surface(onClick = {
@@ -358,42 +362,19 @@ fun RadioScreen(
                     }
                 }
                 Spacer(Modifier.height(if (landscape) 7.dp else 10.dp))
-                val stationListState = rememberLazyListState()
-                LaunchedEffect(stationListState, matchingStations, selectedIndex) {
-                    val target = matchingStations.indexOfFirst { tamilFmStations.indexOf(it) == selectedIndex }
-                    if (target >= 0 && !stationListState.isScrollInProgress) stationListState.scrollToItem(target)
-                }
-                LaunchedEffect(stationListState, matchingStations, radioEnabled) {
-                    snapshotFlow {
-                        val info = stationListState.layoutInfo
-                        val center = (info.viewportStartOffset + info.viewportEndOffset) / 2
-                        val nearest = info.visibleItemsInfo.minByOrNull { kotlin.math.abs(it.offset + it.size / 2 - center) }?.index
-                        Triple(stationListState.isScrollInProgress, nearest, matchingStations)
-                    }.collect { (scrolling, nearest, stations) ->
-                        if (!scrolling && nearest != null && nearest in stations.indices) {
-                            val index = tamilFmStations.indexOf(stations[nearest])
-                            if (index >= 0 && index != selectedIndex) {
-                                selectedIndex = index; playbackError = null
-                                RadioStationStore.recordRecent(context, stations[nearest].key)
-                                if (radioEnabled) {
-                                    RadioStationStore.recordLastPlayed(context, stations[nearest].key)
-                                    service?.playRadioStation(stations[nearest].name, stations[nearest].city, stations[nearest].streamUrls)
-                                }
-                            }
-                        }
-                    }
-                }
+                // Station selection is explicit: scrolling the list never silently changes
+                // the selected station back to whichever row happens to sit at the viewport centre.
                 Surface(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f),
-                    border = BorderStroke(1.dp, TerminalBorder)) {
+                    color = radioListPanelColor,
+                    border = BorderStroke(1.dp, if (glassMode) accent.copy(alpha = 0.24f) else TerminalBorder)) {
                     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 5.dp),
-                        state = stationListState, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         items(matchingStations, key = { it.key }) { station ->
                             val active = tamilFmStations.indexOf(station) == selectedIndex
                             Surface(onClick = { chooseStation(tamilFmStations.indexOf(station)) },
                                 modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp),
-                                color = if (active) accent.copy(alpha = 0.17f) else Color.Transparent,
-                                border = if (active) BorderStroke(1.5.dp, accent) else null) {
+                                color = if (active) accent.copy(alpha = if (glassMode) 0.18f else 0.17f) else Color.Transparent,
+                                border = if (active) BorderStroke(1.5.dp, accent.copy(alpha = if (glassMode) 0.78f else 1f)) else null) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Radio, null, tint = if (active) accent else SecondaryText, modifier = Modifier.size(22.dp))
                                     Spacer(Modifier.width(10.dp))

@@ -233,7 +233,6 @@ fun AudioPlayerContent(
                                             DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
                                             DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
                                             DropdownMenuItem(
-                                                leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null) },
                                                 text = {
                                                     Text(
                                                         when {

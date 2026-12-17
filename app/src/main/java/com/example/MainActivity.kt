@@ -436,6 +436,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val navigationSurface = if (autoMediaTheme) activeAccent.copy(alpha = 0.18f) else TerminalRaisedPanel
     val navigationIndicator = if (autoMediaTheme) activeAccent.copy(alpha = 0.28f) else TerminalSurfaceElevated
     val currentTrack by viewModel.currentTrack.collectAsState()
+    val isPlaying by viewModel.isPlaying.collectAsState()
     val isEqOpen by viewModel.isEqualizerOpen.collectAsState()
     val isSleepTimerOpen by viewModel.isSleepTimerOpen.collectAsState()
     val trackToAddToPlaylist by viewModel.trackToAddToPlaylist.collectAsState()
@@ -647,7 +648,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
 
             val track = currentTrack
-            if (track != null && currentScreen != Screen.PLAYER &&
+            if (track != null && isPlaying && currentScreen != Screen.PLAYER &&
                 currentScreen != Screen.QUEUE && currentScreen != Screen.PLAYLIST_DETAIL && currentScreen != Screen.RADIO) {
                 MiniPlayerBar(viewModel = viewModel, track = track)
             }

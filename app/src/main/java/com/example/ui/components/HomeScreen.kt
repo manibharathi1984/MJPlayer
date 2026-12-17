@@ -147,8 +147,32 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             }
 
             item {
-                HomeSectionTitle("RECENTLY ADDED AUDIO", antique, "Open audio") {
-                    viewModel.navigateTo(Screen.AUDIO)
+                val lastAudio = history.firstNotNullOfOrNull { entry ->
+                    tracks.firstOrNull { it.id == entry.trackId && !it.isVideo }
+                } ?: newestAudio.firstOrNull()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("RECENTLY ADDED AUDIO", color = scheme.onSurface.copy(alpha = 0.78f),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.35.sp,
+                        modifier = Modifier.weight(1f))
+                    if (lastAudio != null) {
+                        Row(Modifier.clip(RoundedCornerShape(20.dp))
+                            .background(antique.copy(alpha = 0.14f))
+                            .border(1.dp, antique.copy(alpha = 0.34f), RoundedCornerShape(20.dp))
+                            .clickable {
+                                viewModel.playTrack(lastAudio)
+                                viewModel.navigateTo(Screen.PLAYER)
+                            }.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = "Resume audio",
+                                tint = antique, modifier = Modifier.size(17.dp))
+                            Text("Resume", color = antique, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
+                    Text("Open audio", color = antique, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                            viewModel.navigateTo(Screen.AUDIO)
+                        }.padding(6.dp))
                 }
             }
             if (newestAudio.isEmpty()) {
@@ -166,8 +190,32 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
                 }
             }
             item {
-                HomeSectionTitle("RECENTLY ADDED VIDEO", antique, "See all") {
-                    viewModel.navigateTo(Screen.VIDEO)
+                val lastVideo = history.firstNotNullOfOrNull { entry ->
+                    tracks.firstOrNull { it.id == entry.trackId && it.isVideo }
+                } ?: videos.firstOrNull()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("RECENTLY ADDED VIDEO", color = scheme.onSurface.copy(alpha = 0.78f),
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.35.sp,
+                        modifier = Modifier.weight(1f))
+                    if (lastVideo != null) {
+                        Row(Modifier.clip(RoundedCornerShape(20.dp))
+                            .background(antique.copy(alpha = 0.14f))
+                            .border(1.dp, antique.copy(alpha = 0.34f), RoundedCornerShape(20.dp))
+                            .clickable {
+                                viewModel.playTrack(lastVideo)
+                                viewModel.navigateTo(Screen.PLAYER)
+                            }.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = "Resume video",
+                                tint = antique, modifier = Modifier.size(17.dp))
+                            Text("Resume", color = antique, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
+                    Text("See all", color = antique, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                            viewModel.navigateTo(Screen.VIDEO)
+                        }.padding(6.dp))
                 }
             }
             if (videos.isEmpty()) {

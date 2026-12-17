@@ -115,6 +115,8 @@ fun AudioPlayerContent(
     val accent = LocalAccentColor.current
     val position by viewModel.currentPositionMs.collectAsState()
     val duration by viewModel.durationMs.collectAsState()
+    val abLoopStart by viewModel.abLoopStartMs.collectAsState()
+    val abLoopEnd by viewModel.abLoopEndMs.collectAsState()
     val total = (duration.takeIf { it > 0L } ?: track?.durationMs ?: 0L).coerceAtLeast(0L)
     var dragging by remember(track?.id) { mutableStateOf(false) }
     var dragFraction by remember(track?.id) { mutableStateOf(0f) }
@@ -230,6 +232,19 @@ fun AudioPlayerContent(
                                             DropdownMenuItem(text = { Text("Song info") }, onClick = { showMenu = false; onShowSongInfo() })
                                             DropdownMenuItem(text = { Text("Equalizer") }, onClick = { showMenu = false; viewModel.openEqualizer() })
                                             DropdownMenuItem(text = { Text("Sleep timer") }, onClick = { showMenu = false; viewModel.openSleepTimer() })
+                                            DropdownMenuItem(
+                                                leadingIcon = { Icon(Icons.Default.Repeat, contentDescription = null) },
+                                                text = {
+                                                    Text(
+                                                        when {
+                                                            abLoopStart == null -> "A–B Loop: Set A"
+                                                            abLoopEnd == null -> "A–B Loop: Set B (" + Track.formatDuration(abLoopStart ?: 0L) + ")"
+                                                            else -> "A–B Loop: Clear"
+                                                        }
+                                                    )
+                                                },
+                                                onClick = { viewModel.setAbLoop() }
+                                            )
                                             DropdownMenuItem(text = { Text("Add to playlist") }, onClick = { showMenu = false; track?.let(viewModel::setTrackToAddToPlaylist) })
                                             DropdownMenuItem(text = { Text("Browse library") }, onClick = { showMenu = false; viewModel.navigateTo(Screen.LIBRARY) })
                                         }

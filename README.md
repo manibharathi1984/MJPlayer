@@ -36,7 +36,7 @@ _Requires Android 7.0 (API 24) or higher._
 - **Queue:** swipe up from the player. Drag (long-press the handle) to reorder, Play Next from a song's menu, played songs fold away, and the whole queue can be saved as a playlist.
 - **Playlists:** your own playlists with drag-to-reorder, plus every library folder as a live playlist that always matches its contents.
 - **Browse:** all songs, albums, artists, folders, favorites and recently played. A song tagged with several artists ("A, B" or "A/B") is listed under each; well-known names like Earth, Wind & Fire stay whole, and any name can be split or joined from its artist page (⋮ › How this name splits). A mini player with previous, play/pause and next sits under every screen.
-- **Sound:** 5-band equalizer with presets matching Android's own curves, bass boost, playback speed and an A-B loop, all in the player's ⋮ menu.
+- **Sound:** 5-band equalizer with presets matching Android's own curves, bass boost, playback speed and A–B loop controls in both the audio and video players' ⋮ menus.
 - **Sleep timer:** stop after a set time or at the end of the current song.
 - **Statistics:** audio listening time and plays plus dedicated video statistics, including video playback time, video plays, video library count and top played videos. Optionally, the stats your scrobbler sends to Last.fm or Libre.fm, from just your username.
 - **Plays well with Android:** media notification and lock-screen controls with cover art, headset buttons, pausing when headphones disconnect, and resuming your last queue on launch. Scrobblers such as [Pano Scrobbler](https://github.com/kawaiiDango/pano-scrobbler) pick up what's playing.

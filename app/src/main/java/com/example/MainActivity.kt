@@ -648,7 +648,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
 
             val track = currentTrack
-            if (track != null && isPlaying && currentScreen != Screen.PLAYER &&
+            if (track != null && currentScreen != Screen.PLAYER &&
                 currentScreen != Screen.QUEUE && currentScreen != Screen.PLAYLIST_DETAIL && currentScreen != Screen.RADIO) {
                 MiniPlayerBar(viewModel = viewModel, track = track)
             }

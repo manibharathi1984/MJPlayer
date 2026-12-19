@@ -182,7 +182,7 @@ fun SettingsScreen(
         ).forEach { (mode, title) ->
             val selected = settings.themeMode == mode
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(17.dp),
                 color = TerminalRaisedPanel,
                 border = androidx.compose.foundation.BorderStroke(
                     if (selected) 2.dp else 1.dp,
@@ -358,7 +358,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             color = TerminalRaisedPanel,
             border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
             modifier = Modifier.fillMaxWidth()
@@ -455,7 +455,7 @@ fun SettingsScreen(
         if (settings.artistSplits.isNotEmpty()) {
             Spacer(modifier = Modifier.height(4.dp))
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(14.dp),
                 color = TerminalRaisedPanel,
                 border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
                 modifier = Modifier.fillMaxWidth()
@@ -499,7 +499,7 @@ fun SettingsScreen(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             color = TerminalRaisedPanel,
             border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
             modifier = Modifier.fillMaxWidth()
@@ -552,7 +552,7 @@ private fun LyricsSourceOrder(
     onMove: (com.example.data.lyrics.LyricsSource, Boolean) -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(14.dp),
         color = TerminalRaisedPanel,
         border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
         modifier = Modifier.fillMaxWidth()
@@ -720,7 +720,7 @@ fun AboutScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(14.dp),
             color = TerminalRaisedPanel,
             border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
             modifier = Modifier.fillMaxWidth()
@@ -787,7 +787,7 @@ private fun SettingsToggleRow(
     enabled: Boolean = true
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(14.dp),
         color = TerminalRaisedPanel,
         border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder),
         modifier = Modifier

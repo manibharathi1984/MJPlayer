@@ -931,10 +931,12 @@ private fun FullscreenVideoPlayer(
     ) {
         val isLandscape = maxWidth > maxHeight
         val showLocalVideo = !phoneBlack
-        if (showLocalVideo) {
-            VideoPlayerSurface(
+        // Keep the gesture-capable PlayerView attached to the phone while TV-only mode is
+        // active, but detach its video output. The TV Presentation owns the real video surface;
+        // this phone-side PlayerView remains black and receives seek / tap / swipe gestures.
+        VideoPlayerSurface(
             modifier = Modifier.fillMaxSize(),
-            player = com.example.service.PlaybackService.instance?.player,
+            player = if (phoneBlack) null else com.example.service.PlaybackService.instance?.player,
             // Taps remain active while locked so the one unlock icon can be revealed.
             touchEnabled = true,
             gestureEnabled = !videoControlsLocked,
@@ -1008,22 +1010,10 @@ private fun FullscreenVideoPlayer(
                 else -> null
             }
         )
-        }
 
         // Everything below is the control layer. It is kept clear of the camera hole, system
         // bars and gesture areas, while the video above stays edge to edge.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))) {
-
-        if (phoneBlack) {
-            // The TV is playing: the phone stays plain black. A tap shows the controls for a
-            // few seconds (play/pause, seek, cast button to stop), then they hide again.
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .then(if (tvOnly) Modifier.keepScreenOn() else Modifier)
-                    .pointerInput(Unit) { detectTapGestures { controlsVisible = !controlsVisible } }
-            )
-        }
 
         // Locked state: keep one persistent lock icon on screen. Tapping it unlocks.
         // No swipe-to-unlock gesture is required.

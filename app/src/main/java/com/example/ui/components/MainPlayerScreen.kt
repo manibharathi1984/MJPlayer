@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Audiotrack
@@ -41,7 +43,6 @@ import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.AspectRatio
 import com.example.ui.theme.buttonContentColorFor
 import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -153,7 +154,6 @@ import com.example.ui.theme.TerminalSurfaceElevated
 import com.example.ui.theme.WarmIvory
 import com.example.viewmodel.MainViewModel
 import com.example.viewmodel.Screen
-import androidx.media3.cast.MediaRouteButton
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.common.util.UnstableApi
 
@@ -787,32 +787,6 @@ private fun FullscreenVideoPlayer(
     var subtitleStyle by rememberSaveable { mutableStateOf(initialSubtitleStyle) }
     var isVideoFullscreen by rememberSaveable { mutableStateOf(true) }
     var tvOnly by remember { mutableStateOf(false) }
-    var isCasting by remember { mutableStateOf(false) }
-
-    val castPlayer = com.example.service.PlaybackService.instance?.player
-    DisposableEffect(castPlayer) {
-        if (castPlayer == null) {
-            onDispose { }
-        } else {
-            val listener = object : Player.Listener {
-                override fun onDeviceInfoChanged(deviceInfo: androidx.media3.common.DeviceInfo) {
-                    isCasting = deviceInfo.playbackType ==
-                        androidx.media3.common.DeviceInfo.PLAYBACK_TYPE_REMOTE
-                }
-            }
-            castPlayer.addListener(listener)
-            isCasting = castPlayer.deviceInfo.playbackType ==
-                androidx.media3.common.DeviceInfo.PLAYBACK_TYPE_REMOTE
-            onDispose {
-                castPlayer.removeListener(listener)
-                isCasting = false
-            }
-        }
-    }
-    // Google Cast remote playback keeps the phone in its blank remote-control state.
-    LaunchedEffect(isCasting) {
-        hostActivity?.setCastRemoteMode(isCasting)
-    }
 
     // TV-only mode: a presentation window shows the video on the Miracast TV while the
     // phone stays black.
@@ -822,7 +796,7 @@ private fun FullscreenVideoPlayer(
         player = com.example.service.PlaybackService.instance?.player,
         onEnded = { tvOnly = false }
     )
-    val phoneBlack = isCasting || tvOnly
+    val phoneBlack = tvOnly
 
     LaunchedEffect(isVideoFullscreen) {
         hostActivity?.setVideoFullscreen(isVideoFullscreen)
@@ -1038,7 +1012,7 @@ private fun FullscreenVideoPlayer(
 
         // Everything below is the control layer. It is kept clear of the camera hole, system
         // bars and gesture areas, while the video above stays edge to edge.
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))) {
 
         if (phoneBlack) {
             // The TV is playing: the phone stays plain black. A tap shows the controls for a
@@ -1084,7 +1058,8 @@ private fun FullscreenVideoPlayer(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .background(Color.Black.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onHome, modifier = Modifier.size(44.dp)) {
@@ -1109,7 +1084,6 @@ private fun FullscreenVideoPlayer(
                         Icon(Icons.Default.Subtitles, contentDescription = "Subtitles", tint = Color.White, modifier = Modifier.size(23.dp))
                     }
                 }
-                MediaRouteButton(modifier = Modifier.size(42.dp))
                 IconButton(
                     onClick = {
                         interactionTick++
@@ -1120,7 +1094,7 @@ private fun FullscreenVideoPlayer(
                         } else {
                             android.widget.Toast.makeText(
                                 context,
-                                "No TV screen found. Turn on screen mirroring (Smart Connect) first.",
+                                "No mirrored TV display found. Connect screen mirroring first.",
                                 android.widget.Toast.LENGTH_LONG
                             ).show()
                         }
@@ -1128,8 +1102,8 @@ private fun FullscreenVideoPlayer(
                     modifier = Modifier.size(42.dp)
                 ) {
                     Icon(
-                        Icons.Default.Tv,
-                        contentDescription = if (tvOnly) "Show video on phone and TV" else "Play on TV only",
+                        Icons.Default.Cast,
+                        contentDescription = if (tvOnly) "Stop TV-only playback" else "Play video on mirrored TV only",
                         tint = if (tvOnly) accent else Color.White,
                         modifier = Modifier.size(23.dp)
                     )
@@ -1389,7 +1363,8 @@ private fun FullscreenVideoPlayer(
                 }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(Modifier.weight(1f)) {

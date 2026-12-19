@@ -14,7 +14,13 @@ import androidx.compose.ui.graphics.Color
 
 val LocalAccentColor = staticCompositionLocalOf { WarmIvory }
 
-val MJPlayerShapes = Shapes(\n    extraSmall = RoundedCornerShape(10.dp),\n    small = RoundedCornerShape(14.dp),\n    medium = RoundedCornerShape(20.dp),\n    large = RoundedCornerShape(26.dp),\n    extraLarge = RoundedCornerShape(32.dp)\n)
+val MJPlayerShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
+)
 
 @Composable
 fun MJPlayerTheme(
@@ -53,7 +59,8 @@ fun MJPlayerTheme(
     CompositionLocalProvider(LocalAccentColor provides accentColor) {
         MaterialTheme(
             colorScheme = colors,
-            typography = Typography
+            typography = Typography,
+            shapes = MJPlayerShapes
         ) {
             CompositionLocalProvider(
                 LocalTextStyle provides Typography.bodyLarge.copy(color = Color.Unspecified),

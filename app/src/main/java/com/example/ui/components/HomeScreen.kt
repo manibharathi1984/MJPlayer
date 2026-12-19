@@ -79,8 +79,8 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
     LaunchedEffect(Unit) { RadioStationStore.load(context) }
     val scheme = MaterialTheme.colorScheme
     val antique = LocalAccentColor.current
-    val glass = scheme.surfaceVariant.copy(alpha = 0.72f)
-    val border = Color.White.copy(alpha = 0.12f)
+    val glass = scheme.surfaceContainer.copy(alpha = 0.92f)
+    val border = scheme.outline.copy(alpha = 0.72f)
     val audioCount = tracks.count { !it.isVideo }
     val videos = tracks.filter { it.isVideo }.sortedByDescending { it.dateAdded }
     val newestAudio = tracks.filter { !it.isVideo }.sortedByDescending { it.dateAdded }.take(8)
@@ -95,8 +95,8 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 22.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(19.dp)
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 26.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -184,10 +184,10 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         recentRadio.forEach { station ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(glass)
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
                                 .border(1.dp, border, RoundedCornerShape(16.dp)).clickable { onRadioSelected(station) }
                                 .padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(43.dp).clip(RoundedCornerShape(11.dp)).background(antique.copy(alpha = 0.13f)),
+                                Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(antique.copy(alpha = 0.13f)),
                                     contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, contentDescription = null, tint = antique) }
                                 Column(Modifier.weight(1f).padding(start = 11.dp)) {
                                     Text(station.name, color = scheme.onSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,

@@ -132,7 +132,7 @@ fun RadioScreen(
 ) {
     val context = LocalContext.current
     val accent = LocalAccentColor.current
-    val red = Color(0xFFE83A0B)
+    
     val glassMode = MaterialTheme.colorScheme.background == Color.Transparent
     val radioPanelColor = if (glassMode) Color(0xA8101018) else MaterialTheme.colorScheme.surfaceContainer
     val radioListPanelColor = if (glassMode) Color(0x99101018) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
@@ -372,7 +372,7 @@ fun RadioScreen(
                         items(matchingStations, key = { it.key }) { station ->
                             val active = tamilFmStations.indexOf(station) == selectedIndex
                             Surface(onClick = { chooseStation(tamilFmStations.indexOf(station)) },
-                                modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp),
+                                modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(20.dp),
                                 color = if (active) accent.copy(alpha = if (glassMode) 0.18f else 0.17f) else Color.Transparent,
                                 border = if (active) BorderStroke(1.5.dp, accent.copy(alpha = if (glassMode) 0.78f else 1f)) else null) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 13.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -90,6 +90,7 @@ import com.example.ui.theme.TerminalSurfaceElevated
 import com.example.ui.theme.SecondaryText
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.WarmIvory
+import com.example.ui.theme.GlassBackgroundPalette
 import com.example.data.settings.ThemeMode
 import androidx.compose.ui.unit.dp
 import com.example.service.PlaybackService
@@ -406,9 +407,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
             val appSettings by viewModel.settings.collectAsState()
-            val glassEnabled = appSettings.themeMode == ThemeMode.AUTO_MEDIA
-            val accent = if (glassEnabled) activeAccent else WarmIvory
-            val glassColor = activeAccent
+            val selectedPaletteColor = GlassBackgroundPalette.getOrNull(appSettings.themeColorIndex)?.color
+            val glassEnabled = appSettings.themeMode == ThemeMode.AUTO_MEDIA || selectedPaletteColor != null
+            val accent = when {
+                appSettings.themeMode == ThemeMode.AUTO_MEDIA -> activeAccent
+                selectedPaletteColor != null -> selectedPaletteColor
+                else -> WarmIvory
+            }
+            val glassColor = accent
 
             MJPlayerTheme(accentColor = accent, glassBackground = glassEnabled) {
                 Box(

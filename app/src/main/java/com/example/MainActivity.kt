@@ -438,9 +438,15 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val currentScreen by viewModel.currentScreen.collectAsState()
     val appSettings by viewModel.settings.collectAsState()
     val activeAccent by viewModel.activeAccentColor.collectAsState()
-    val autoMediaTheme = appSettings.themeMode == ThemeMode.AUTO_MEDIA
-    val navigationSurface = if (autoMediaTheme) activeAccent.copy(alpha = 0.18f) else TerminalRaisedPanel
-    val navigationIndicator = if (autoMediaTheme) activeAccent.copy(alpha = 0.28f) else TerminalSurfaceElevated
+    val selectedPaletteColor = GlassBackgroundPalette.getOrNull(appSettings.themeColorIndex)?.color
+    val appAccent = when {
+        appSettings.themeMode == ThemeMode.AUTO_MEDIA -> activeAccent
+        selectedPaletteColor != null -> selectedPaletteColor
+        else -> WarmIvory
+    }
+    val autoMediaTheme = appSettings.themeMode == ThemeMode.AUTO_MEDIA || selectedPaletteColor != null
+    val navigationSurface = if (autoMediaTheme) appAccent.copy(alpha = 0.18f) else TerminalRaisedPanel
+    val navigationIndicator = if (autoMediaTheme) appAccent.copy(alpha = 0.28f) else TerminalSurfaceElevated
     val currentTrack by viewModel.currentTrack.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
     val isEqOpen by viewModel.isEqualizerOpen.collectAsState()

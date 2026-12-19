@@ -332,7 +332,7 @@ fun LibraryScreen(
                 focusedTextColor = PrimaryText,
                 unfocusedTextColor = PrimaryText
             ),
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(13.dp)
         )
 
         // Switch between the complete library list and browsing folders.
@@ -347,7 +347,7 @@ fun LibraryScreen(
                     containerColor = if (!folderMode) accent else TerminalRaisedPanel,
                     contentColor = if (!folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(13.dp)
             ) {
                 Icon(Icons.Default.ViewList, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
@@ -360,7 +360,7 @@ fun LibraryScreen(
                     containerColor = if (folderMode) accent else TerminalRaisedPanel,
                     contentColor = if (folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(13.dp)
             ) {
                 Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
@@ -681,7 +681,7 @@ fun TrackListItem(
     var showTrackMenu by remember { mutableStateOf(false) }
 
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(13.dp),
         color = if (isCurrent) TerminalSurfaceElevated else TerminalRaisedPanel,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,

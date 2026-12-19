@@ -340,8 +340,8 @@ fun RadioScreen(
                                         }
                                     }
                                 }, modifier = Modifier.size(if (landscape) 74.dp else 100.dp), shape = CircleShape,
-                                    color = if (radioEnabled) red else accent,
-                                    border = BorderStroke(2.dp, if (radioEnabled) red else accent)) {
+                                    color = accent,
+                                    border = BorderStroke(2.dp, accent)) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(Icons.Default.PowerSettingsNew, if (radioEnabled) "Turn radio off" else "Turn radio on",
                                             tint = Color.White, modifier = Modifier.size(if (landscape) 34.dp else 44.dp))

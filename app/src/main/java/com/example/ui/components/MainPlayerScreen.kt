@@ -1531,13 +1531,17 @@ private fun VideoWideButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+        modifier = modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .clip(CircleShape)
+            .background(if (active) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.075f))
+            .border(1.dp, if (active) accent.copy(alpha = 0.72f) else Color.White.copy(alpha = 0.14f), CircleShape)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = if (active) accent else Color.White,
-            modifier = Modifier.size(28.dp)
+            tint = if (active) accent else Color.White.copy(alpha = 0.92f),
+            modifier = Modifier.size(25.dp)
         )
     }
 }

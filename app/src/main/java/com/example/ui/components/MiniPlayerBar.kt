@@ -56,8 +56,8 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
     val progress = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
     Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)
-            .clip(RoundedCornerShape(21.dp)).clickable { viewModel.navigateTo(Screen.PLAYER) },
+        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(24.dp)).clickable { viewModel.navigateTo(Screen.PLAYER) },
         shape = RoundedCornerShape(21.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
@@ -75,7 +75,7 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    Modifier.size(49.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.size(50.dp).clip(RoundedCornerShape(16.dp))
                         .background(accent.copy(alpha = 0.13f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -113,7 +113,7 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
                 color = accent,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                 drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth().height(3.dp)
+                modifier = Modifier.fillMaxWidth().height(3.5.dp)
             )
         }
     }

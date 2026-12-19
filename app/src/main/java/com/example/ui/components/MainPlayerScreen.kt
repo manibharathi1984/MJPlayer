@@ -108,6 +108,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -784,7 +785,8 @@ private fun FullscreenVideoPlayer(
     var subtitleFontScale by rememberSaveable { mutableFloatStateOf(initialSubtitleFontScale) }
     var subtitleBottomPadding by rememberSaveable { mutableFloatStateOf(initialSubtitleBottomPadding) }
     var subtitleStyle by rememberSaveable { mutableStateOf(initialSubtitleStyle) }
-    var isVideoFullscreen by rememberSaveable { mutableStateOf(false) }
+    var isVideoFullscreen by rememberSaveable { mutableStateOf(true) }
+    var tvOnly by remember { mutableStateOf(false) }
     var isCasting by remember { mutableStateOf(false) }
 
     val castPlayer = com.example.service.PlaybackService.instance?.player
@@ -811,6 +813,16 @@ private fun FullscreenVideoPlayer(
     LaunchedEffect(isCasting) {
         hostActivity?.setCastRemoteMode(isCasting)
     }
+
+    // TV-only mode: a presentation window shows the video on the Miracast TV while the
+    // phone stays black.
+    TvOnlyPresentationEffect(
+        active = tvOnly,
+        activityContext = hostActivity ?: context,
+        player = com.example.service.PlaybackService.instance?.player,
+        onEnded = { tvOnly = false }
+    )
+    val phoneBlack = isCasting || tvOnly
 
     LaunchedEffect(isVideoFullscreen) {
         hostActivity?.setVideoFullscreen(isVideoFullscreen)
@@ -944,7 +956,7 @@ private fun FullscreenVideoPlayer(
             .then(if (displayUnderNotch) Modifier else Modifier.windowInsetsPadding(WindowInsets.displayCutout))
     ) {
         val isLandscape = maxWidth > maxHeight
-        val showLocalVideo = !isCasting
+        val showLocalVideo = !phoneBlack
         if (showLocalVideo) {
             VideoPlayerSurface(
             modifier = Modifier.fillMaxSize(),
@@ -985,8 +997,7 @@ private fun FullscreenVideoPlayer(
                     viewModel.seekTo(target)
                     seekDragStart[0] = -1L
                 }
-            },
-            onVerticalLevel = { leftSide, delta ->
+            },            onVerticalLevel = { leftSide, delta ->
                 val activity = hostActivity ?: return@VideoPlayerSurface
                 if (leftSide) {
                     activity.adjustVideoBrightness(delta)
@@ -1029,12 +1040,13 @@ private fun FullscreenVideoPlayer(
         // bars and gesture areas, while the video above stays edge to edge.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
 
-        if (isCasting) {
+        if (phoneBlack) {
             // The TV is playing: the phone stays plain black. A tap shows the controls for a
             // few seconds (play/pause, seek, cast button to stop), then they hide again.
             Box(
                 Modifier
                     .fillMaxSize()
+                    .then(if (tvOnly) Modifier.keepScreenOn() else Modifier)
                     .pointerInput(Unit) { detectTapGestures { controlsVisible = !controlsVisible } }
             )
         }
@@ -1098,6 +1110,30 @@ private fun FullscreenVideoPlayer(
                     }
                 }
                 MediaRouteButton(modifier = Modifier.size(42.dp))
+                IconButton(
+                    onClick = {
+                        interactionTick++
+                        if (tvOnly) {
+                            tvOnly = false
+                        } else if (findTvDisplay(hostActivity ?: context) != null) {
+                            tvOnly = true
+                        } else {
+                            android.widget.Toast.makeText(
+                                context,
+                                "No TV screen found. Turn on screen mirroring (Smart Connect) first.",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    },
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Icon(
+                        Icons.Default.Tv,
+                        contentDescription = if (tvOnly) "Show video on phone and TV" else "Play on TV only",
+                        tint = if (tvOnly) accent else Color.White,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
                 IconButton(
                     onClick = { interactionTick++; hostActivity?.toggleVideoOrientation() },
                     modifier = Modifier.size(42.dp)
@@ -1303,7 +1339,7 @@ private fun FullscreenVideoPlayer(
                 }
             }
 
-            // BOTTOM: seek bar on top, then lock | prev  -10  play  +10  next | resize  fullscreen
+            // BOTTOM: seek bar on top, then lock | prev  -10  play  +10  next | resize
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -1419,14 +1455,6 @@ private fun FullscreenVideoPlayer(
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
                         IconButton(onClick = { interactionTick++; onCycleScale() }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.AspectRatio, contentDescription = "Resize", tint = Color.White, modifier = Modifier.size(24.dp))
-                        }
-                        IconButton(onClick = { interactionTick++; isVideoFullscreen = !isVideoFullscreen }, modifier = Modifier.size(46.dp)) {
-                            Icon(
-                                if (isVideoFullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
-                                contentDescription = if (isVideoFullscreen) "Exit fullscreen" else "Fullscreen",
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
                         }
                     }
                 }

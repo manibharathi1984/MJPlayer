@@ -138,33 +138,37 @@ fun VideoPlayerSurface(
                     }
                 )
 
-                // TextureView is a child of PlayerView and receives the actual video-surface
-                // touch stream. Listening on PlayerView itself misses taps on some devices.
-                val gestureTarget = videoSurfaceView ?: this
-                gestureTarget.setOnTouchListener { view, event ->
-                    if (!touchNow.value) return@setOnTouchListener true
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                        gestureAxis = 0
-                        seekTotalMs = 0L
+                // Prefer the actual video surface, but also listen on PlayerView itself.
+                // Some devices route touches to the PlayerView (rather than its TextureView),
+                // especially when the phone-side surface is detached in TV-only/blackout mode.
+                // Child events are consumed here, so the parent listener is only a fallback.
+                val gestureTouchHandler: (android.view.View, MotionEvent) -> Boolean = { target, event ->
+                    if (!touchNow.value) {
+                        true
+                    } else {
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                            gestureAxis = 0
+                            seekTotalMs = 0L
+                        }
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN ||
+                            event.actionMasked == MotionEvent.ACTION_MOVE
+                        ) {
+                            target.parent?.requestDisallowInterceptTouchEvent(true)
+                        }
+                        detector.onTouchEvent(event)
+                        if (event.actionMasked == MotionEvent.ACTION_UP ||
+                            event.actionMasked == MotionEvent.ACTION_CANCEL
+                        ) {
+                            if (gestureAxis == 1) seekDragNow.value?.invoke(seekTotalMs, true)
+                            gestureAxis = 0
+                            seekTotalMs = 0L
+                            target.parent?.requestDisallowInterceptTouchEvent(false)
+                        }
+                        true
                     }
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN ||
-                        event.actionMasked == MotionEvent.ACTION_MOVE
-                    ) {
-                        // Keep the complete gesture sequence inside the video; the player is
-                        // hosted inside a pager.
-                        view.parent?.requestDisallowInterceptTouchEvent(true)
-                    }
-                    detector.onTouchEvent(event)
-                    if (event.actionMasked == MotionEvent.ACTION_UP ||
-                        event.actionMasked == MotionEvent.ACTION_CANCEL
-                    ) {
-                        if (gestureAxis == 1) seekDragNow.value?.invoke(seekTotalMs, true)
-                        gestureAxis = 0
-                        seekTotalMs = 0L
-                        view.parent?.requestDisallowInterceptTouchEvent(false)
-                    }
-                    true
                 }
+                setOnTouchListener(gestureTouchHandler)
+                (videoSurfaceView ?: this).setOnTouchListener(gestureTouchHandler)
             }
         },
         update = { view ->

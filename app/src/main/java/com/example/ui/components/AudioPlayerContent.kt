@@ -347,13 +347,13 @@ fun AudioPlayerContent(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp, bottom = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 20.dp, bottom = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(64.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.35f).height(68.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(64.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(60.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.25f).height(66.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(60.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
                     }
 
 
@@ -391,9 +391,9 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(26.dp), color = background,
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(22.dp), color = background,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        tonalElevation = 3.dp) {
+        tonalElevation = 5.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }
@@ -411,10 +411,10 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(17.dp),
+        color = if (active) accent.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceContainerHigh,
         border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.58f) else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(54.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+        modifier = Modifier.size(50.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(25.dp))

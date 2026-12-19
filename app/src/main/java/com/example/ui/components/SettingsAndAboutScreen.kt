@@ -170,15 +170,15 @@ fun SettingsScreen(
         if (shows(SettingsSection.APPEARANCE)) {
         SettingsSectionHeader(title = "THEME")
         Text(
-            text = "Choose how MJ Player colours its glass background, icons and controls.",
+            text = "Choose a complete colourway for the app, including controls and navigation.",
             style = MaterialTheme.typography.bodySmall,
             color = SecondaryText,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
         )
 
         listOf(
-            ThemeMode.DARK to "Dark",
-            ThemeMode.AUTO_MEDIA to "Auto — Song / Video artwork"
+            ThemeMode.DARK to "Dark · Pure Black",
+            ThemeMode.AUTO_MEDIA to "Auto · Song / Video Artwork"
         ).forEach { (mode, title) ->
             val selected = settings.themeMode == mode
             Surface(
@@ -204,9 +204,9 @@ fun SettingsScreen(
                         )
                         Text(
                             text = if (mode == ThemeMode.DARK)
-                                "Keep the app black with a fixed ivory accent"
+                                "Black canvas with the selected accent colour"
                             else
-                                "Match the glass background and accents to the currently playing song or video",
+                                "Extract a matching colour from the playing artwork",
                             style = MaterialTheme.typography.bodySmall,
                             color = SecondaryText
                         )
@@ -218,11 +218,83 @@ fun SettingsScreen(
             }
         }
 
-        if (settings.themeMode == ThemeMode.AUTO_MEDIA) {
+        Spacer(modifier = Modifier.height(16.dp))
+        SettingsSectionHeader(title = "20-COLOUR PALETTE")
+        Text(
+            text = "Select one colourway. It updates the app accent and animated glass background.",
+            style = MaterialTheme.typography.bodySmall,
+            color = SecondaryText,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = TerminalBlack,
+                border = androidx.compose.foundation.BorderStroke(
+                    if (settings.themeColorIndex == -1) 3.dp else 1.dp,
+                    if (settings.themeColorIndex == -1) accent else TerminalBorder
+                ),
+                modifier = Modifier.size(42.dp).clickable { viewModel.setThemeColor(-1) }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (settings.themeColorIndex == -1) {
+                        Icon(Icons.Default.Check, contentDescription = "Default colour", tint = PrimaryText, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+            Text("Default", color = if (settings.themeColorIndex == -1) accent else SecondaryText,
+                style = MaterialTheme.typography.labelMedium)
+        }
+        GlassBackgroundPalette.forEachIndexed { index, palette ->
+            if (index % 5 == 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    GlassBackgroundPalette.drop(index).take(5).forEachIndexed { offset, item ->
+                        val itemIndex = index + offset
+                        val selected = settings.themeColorIndex == itemIndex
+                        Surface(
+                            shape = CircleShape,
+                            color = item.color,
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selected) 3.dp else 1.dp,
+                                if (selected) PrimaryText else TerminalBorder
+                            ),
+                            modifier = Modifier.size(42.dp).clickable { viewModel.setThemeColor(itemIndex) }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = "Selected ${item.name}",
+                                        tint = com.example.ui.theme.buttonContentColorFor(item.color),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            text = GlassBackgroundPalette.getOrNull(settings.themeColorIndex)?.name
+                ?.let { "Selected: $it" } ?: "Selected: Default",
+            color = accent,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        if (settings.themeMode == ThemeMode.AUTO_MEDIA || settings.themeColorIndex >= 0) {
             Spacer(modifier = Modifier.height(12.dp))
             SettingsSectionHeader(title = "GLASS BACKGROUND ANIMATION")
             Text(
-                text = "Smooth animated colour flow · 12-second cycle",
+                text = "Smooth, slow colour movement · 12-second cycle",
                 style = MaterialTheme.typography.bodySmall,
                 color = accent,
                 fontWeight = FontWeight.SemiBold,

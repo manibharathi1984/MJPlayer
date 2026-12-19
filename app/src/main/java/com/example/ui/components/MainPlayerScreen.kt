@@ -1047,7 +1047,7 @@ private fun FullscreenVideoPlayer(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.28f), RoundedCornerShape(18.dp))
+                    .background(Color.Black.copy(alpha = 0.28f), RoundedCornerShape(22.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
                 verticalAlignment = Alignment.CenterVertically
@@ -1114,7 +1114,7 @@ private fun FullscreenVideoPlayer(
                     DropdownMenu(
                         expanded = showVideoOptions,
                         onDismissRequest = { showVideoOptions = false },
-                        modifier = Modifier.background(Color.Black.copy(alpha = 0.88f), RoundedCornerShape(16.dp))
+                        modifier = Modifier.background(Color.Black.copy(alpha = 0.88f), RoundedCornerShape(24.dp))
                     ) {
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
@@ -1308,7 +1308,7 @@ private fun FullscreenVideoPlayer(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.30f), RoundedCornerShape(20.dp))
+                    .background(Color.Black.copy(alpha = 0.30f), RoundedCornerShape(24.dp))
                     .padding(horizontal = if (isLandscape) 8.dp else 12.dp)
                     .padding(top = if (isLandscape) 4.dp else 14.dp, bottom = 2.dp)
             ) {
@@ -1429,7 +1429,7 @@ private fun FullscreenVideoPlayer(
         levelFeedbackKind?.let { kind ->
             Surface(
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 22.dp),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(22.dp),
                 color = Color.Black.copy(alpha = 0.32f)
             ) {
                 Column(

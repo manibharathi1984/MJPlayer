@@ -101,10 +101,10 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("MJ Player", color = antique, fontSize = 35.sp,
+                        Text("MJ Player", color = antique, fontSize = 37.sp,
                             lineHeight = 40.sp, fontWeight = FontWeight.Bold)
                         Text("YOUR MEDIA LIBRARY", color = scheme.onSurface.copy(alpha = 0.52f),
-                            fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+                            fontSize = 10.sp, letterSpacing = 2.2.sp, fontWeight = FontWeight.SemiBold)
                     }
                     IconButton(onClick = { viewModel.navigateTo(Screen.SEARCH) }) {
                         Icon(Icons.Default.Search, contentDescription = "Search audio, video and radio", tint = antique)
@@ -184,8 +184,8 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         recentRadio.forEach { station ->
-                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
-                                .border(1.dp, border, RoundedCornerShape(16.dp)).clickable { onRadioSelected(station) }
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(glass)
+                                .border(1.dp, border, RoundedCornerShape(24.dp)).clickable { onRadioSelected(station) }
                                 .padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(43.dp).clip(RoundedCornerShape(13.dp)).background(antique.copy(alpha = 0.13f)),
                                     contentAlignment = Alignment.Center) { Icon(Icons.Default.Radio, contentDescription = null, tint = antique) }
@@ -242,7 +242,7 @@ private fun LibraryTile(
     title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector,
     accent: Color, glass: Color, border: Color, modifier: Modifier, onClick: () -> Unit
 ) {
-    Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(23.dp),
+    Card(modifier = modifier.clickable(onClick = onClick), shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = glass), border = BorderStroke(1.dp, border)) {
         Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp))
@@ -264,7 +264,7 @@ private fun ShortcutRow(
     accent: Color, glass: Color, border: Color, modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
     Card(modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = glass),
+        shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = glass),
         border = BorderStroke(1.dp, border)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -336,8 +336,8 @@ private fun RecentVideoCard(track: Track, accent: Color, glass: Color, border: C
 
 @Composable
 private fun RecentAudioCard(track: Track, accent: Color, glass: Color, border: Color, onClick: () -> Unit) {
-    Column(Modifier.width(116.dp).clip(RoundedCornerShape(18.dp)).background(glass)
-        .border(1.dp, border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(8.dp)) {
+    Column(Modifier.width(116.dp).clip(RoundedCornerShape(22.dp)).background(glass)
+        .border(1.dp, border, RoundedCornerShape(22.dp)).clickable(onClick = onClick).padding(8.dp)) {
         Box(Modifier.size(100.dp).clip(RoundedCornerShape(13.dp)).background(accent.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center) {
             TrackArtwork(track, Modifier.fillMaxSize(), ContentScale.Crop)
@@ -354,8 +354,8 @@ private fun RecentAudioCard(track: Track, accent: Color, glass: Color, border: C
 private fun HistoryRow(
     title: String, artist: String, artUri: String?, accent: Color, glass: Color, border: Color, onClick: () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(glass)
-        .border(1.dp, border, RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(glass)
+        .border(1.dp, border, RoundedCornerShape(24.dp)).clickable(onClick = onClick)
         .padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(43.dp).clip(RoundedCornerShape(11.dp)).background(accent.copy(alpha = 0.13f)),
             contentAlignment = Alignment.Center) {
@@ -375,7 +375,7 @@ private fun HistoryRow(
 
 @Composable
 private fun EmptyHomePanel(message: String, glass: Color, border: Color) {
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = glass),
+    Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = glass),
         border = BorderStroke(1.dp, border)) {
         Text(message, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
             fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(18.dp))

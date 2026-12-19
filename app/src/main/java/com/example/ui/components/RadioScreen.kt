@@ -241,7 +241,7 @@ fun RadioScreen(
                     items(matchingStations, key = { it.key }) { station ->
                         Surface(onClick = { chooseStation(tamilFmStations.indexOf(station)) },
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp)) {
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(24.dp)) {
                             Column(Modifier.padding(14.dp)) {
                                 Text(station.name, color = PrimaryText, fontWeight = FontWeight.SemiBold)
                                 Text(station.city + " · " + station.frequency, color = SecondaryText)
@@ -372,7 +372,7 @@ fun RadioScreen(
                         items(matchingStations, key = { it.key }) { station ->
                             val active = tamilFmStations.indexOf(station) == selectedIndex
                             Surface(onClick = { chooseStation(tamilFmStations.indexOf(station)) },
-                                modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(20.dp),
+                                modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(24.dp),
                                 color = if (active) accent.copy(alpha = if (glassMode) 0.18f else 0.17f) else Color.Transparent,
                                 border = if (active) BorderStroke(1.5.dp, accent.copy(alpha = if (glassMode) 0.78f else 1f)) else null) {
                                 Row(Modifier.fillMaxSize().padding(horizontal = 13.dp), verticalAlignment = Alignment.CenterVertically) {

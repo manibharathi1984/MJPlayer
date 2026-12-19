@@ -58,7 +58,7 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(24.dp)).clickable { viewModel.navigateTo(Screen.PLAYER) },
-        shape = RoundedCornerShape(21.dp),
+        shape = RoundedCornerShape(25.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
         shadowElevation = 8.dp
@@ -75,7 +75,7 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
-                    Modifier.size(50.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.size(54.dp).clip(RoundedCornerShape(24.dp))
                         .background(accent.copy(alpha = 0.13f)),
                     contentAlignment = Alignment.Center
                 ) {

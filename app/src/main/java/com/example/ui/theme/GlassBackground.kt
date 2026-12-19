@@ -20,26 +20,26 @@ data class GlassPaletteColor(val name: String, val color: Color)
 
 /** Twenty selectable colourways for the optional glass background. */
 val GlassBackgroundPalette = listOf(
-    GlassPaletteColor("Amethyst", Color(0xFF8B5CF6)),
-    GlassPaletteColor("Violet", Color(0xFF6D4AFF)),
-    GlassPaletteColor("Royal Blue", Color(0xFF4169E1)),
-    GlassPaletteColor("Ocean", Color(0xFF1677C8)),
-    GlassPaletteColor("Ice Blue", Color(0xFF56B4E9)),
-    GlassPaletteColor("Cyan", Color(0xFF00B8D9)),
-    GlassPaletteColor("Teal", Color(0xFF0F9D8A)),
-    GlassPaletteColor("Emerald", Color(0xFF16A36A)),
-    GlassPaletteColor("Mint", Color(0xFF55B89A)),
-    GlassPaletteColor("Lime", Color(0xFF84B547)),
-    GlassPaletteColor("Olive", Color(0xFF8B8D35)),
-    GlassPaletteColor("Gold", Color(0xFFD6A52A)),
-    GlassPaletteColor("Amber", Color(0xFFE58A24)),
-    GlassPaletteColor("Sunset", Color(0xFFE36B45)),
-    GlassPaletteColor("Coral", Color(0xFFE76F75)),
-    GlassPaletteColor("Rose", Color(0xFFD95786)),
-    GlassPaletteColor("Pink", Color(0xFFE65AA8)),
-    GlassPaletteColor("Magenta", Color(0xFFC044B5)),
-    GlassPaletteColor("Crimson", Color(0xFFC43D55)),
-    GlassPaletteColor("Silver", Color(0xFF9AA7B5))
+    GlassPaletteColor("Amethyst", Color(0xFF7963A8)),
+    GlassPaletteColor("Violet", Color(0xFF625A96)),
+    GlassPaletteColor("Royal Blue", Color(0xFF3F5F92)),
+    GlassPaletteColor("Ocean", Color(0xFF315F7D)),
+    GlassPaletteColor("Ice Blue", Color(0xFF6F9DAF)),
+    GlassPaletteColor("Cyan", Color(0xFF4B8996)),
+    GlassPaletteColor("Teal", Color(0xFF397D76)),
+    GlassPaletteColor("Emerald", Color(0xFF3F8066)),
+    GlassPaletteColor("Mint", Color(0xFF6D9A83)),
+    GlassPaletteColor("Lime", Color(0xFF788D52)),
+    GlassPaletteColor("Olive", Color(0xFF777A49)),
+    GlassPaletteColor("Gold", Color(0xFFB18C4B)),
+    GlassPaletteColor("Amber", Color(0xFFB57B46)),
+    GlassPaletteColor("Sunset", Color(0xFFA9674E)),
+    GlassPaletteColor("Coral", Color(0xFFB36D70)),
+    GlassPaletteColor("Rose", Color(0xFFA65F7A)),
+    GlassPaletteColor("Pink", Color(0xFFA65E91)),
+    GlassPaletteColor("Magenta", Color(0xFF865A88)),
+    GlassPaletteColor("Crimson", Color(0xFF9D5360)),
+    GlassPaletteColor("Silver", Color(0xFF7C8794))
 )
 
 /** Full-screen frosted-glass backdrop used by the optional Glass Background theme. */

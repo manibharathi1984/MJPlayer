@@ -3,6 +3,9 @@ package com.example.ui.theme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,6 +13,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 val LocalAccentColor = staticCompositionLocalOf { WarmIvory }
+
+val MJPlayerShapes = Shapes(\n    extraSmall = RoundedCornerShape(10.dp),\n    small = RoundedCornerShape(14.dp),\n    medium = RoundedCornerShape(20.dp),\n    large = RoundedCornerShape(26.dp),\n    extraLarge = RoundedCornerShape(32.dp)\n)
 
 @Composable
 fun MJPlayerTheme(
@@ -32,13 +37,13 @@ fun MJPlayerTheme(
         onTertiary = Color(0xFF000000),
         background = if (glassBackground) Color.Transparent else Color(0xFF000000),
         onBackground = PrimaryText,
-        surface = if (glassBackground) accentColor.copy(alpha = 0.08f) else Color(0xFF101012),
+        surface = if (glassBackground) Color(0xB810151D) else Color(0xFF10151D),
         onSurface = PrimaryText,
         surfaceVariant = TerminalRaisedPanel,
         onSurfaceVariant = SecondaryText,
-        surfaceContainer = if (glassBackground) accentColor.copy(alpha = 0.16f) else TerminalRaisedPanel,
-        surfaceContainerHigh = if (glassBackground) accentColor.copy(alpha = 0.22f) else TerminalSurfaceElevated,
-        surfaceContainerHighest = if (glassBackground) accentColor.copy(alpha = 0.28f) else TerminalSurfaceHighlight,
+        surfaceContainer = if (glassBackground) Color(0xC91B2430) else TerminalRaisedPanel,
+        surfaceContainerHigh = if (glassBackground) Color(0xD9232E3A) else TerminalSurfaceElevated,
+        surfaceContainerHighest = if (glassBackground) Color(0xE62B3745) else TerminalSurfaceHighlight,
         outline = TerminalBorder,
         outlineVariant = TerminalBorder.copy(alpha = 0.6f),
         error = Color(0xFFE05D52),

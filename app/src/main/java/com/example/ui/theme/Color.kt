@@ -5,25 +5,25 @@ import androidx.compose.ui.graphics.luminance
 
 // Permanent true-black canvas with neutral smoked-glass surfaces.
 val TerminalBlack = Color.Transparent
-val GlassBase = Color(0xFF0B0820)
-val TerminalRaisedPanel = Color(0xCC171719)
-val TerminalSurfaceElevated = Color(0xE6202023)
-val TerminalSurfaceHighlight = Color(0xF02A2A2E)
+val GlassBase = Color(0xFF090C11)
+val TerminalRaisedPanel = Color(0xE6131820)
+val TerminalSurfaceElevated = Color(0xF01B222C)
+val TerminalSurfaceHighlight = Color(0xF026303B)
 
 // Neutral default accent; user-selected accent colours remain independent highlights.
-val WarmIvory = Color(0xFFE6E6EB)
-val MutedText = Color(0xFFA6A6AE)
-val SubduedText = Color(0xFF777780)
-val TerminalBorder = Color(0x38FFFFFF)
+val WarmIvory = Color(0xFFD9E0E8)
+val MutedText = Color(0xFF9AA7B5)
+val SubduedText = Color(0xFF687584)
+val TerminalBorder = Color(0x30D9E4F2)
 val PrimaryText = Color(0xFFFFFFFF)
-val SecondaryText = Color(0xFFD0D0D6)
+val SecondaryText = Color(0xFFB8C3D0)
 
 // Accent options
 val TerminalGreen = Color(0xFF69B37E)
 val TerminalAmber = Color(0xFFE5A855)
-val CelestialCyan = Color(0xFF70C4E8)
+val CelestialCyan = Color(0xFF83AFCB)
 val NeonCoral = Color(0xFFE87A65)
-val VioletGlow = Color(0xFFB88EE8)
+val VioletGlow = Color(0xFF9C91C7)
 val MoonWhite = Color(0xFFFFFFFF)
 val RoyalBlue = Color(0xFF4169E1)
 val ElectricPurple = Color(0xFF9B5DE5)

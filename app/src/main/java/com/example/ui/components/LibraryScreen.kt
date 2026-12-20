@@ -602,22 +602,6 @@ fun LibraryScreen(
             }
         }
     }
-    if (showDeleteConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmation = false },
-            title = { Text("Delete file?") },
-            text = { Text("Delete ${track.title} from your device? This removes the actual file, not just the library entry.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDeleteConfirmation = false
-                    onDelete()
-                }) { Text("Continue") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
-            }
-        )
-    }
 }
 
 @Composable
@@ -927,5 +911,21 @@ fun TrackListItem(
                 }
             }
         }
+    }
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete file?") },
+            text = { Text("Delete ${track.title} from your device? This removes the actual file, not just the library entry.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirmation = false
+                    onDelete()
+                }) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
     }
 }

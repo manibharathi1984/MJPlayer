@@ -212,21 +212,6 @@ fun LibraryScreen(
                         )
                     }
                 }
-                IconButton(
-                    onClick = {
-                        val nextGrid = !gridView
-                        gridView = nextGrid
-                        viewModel.setListGridView(title, nextGrid)
-                    },
-                    modifier = Modifier.minimumInteractiveComponentSize()
-                ) {
-                    Icon(
-                        imageVector = if (gridView) Icons.Default.ViewList else Icons.Default.GridView,
-                        contentDescription = if (gridView) "List view" else "Grid view",
-                        tint = PrimaryText
-                    )
-                }
-
                 // Sort Menu Button
                 Box {
                     IconButton(
@@ -296,75 +281,73 @@ fun LibraryScreen(
             }
         }
 
-        // SEARCH BAR
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { viewModel.setSearchQuery(it) },
-            placeholder = { Text(if (tracksOverride != null) "Search videos by title, artist, album..." else "Search by title, artist, album...", color = MutedText) },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = MutedText
-                )
-            },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear search",
-                            tint = MutedText
-                        )
-                    }
-                }
-            },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .testTag("library_search_input"),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = TerminalRaisedPanel,
-                unfocusedContainerColor = TerminalRaisedPanel,
-                focusedBorderColor = accent,
-                unfocusedBorderColor = TerminalBorder,
-                focusedTextColor = PrimaryText,
-                unfocusedTextColor = PrimaryText
-            ),
-            shape = RoundedCornerShape(8.dp)
-        )
-
-        // Switch between the complete library list and browsing folders.
+        // Unified search, list/grid and folder controls.
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = { folderMode = false; selectedFolder = null },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (!folderMode) accent else TerminalRaisedPanel,
-                    contentColor = if (!folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { viewModel.setSearchQuery(it) },
+                placeholder = { Text(if (tracksOverride != null) "Search videos..." else "Search audio...", color = MutedText) },
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = "Search", tint = accent)
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear search", tint = MutedText)
+                        }
+                    }
+                },
+                singleLine = true,
+                modifier = Modifier.weight(1f).height(56.dp).testTag("library_search_input"),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = TerminalRaisedPanel,
+                    unfocusedContainerColor = TerminalRaisedPanel,
+                    focusedBorderColor = accent,
+                    unfocusedBorderColor = TerminalBorder,
+                    focusedTextColor = PrimaryText,
+                    unfocusedTextColor = PrimaryText
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(16.dp)
+            )
+            Surface(
+                onClick = {
+                    val nextGrid = !gridView
+                    gridView = nextGrid
+                    viewModel.setListGridView(title, nextGrid)
+                },
+                modifier = Modifier.size(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = if (!folderMode) accent.copy(alpha = 0.18f) else TerminalRaisedPanel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (!folderMode) accent else TerminalBorder)
             ) {
-                Icon(Icons.Default.ViewList, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("List")
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        if (gridView) Icons.Default.ViewList else Icons.Default.GridView,
+                        contentDescription = if (gridView) "List view" else "Grid view",
+                        tint = if (!folderMode) accent else PrimaryText,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
             }
-            Button(
-                onClick = { folderMode = true; selectedFolder = null },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (folderMode) accent else TerminalRaisedPanel,
-                    contentColor = if (folderMode) com.example.ui.theme.buttonContentColorFor(accent) else PrimaryText
-                ),
-                shape = RoundedCornerShape(8.dp)
+            Surface(
+                onClick = { folderMode = !folderMode; selectedFolder = null },
+                modifier = Modifier.size(52.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = if (folderMode) accent.copy(alpha = 0.18f) else TerminalRaisedPanel,
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (folderMode) accent else TerminalBorder)
             ) {
-                Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Folders")
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Default.Folder,
+                        contentDescription = if (folderMode) "Browse folders" else "Folder mode",
+                        tint = if (folderMode) accent else PrimaryText,
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
             }
         }
 

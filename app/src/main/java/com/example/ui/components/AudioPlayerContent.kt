@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -350,24 +351,24 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(60.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(78.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(60.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(70.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 39.dp) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 48.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(70.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
                     }
 
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(top = 6.dp, bottom = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button") { viewModel.toggleShuffle() }
+                        Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
+                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button", size = 48.dp) { viewModel.toggleShuffle() }
                             val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
-                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button") { viewModel.toggleRepeatMode() }
+                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button", size = 48.dp) { viewModel.toggleRepeatMode() }
                         }
                         PlayerUtilityButton(
                             if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -390,7 +391,7 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = background,
+    Surface(onClick = onClick, modifier = modifier, shape = CutCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 6.dp), color = background,
         border = androidx.compose.foundation.BorderStroke(1.5.dp, foreground.copy(alpha = 0.24f)),
         tonalElevation = 1.dp) {
         Box(contentAlignment = Alignment.Center) {
@@ -406,17 +407,18 @@ private fun PlayerUtilityButton(
     active: Boolean,
     accent: Color,
     testTag: String? = null,
+    size: androidx.compose.ui.unit.Dp = 46.dp,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(13.dp),
+        shape = CutCornerShape(9.dp),
         color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerLow,
         border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(38.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+        modifier = Modifier.size(size).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(if (size >= 48.dp) 23.dp else 21.dp))
         }
     }
 }

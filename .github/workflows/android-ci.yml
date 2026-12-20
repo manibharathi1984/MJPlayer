@@ -42,6 +42,7 @@ jobs:
       # Robolectric's runtime SDK download can fail on transient Maven network errors.
       # Keep the test result visible, but do not prevent the debug APK from being built.
       - name: Run unit tests
+        timeout-minutes: 5
         run: ./gradlew testDebugUnitTest --stacktrace
         continue-on-error: true
 

@@ -62,7 +62,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -133,7 +132,7 @@ fun RadioScreen(
 ) {
     val context = LocalContext.current
     val accent = LocalAccentColor.current
-    val radioAccent = Color(0xFFB8F36A)
+    val radioAccent = Color(0xFFE53935)
     val glassMode = MaterialTheme.colorScheme.background == Color.Transparent
     val radioPanelColor = if (glassMode) Color(0xA8101018) else MaterialTheme.colorScheme.surfaceContainer
     val radioListPanelColor = if (glassMode) Color(0x99101018) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
@@ -273,21 +272,32 @@ fun RadioScreen(
                 }
                 Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
                 Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(26.dp),
-                    color = Color(0xFF111A20),
-                    border = BorderStroke(1.5.dp, Color(0xFF52616B)), tonalElevation = 8.dp) {
-                    Box(Modifier.fillMaxSize().background(
-                        Brush.linearGradient(listOf(Color(0xFF101820), Color(0xFF26343A), Color(0xFF111A20)))
-                    )) {
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant), tonalElevation = 8.dp) {
+                    Box(Modifier.fillMaxSize()) {
                         Canvas(Modifier.fillMaxSize()) {
-                            for (side in 0..1) {
-                                val centerX = if (side == 0) size.width * 0.16f else size.width * 0.84f
-                                for (n in 0..12) {
-                                    val h = size.height * (0.04f + (1f - kotlin.math.abs(n - 6) / 6f) * 0.14f)
-                                    val x = centerX + (n - 6) * size.width * 0.012f
-                                    drawLine(accent.copy(alpha = 0.18f + (1f - kotlin.math.abs(n - 6) / 6f) * 0.55f),
-                                        Offset(x, size.height * 0.22f - h), Offset(x, size.height * 0.22f + h),
-                                        strokeWidth = 3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                                }
+                            // Left ornament: layered open arcs.
+                            for (n in 0..3) {
+                                drawArc(
+                                    color = accent.copy(alpha = 0.12f + n * 0.06f),
+                                    startAngle = 115f,
+                                    sweepAngle = 250f,
+                                    useCenter = false,
+                                    topLeft = Offset(-size.width * 0.20f - n * 10.dp.toPx(), size.height * 0.10f + n * 9.dp.toPx()),
+                                    size = androidx.compose.ui.geometry.Size(size.width * 0.46f, size.height * 0.62f),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                                )
+                            }
+                            // Right ornament: angled strokes, intentionally different from the left.
+                            for (n in 0..6) {
+                                val x = size.width * (0.80f + n * 0.035f)
+                                drawLine(
+                                    color = accent.copy(alpha = 0.16f + (n % 3) * 0.08f),
+                                    start = Offset(x, size.height * 0.08f),
+                                    end = Offset(x - size.width * 0.12f, size.height * 0.42f),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                )
                             }
                         }
                         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (landscape) 6.dp else 14.dp),
@@ -300,12 +310,12 @@ fun RadioScreen(
                                 color = SecondaryText, fontSize = if (landscape) 14.sp else 17.sp)
                             Spacer(Modifier.height(8.dp))
                             if (radioEnabled) {
-                                Surface(shape = RoundedCornerShape(30.dp), color = Color(0xFF00C853).copy(alpha = 0.14f),
-                                    border = BorderStroke(1.dp, Color(0xFF00C853).copy(alpha = 0.55f))) {
+                                Surface(shape = RoundedCornerShape(30.dp), color = Color(0xFFE53935).copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, Color(0xFFE53935).copy(alpha = 0.55f))) {
                                     Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.size(8.dp).background(Color(0xFF22C55E).copy(alpha = livePulse), CircleShape))
+                                        Box(Modifier.size(8.dp).background(Color(0xFFE53935).copy(alpha = livePulse), CircleShape))
                                         Spacer(Modifier.width(7.dp))
-                                        Text("LIVE", color = Color(0xFF22C55E), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                        Text("LIVE", color = Color(0xFFE53935), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -343,12 +353,12 @@ fun RadioScreen(
                                         }
                                     }
                                 }, modifier = Modifier.size(if (landscape) 68.dp else 82.dp), shape = CircleShape,
-                                    color = radioAccent.copy(alpha = 0.14f),
-                                    border = BorderStroke(2.dp, radioAccent)) {
+                                    color = if (radioEnabled) Color(0xFFE53935).copy(alpha = 0.20f) else accent.copy(alpha = 0.14f),
+                                    border = BorderStroke(2.dp, if (radioEnabled) Color(0xFFE53935) else accent)) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(if (radioEnabled) Icons.Default.Pause else Icons.Default.PlayArrow,
                                             if (radioEnabled) "Pause radio" else "Play radio",
-                                            tint = radioAccent, modifier = Modifier.size(if (landscape) 34.dp else 40.dp))
+                                            tint = if (radioEnabled) Color(0xFFE53935) else accent, modifier = Modifier.size(if (landscape) 34.dp else 40.dp))
                                     }
                                 }
                                 Surface(onClick = {

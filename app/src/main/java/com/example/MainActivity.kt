@@ -417,7 +417,11 @@ class MainActivity : ComponentActivity() {
                     )
                 ) {
                     // Keep the app in one stable composition position while changing colourways.
-                    com.example.ui.theme.GlassBackground(color = glassColor, enabled = glassEnabled) {
+                    com.example.ui.theme.GlassBackground(
+                        color = glassColor,
+                        enabled = glassEnabled,
+                        backgroundImageName = if (glassEnabled) "mj_glass_forest" else "mj_dark_forest"
+                    ) {
                         MJPlayerApp(viewModel = viewModel)
                     }
                 }

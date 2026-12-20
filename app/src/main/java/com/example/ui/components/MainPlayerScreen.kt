@@ -1337,11 +1337,37 @@ private fun FullscreenVideoPlayer(
                             sliderDragPositionMs = null
                         },
                         valueRange = 0f..playbackDurationMs.coerceAtLeast(1L).toFloat(),
+
+                        track = {
+
+                            Canvas(Modifier.fillMaxWidth().height(5.dp)) {
+
+                                val fraction = ((sliderDragPositionMs ?: playbackPositionMs).toFloat() /
+
+                                    playbackDurationMs.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
+
+                                val playedWidth = size.width * fraction
+
+                                val radius = CornerRadius(size.height / 2f)
+
+                                drawRoundRect(Color.White.copy(alpha = 0.28f), cornerRadius = radius)
+
+                                if (playedWidth > 0f) drawRoundRect(Color.White, size = Size(playedWidth, size.height), cornerRadius = radius)
+
+                            }
+
+                        },
+
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+
                         colors = SliderDefaults.colors(
+
                             thumbColor = Color.White,
-                            activeTrackColor = Color.White,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.30f)
+
+                            activeTrackColor = Color.Transparent,
+
+                            inactiveTrackColor = Color.Transparent
+
                         )
                     )
                     Text(

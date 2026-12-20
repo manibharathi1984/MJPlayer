@@ -84,7 +84,6 @@ import com.example.ui.components.SearchScreen
 import com.example.ui.components.tamilFmStations
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.AppBackdrop
-import com.example.ui.components.AnimatedMjLogo
 import com.example.ui.components.backdropAllowed
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
@@ -586,7 +585,6 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
             }
         }
-        AnimatedMjLogo(Modifier.align(Alignment.TopEnd).size(34.dp).padding(top = 3.dp, end = 3.dp))
     }
     
     if (isEqOpen) EqualizerDialog(viewModel, onDismiss = { viewModel.closeEqualizer() })

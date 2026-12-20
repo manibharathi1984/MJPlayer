@@ -271,9 +271,9 @@ fun RadioScreen(
                     }
                 }
                 Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
-                Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(26.dp),
-                    color = radioPanelColor,
-                    border = BorderStroke(1.dp, accent.copy(alpha = if (glassMode) 0.34f else 0.5f)), tonalElevation = 2.dp) {
+                Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(30.dp),
+                    color = accent.copy(alpha = if (glassMode) 0.22f else 0.15f),
+                    border = BorderStroke(1.5.dp, accent.copy(alpha = if (glassMode) 0.52f else 0.44f)), tonalElevation = 5.dp) {
                     Box(Modifier.fillMaxSize()) {
                         Canvas(Modifier.fillMaxSize()) {
                             for (side in 0..1) {

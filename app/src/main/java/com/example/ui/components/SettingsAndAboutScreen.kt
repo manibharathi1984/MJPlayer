@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,8 @@ import com.example.R
 import com.example.data.settings.AppThemeMode
 import com.example.data.settings.AccentMode
 import com.example.data.settings.ThemeMode
+import com.example.data.settings.BackdropSettings
+import com.example.data.settings.BackdropStore
 import com.example.ui.theme.CelestialCyan
 import com.example.ui.theme.RoyalBlue
 import com.example.ui.theme.ElectricPurple
@@ -99,6 +102,9 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val settings by viewModel.settings.collectAsState()
+    val backdropContext = LocalContext.current
+    val backdropStore = remember(backdropContext) { BackdropStore.get(backdropContext) }
+    val backdropSettings by backdropStore.flow.collectAsState(initial = BackdropSettings())
     val libraryFolders by viewModel.libraryFolders.collectAsState()
     val folderAccessError by viewModel.folderAccessError.collectAsState()
     val accent = LocalAccentColor.current
@@ -113,7 +119,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(if (settings.themeMode == ThemeMode.AUTO_MEDIA) Color.Transparent else TerminalBlack)
+            .background(if ((backdropSettings.imagePath != null && backdropSettings.showMore) || settings.themeMode == ThemeMode.AUTO_MEDIA) Color.Transparent else TerminalBlack)
             .padding(vertical = 8.dp)
     ) {
         Row(
@@ -229,6 +235,16 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
             )
         }
+
+        Spacer(modifier = Modifier.height(22.dp))
+        SettingsSectionHeader(title = "BACKGROUND IMAGE")
+        Text(
+            text = "Choose your own photo and control how it appears across MJ Player.",
+            style = MaterialTheme.typography.bodySmall,
+            color = SecondaryText,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+        )
+        BackdropSettingsSection(accent = accent)
         }
 
         if (shows(SettingsSection.PLAYBACK)) {

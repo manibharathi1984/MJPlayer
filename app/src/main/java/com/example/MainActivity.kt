@@ -81,6 +81,8 @@ import com.example.ui.components.RadioScreen
 import com.example.ui.components.SearchScreen
 import com.example.ui.components.tamilFmStations
 import com.example.ui.components.SettingsScreen
+import com.example.ui.components.AppBackdrop
+import com.example.ui.components.backdropAllowed
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
 import com.example.ui.theme.MJPlayerTheme
@@ -91,6 +93,8 @@ import com.example.ui.theme.SecondaryText
 import com.example.ui.theme.LocalAccentColor
 import com.example.ui.theme.WarmIvory
 import com.example.data.settings.ThemeMode
+import com.example.data.settings.BackdropSettings
+import com.example.data.settings.BackdropStore
 import androidx.compose.ui.unit.dp
 import com.example.service.PlaybackService
 import com.example.viewmodel.MainViewModel
@@ -405,6 +409,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
+    val backdropContext = androidx.compose.ui.platform.LocalContext.current
+    val backdropStore = remember(backdropContext) { BackdropStore.get(backdropContext) }
+    val backdropSettings by backdropStore.flow.collectAsState(initial = BackdropSettings())
+    val showBackdrop = backdropSettings.imagePath != null && backdropAllowed(currentScreen, backdropSettings)
             val appSettings by viewModel.settings.collectAsState()
             val glassEnabled = appSettings.themeMode == ThemeMode.AUTO_MEDIA
             val accent = if (glassEnabled) activeAccent else WarmIvory
@@ -498,9 +506,11 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         currentScreen != Screen.QUEUE &&
         currentScreen != Screen.PLAYLIST_DETAIL
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize().background(if (autoMediaTheme) Color.Transparent else TerminalBlack),
-        containerColor = if (autoMediaTheme) Color.Transparent else TerminalBlack,
+    Box(Modifier.fillMaxSize()) {
+        AppBackdrop(settings = backdropSettings, visible = showBackdrop)
+        Scaffold(
+        modifier = Modifier.fillMaxSize().background(if (autoMediaTheme || showBackdrop) Color.Transparent else TerminalBlack),
+        containerColor = if (autoMediaTheme || showBackdrop) Color.Transparent else TerminalBlack,
         // Video owns the full physical display; its own overlay applies safe insets
         // while the TextureView remains free to draw under the camera cutout.
         contentWindowInsets = if (
@@ -653,6 +663,7 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                 MiniPlayerBar(viewModel = viewModel, track = track)
             }
             }
+        }
         }
     }
 

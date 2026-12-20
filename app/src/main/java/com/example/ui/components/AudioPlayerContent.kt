@@ -362,7 +362,7 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
+                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 48.dp) {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -372,7 +372,7 @@ fun AudioPlayerContent(
                         }
                         PlayerUtilityButton(
                             if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            "Favorite", isFavorite, accent, "favorite_button"
+                            "Favorite", isFavorite, accent, "favorite_button", size = 48.dp
                         ) { track?.let { viewModel.toggleFavorite(it.id) } }
                     }
                 }
@@ -412,13 +412,17 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = CutCornerShape(9.dp),
-        color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outlineVariant),
+        shape = CircleShape,
+        color = if (active) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (active) accent.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.24f)
+        ),
+        tonalElevation = 0.dp,
         modifier = Modifier.size(size).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(if (size >= 48.dp) 23.dp else 21.dp))
+            Icon(icon, contentDescription = description, tint = if (active) accent else PrimaryText, modifier = Modifier.size(22.dp))
         }
     }
 }

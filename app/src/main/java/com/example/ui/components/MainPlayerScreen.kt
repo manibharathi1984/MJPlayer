@@ -732,6 +732,7 @@ internal fun ShuffleButton(viewModel: MainViewModel, isShuffle: Boolean, accent:
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FullscreenVideoPlayer(
     viewModel: MainViewModel,

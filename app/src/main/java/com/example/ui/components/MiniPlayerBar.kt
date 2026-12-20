@@ -1,52 +1,73 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.data.artModel
 import com.example.data.model.Track
+import com.example.ui.theme.DimText
+import com.example.ui.theme.InkBase
+import com.example.ui.theme.InkCard
 import com.example.ui.theme.LocalAccentColor
+import com.example.ui.theme.MjEqBars
+import com.example.ui.theme.MjIcons
+import com.example.ui.theme.WarmWhite
+import com.example.ui.theme.buttonContentColorFor
+import com.example.ui.theme.mjClickable
+import com.example.ui.theme.mjShape
 import com.example.viewmodel.MainViewModel
 import com.example.viewmodel.Screen
+import kotlin.math.roundToInt
 
-/** Compact floating now-playing dock shared by audio and video screens. */
+/**
+ * Floating now-playing capsule shared by audio and video screens.
+ * Swipe it sideways to skip, tap it to open the player. The play button wears a progress ring.
+ */
 @Composable
 fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = Modifier) {
     val isPlaying by viewModel.isPlaying.collectAsState()
@@ -54,67 +75,143 @@ fun MiniPlayerBar(viewModel: MainViewModel, track: Track, modifier: Modifier = M
     val duration by viewModel.durationMs.collectAsState()
     val accent = LocalAccentColor.current
     val progress = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val shape = mjShape(26.dp, 8.dp)
 
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)
-            .clip(RoundedCornerShape(21.dp)).clickable { viewModel.navigateTo(Screen.PLAYER) },
-        shape = RoundedCornerShape(21.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
-        shadowElevation = 8.dp
-    ) {
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .background(Brush.horizontalGradient(listOf(
-                        accent.copy(alpha = 0.13f),
-                        accent.copy(alpha = 0.10f),
-                        accent.copy(alpha = 0.08f)
-                    )))
-                    .padding(start = 10.dp, end = 7.dp, top = 8.dp, bottom = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    Modifier.size(49.dp).clip(RoundedCornerShape(14.dp))
-                        .background(accent.copy(alpha = 0.13f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(if (track.isVideo) Icons.Default.Movie else Icons.Default.MusicNote,
-                        contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
-                    AsyncImage(model = track.artModel, contentDescription = null,
-                        contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                }
-                Column(Modifier.weight(1f).padding(start = 11.dp, end = 5.dp)) {
-                    Text(track.title, color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (track.isVideo) "VIDEO" else "NOW PLAYING",
-                            color = accent, style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold)
-                        Text("  ·  ", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
-                        Text(track.artist, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
-                            style = MaterialTheme.typography.labelSmall, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis)
+    // Horizontal swipe: right = previous, left = next. The capsule follows the finger and springs back.
+    var dragX by remember { mutableStateOf(0f) }
+    val offsetX by animateFloatAsState(
+        targetValue = dragX,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
+        label = "miniDrag"
+    )
+
+    Box(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .offset { IntOffset(offsetX.roundToInt(), 0) }
+                .pointerInput(track.id) {
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            if (dragX > 140f) viewModel.skipToPrevious()
+                            else if (dragX < -140f) viewModel.skipToNext()
+                            dragX = 0f
+                        },
+                        onDragCancel = { dragX = 0f }
+                    ) { change, amount ->
+                        change.consume()
+                        dragX = (dragX + amount).coerceIn(-220f, 220f)
                     }
                 }
-                IconButton(onClick = { viewModel.togglePlayPause() }, modifier = Modifier.size(43.dp)) {
-                    Icon(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Play",
-                        tint = accent, modifier = Modifier.size(29.dp))
-                }
-                IconButton(onClick = { viewModel.skipToNext() }, modifier = Modifier.size(38.dp)) {
-                    Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(24.dp))
+                .mjClickable(pressedScale = 0.97f) { viewModel.navigateTo(Screen.PLAYER) }
+                .clip(shape)
+                .background(InkCard.copy(alpha = 0.97f))
+                .border(1.dp, accent.copy(alpha = 0.4f), shape)
+                .padding(start = 8.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Artwork with the live bars in its corner
+            Box(
+                Modifier.size(52.dp).clip(mjShape(17.dp, 5.dp)).background(accent.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    if (track.isVideo) MjIcons.Video else MjIcons.Audio,
+                    contentDescription = null, tint = accent, modifier = Modifier.size(24.dp)
+                )
+                AsyncImage(
+                    model = track.artModel, contentDescription = null,
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+                )
+                if (isPlaying) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(4.dp)
+                            .clip(mjShape(6.dp, 2.dp))
+                            .background(InkBase.copy(alpha = 0.72f))
+                            .padding(3.dp)
+                    ) { MjEqBars(playing = true, color = accent, modifier = Modifier.size(12.dp)) }
                 }
             }
-            LinearProgressIndicator(
-                progress = { progress },
-                color = accent,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-                drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth().height(3.dp)
+
+            // Title changes with a vertical slide
+            AnimatedContent(
+                targetState = track.id,
+                transitionSpec = {
+                    (slideInVertically(tween(280)) { it / 2 } + fadeIn(tween(240))) togetherWith
+                        (slideOutVertically(tween(200)) { -it / 2 } + fadeOut(tween(140)))
+                },
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                label = "miniTitle"
+            ) { _ ->
+                Column {
+                    Text(
+                        track.title, color = WarmWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        (if (track.isVideo) "VIDEO · " else "") + track.artist,
+                        color = DimText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            MiniButton(MjIcons.Prev, "Previous", WarmWhite) { viewModel.skipToPrevious() }
+            PlayRing(isPlaying, progress, accent) { viewModel.togglePlayPause() }
+            MiniButton(MjIcons.Next, "Next", WarmWhite) { viewModel.skipToNext() }
+        }
+    }
+}
+
+@Composable
+private fun MiniButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        Modifier.mjClickable(pressedScale = 0.8f, onClick = onClick).size(36.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Play/pause orb with a thin progress ring drawn around it. */
+@Composable
+private fun PlayRing(playing: Boolean, progress: Float, accent: Color, onClick: () -> Unit) {
+    val sweep by animateFloatAsState(progress, tween(250, easing = LinearEasing), label = "ring")
+    Box(
+        Modifier.mjClickable(pressedScale = 0.85f, onClick = onClick).size(50.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = 3.dp.toPx()
+            val inset = w / 2f
+            val arcSize = Size(size.width - w, size.height - w)
+            drawArc(
+                color = accent.copy(alpha = 0.22f), startAngle = 0f, sweepAngle = 360f, useCenter = false,
+                topLeft = Offset(inset, inset), size = arcSize, style = Stroke(w)
             )
+            drawArc(
+                color = accent, startAngle = -90f, sweepAngle = 360f * sweep, useCenter = false,
+                topLeft = Offset(inset, inset), size = arcSize, style = Stroke(w, cap = StrokeCap.Round)
+            )
+        }
+        Box(
+            Modifier.size(38.dp).clip(CircleShape).background(accent),
+            contentAlignment = Alignment.Center
+        ) {
+            Crossfade(targetState = playing, animationSpec = tween(180), label = "ringIcon") { isPlaying ->
+                Icon(
+                    if (isPlaying) MjIcons.Pause else MjIcons.Play,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    tint = buttonContentColorFor(accent),
+                    modifier = Modifier.size(21.dp)
+                )
+            }
         }
     }
 }

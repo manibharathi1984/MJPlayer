@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,7 +133,7 @@ fun RadioScreen(
 ) {
     val context = LocalContext.current
     val accent = LocalAccentColor.current
-    val red = Color(0xFFE83A0B)
+    val radioAccent = Color(0xFFB8F36A)
     val glassMode = MaterialTheme.colorScheme.background == Color.Transparent
     val radioPanelColor = if (glassMode) Color(0xA8101018) else MaterialTheme.colorScheme.surfaceContainer
     val radioListPanelColor = if (glassMode) Color(0x99101018) else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.75f)
@@ -271,10 +272,12 @@ fun RadioScreen(
                     }
                 }
                 Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
-                Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(30.dp),
-                    color = accent.copy(alpha = if (glassMode) 0.22f else 0.15f),
-                    border = BorderStroke(1.5.dp, accent.copy(alpha = if (glassMode) 0.52f else 0.44f)), tonalElevation = 5.dp) {
-                    Box(Modifier.fillMaxSize()) {
+                Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(26.dp),
+                    color = Color(0xFF111A20),
+                    border = BorderStroke(1.5.dp, Color(0xFF52616B)), tonalElevation = 8.dp) {
+                    Box(Modifier.fillMaxSize().background(
+                        Brush.linearGradient(listOf(Color(0xFF101820), Color(0xFF26343A), Color(0xFF111A20)))
+                    )) {
                         Canvas(Modifier.fillMaxSize()) {
                             for (side in 0..1) {
                                 val centerX = if (side == 0) size.width * 0.16f else size.width * 0.84f
@@ -339,12 +342,13 @@ fun RadioScreen(
                                             RadioStationStore.recordLastPlayed(context, station.key)
                                         }
                                     }
-                                }, modifier = Modifier.size(if (landscape) 74.dp else 100.dp), shape = CircleShape,
-                                    color = if (radioEnabled) red else accent,
-                                    border = BorderStroke(2.dp, if (radioEnabled) red else accent)) {
+                                }, modifier = Modifier.size(if (landscape) 68.dp else 82.dp), shape = CircleShape,
+                                    color = radioAccent.copy(alpha = 0.14f),
+                                    border = BorderStroke(2.dp, radioAccent)) {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Default.PowerSettingsNew, if (radioEnabled) "Turn radio off" else "Turn radio on",
-                                            tint = Color.White, modifier = Modifier.size(if (landscape) 34.dp else 44.dp))
+                                        Icon(if (radioEnabled) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                            if (radioEnabled) "Pause radio" else "Play radio",
+                                            tint = radioAccent, modifier = Modifier.size(if (landscape) 34.dp else 40.dp))
                                     }
                                 }
                                 Surface(onClick = {

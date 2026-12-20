@@ -305,7 +305,7 @@ fun LibraryScreen(
                     }
                 },
                 singleLine = true,
-                modifier = Modifier.weight(1f).height(56.dp).testTag("library_search_input"),
+                modifier = Modifier.weight(1f).height(48.dp).testTag("library_search_input"),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = TerminalRaisedPanel,
                     unfocusedContainerColor = TerminalRaisedPanel,
@@ -322,7 +322,7 @@ fun LibraryScreen(
                     gridView = nextGrid
                     viewModel.setListGridView(title, nextGrid)
                 },
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(42.dp),
                 shape = RoundedCornerShape(16.dp),
                 color = if (!folderMode) accent.copy(alpha = 0.18f) else TerminalRaisedPanel,
                 border = androidx.compose.foundation.BorderStroke(1.dp, if (!folderMode) accent else TerminalBorder)
@@ -332,13 +332,13 @@ fun LibraryScreen(
                         if (gridView) Icons.Default.ViewList else Icons.Default.GridView,
                         contentDescription = if (gridView) "List view" else "Grid view",
                         tint = if (!folderMode) accent else PrimaryText,
-                        modifier = Modifier.size(23.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
             Surface(
                 onClick = { folderMode = !folderMode; selectedFolder = null },
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(42.dp),
                 shape = RoundedCornerShape(16.dp),
                 color = if (folderMode) accent.copy(alpha = 0.18f) else TerminalRaisedPanel,
                 border = androidx.compose.foundation.BorderStroke(1.dp, if (folderMode) accent else TerminalBorder)
@@ -348,7 +348,7 @@ fun LibraryScreen(
                         Icons.Default.Folder,
                         contentDescription = if (folderMode) "Browse folders" else "Folder mode",
                         tint = if (folderMode) accent else PrimaryText,
-                        modifier = Modifier.size(23.dp)
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }

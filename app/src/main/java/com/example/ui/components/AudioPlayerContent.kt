@@ -335,9 +335,7 @@ fun AudioPlayerContent(
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text(Track.formatDuration(if (dragging) (dragFraction * total).toLong() else position), color = SecondaryText, style = MaterialTheme.typography.labelMedium)
-                            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(30.dp), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-                                Text(techText.ifBlank { "Audio" }, color = accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp))
-                            }
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 if (showRemainingTime) "-${Track.formatDuration((total - position).coerceAtLeast(0L))}" else Track.formatDuration(total),
                                 color = SecondaryText,
@@ -348,19 +346,19 @@ fun AudioPlayerContent(
                     }
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 24.dp, bottom = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(58.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.15f).height(66.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(58.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(60.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(78.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 42.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(60.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
                     }
 
 
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(top = 6.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button") {
@@ -412,13 +410,13 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = CircleShape,
-        color = if (active) accent.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, if (active) accent.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(46.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+        shape = RoundedCornerShape(13.dp),
+        color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.size(38.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(18.dp))
         }
     }
 }

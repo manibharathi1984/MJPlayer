@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.NavigationBar
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowInsetsControllerCompat
 import android.app.Activity
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ui.components.AddToPlaylistDialog
@@ -82,6 +84,7 @@ import com.example.ui.components.SearchScreen
 import com.example.ui.components.tamilFmStations
 import com.example.ui.components.SettingsScreen
 import com.example.ui.components.AppBackdrop
+import com.example.ui.components.AnimatedMjLogo
 import com.example.ui.components.backdropAllowed
 import com.example.ui.components.SleepTimerDialog
 import com.example.ui.components.StatsScreen
@@ -441,8 +444,6 @@ fun MJPlayerApp(viewModel: MainViewModel) {
     val appSettings by viewModel.settings.collectAsState()
     val activeAccent by viewModel.activeAccentColor.collectAsState()
     val autoMediaTheme = appSettings.themeMode == ThemeMode.AUTO_MEDIA
-    val navigationSurface = if (autoMediaTheme) activeAccent.copy(alpha = 0.18f) else TerminalRaisedPanel
-    val navigationIndicator = if (autoMediaTheme) activeAccent.copy(alpha = 0.28f) else TerminalSurfaceElevated
     val currentTrack by viewModel.currentTrack.collectAsState()
     val isPlaying by viewModel.isPlaying.collectAsState()
     val isEqOpen by viewModel.isEqualizerOpen.collectAsState()
@@ -502,10 +503,6 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         }
     }
 
-    val showBottomNav = currentScreen != Screen.PLAYER &&
-        currentScreen != Screen.QUEUE &&
-        currentScreen != Screen.PLAYLIST_DETAIL
-
     Box(Modifier.fillMaxSize()) {
         AppBackdrop(settings = backdropSettings, visible = showBackdrop)
         Scaffold(
@@ -522,84 +519,9 @@ fun MJPlayerApp(viewModel: MainViewModel) {
         } else {
             androidx.compose.material3.ScaffoldDefaults.contentWindowInsets
         },
-        bottomBar = {
-            if (showBottomNav && !isLandscape) {
-                NavigationBar(containerColor = navigationSurface, tonalElevation = 0.dp) {
-                    val tabs = listOf(
-                        Triple(Screen.HOME, Icons.Default.Home, "Home"),
-                        Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
-                        Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
-                        Triple(Screen.RADIO, Icons.Default.Radio, "Radio")
-                    )
-                    tabs.forEach { (screen, icon, label) ->
-                        val selected = currentScreen == screen ||
-                            (screen == Screen.AUDIO && currentScreen == Screen.LIBRARY) ||
-                            (screen == Screen.VIDEO && currentScreen == Screen.VIDEOS)
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                viewModel.navigateTo(
-                                    when (screen) {
-                                        Screen.AUDIO -> Screen.LIBRARY
-                                        Screen.VIDEO -> Screen.VIDEOS
-                                        else -> screen
-                                    }
-                                )
-                            },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = LocalAccentColor.current,
-                                selectedTextColor = LocalAccentColor.current,
-                                indicatorColor = navigationIndicator,
-                                unselectedIconColor = SecondaryText,
-                                unselectedTextColor = SecondaryText
-                            )
-                        )
-                    }
-                }
-            }
-        }
+        bottomBar = { }
     ) { innerPadding ->
-        Row(Modifier.fillMaxSize().padding(innerPadding)) {
-            if (showBottomNav && isLandscape) {
-                val tabs = listOf(
-                    Triple(Screen.HOME, Icons.Default.Home, "Home"),
-                    Triple(Screen.AUDIO, Icons.Default.MusicNote, "Audio"),
-                    Triple(Screen.VIDEO, Icons.Default.Movie, "Video"),
-                    Triple(Screen.RADIO, Icons.Default.Radio, "Radio")
-                )
-                NavigationRail(containerColor = Color.Transparent) {
-                    tabs.forEach { (screen, icon, label) ->
-                        val selected = currentScreen == screen ||
-                            (screen == Screen.AUDIO && currentScreen == Screen.LIBRARY) ||
-                            (screen == Screen.VIDEO && currentScreen == Screen.VIDEOS)
-                        NavigationRailItem(
-                            selected = selected,
-                            onClick = {
-                                viewModel.navigateTo(
-                                    when (screen) {
-                                        Screen.AUDIO -> Screen.LIBRARY
-                                        Screen.VIDEO -> Screen.VIDEOS
-                                        Screen.SETTINGS -> Screen.SETTINGS
-                                        else -> screen
-                                    }
-                                )
-                            },
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) },
-                            colors = NavigationRailItemDefaults.colors(
-                                selectedIconColor = LocalAccentColor.current,
-                                selectedTextColor = LocalAccentColor.current,
-                                indicatorColor = navigationIndicator,
-                                unselectedIconColor = SecondaryText,
-                                unselectedTextColor = SecondaryText
-                            )
-                        )
-                    }
-                }
-            }
-            Column(Modifier.weight(1f).fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(innerPadding)) {
             AnimatedContent(
                 targetState = currentScreen,
                 contentKey = { if (it == Screen.QUEUE) Screen.PLAYER else it },
@@ -664,9 +586,10 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
             }
         }
-        }
     }
 
+    AnimatedMjLogo(Modifier.align(Alignment.TopEnd).size(34.dp).padding(top = 3.dp, end = 3.dp))
+    
     if (isEqOpen) EqualizerDialog(viewModel, onDismiss = { viewModel.closeEqualizer() })
     if (isSleepTimerOpen) SleepTimerDialog(viewModel, onDismiss = { viewModel.closeSleepTimer() })
     trackToAddToPlaylist?.let { track ->

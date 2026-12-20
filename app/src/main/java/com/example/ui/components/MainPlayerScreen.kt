@@ -779,6 +779,7 @@ private fun FullscreenVideoPlayer(
     // Bumped on every touch of the controls so the 5 s auto-hide timer starts over.
     var interactionTick by remember { mutableStateOf(0) }
     var controlsVisible by remember { mutableStateOf(true) }
+    var resizeModeLabel by remember { mutableStateOf<String?>(null) }
     var showVideoOptions by remember { mutableStateOf(false) }
     var showResizeOptions by remember { mutableStateOf(false) }
     var showJumpToTime by remember { mutableStateOf(false) }
@@ -841,6 +842,13 @@ private fun FullscreenVideoPlayer(
         if (seekFeedback != null) {
             kotlinx.coroutines.delay(700)
             seekFeedback = null
+        }
+    }
+
+    LaunchedEffect(resizeModeLabel) {
+        if (resizeModeLabel != null) {
+            kotlinx.coroutines.delay(1_100L)
+            resizeModeLabel = null
         }
     }
 
@@ -1011,6 +1019,19 @@ private fun FullscreenVideoPlayer(
                 else -> null
             }
         )
+
+        resizeModeLabel?.let { mode ->
+            Surface(
+                modifier = Modifier.align(Alignment.Center),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Black.copy(alpha = 0.68f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.24f))
+            ) {
+                Text(mode, modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
+                    color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp)
+            }
+        }
 
         // Everything below is the control layer. It is kept clear of the camera hole, system
         // bars and gesture areas, while the video above stays edge to edge.
@@ -1445,7 +1466,17 @@ private fun FullscreenVideoPlayer(
                         }
                     }
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                        IconButton(onClick = { interactionTick++; onCycleScale() }, modifier = Modifier.size(46.dp)) {
+                        IconButton(onClick = {
+                            interactionTick++
+                            onCycleScale()
+                            resizeModeLabel = when ((videoScaleMode + 1) % 5) {
+                                0 -> "BEST FIT"
+                                1 -> "FIT SCREEN"
+                                2 -> "FILL"
+                                3 -> "16:9"
+                                else -> "4:3"
+                            }
+                        }, modifier = Modifier.size(46.dp)) {
                             Icon(Icons.Default.AspectRatio, contentDescription = "Resize", tint = Color.White, modifier = Modifier.size(24.dp))
                         }
                     }

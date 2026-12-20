@@ -113,7 +113,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(if (settings.themeMode == ThemeMode.AUTO_MEDIA) Color.Transparent else TerminalBlack)
+            .background(Color.Transparent)
             .padding(vertical = 8.dp)
     ) {
         Row(

@@ -178,7 +178,7 @@ fun SettingsScreen(
 
         listOf(
             ThemeMode.DARK to "Dark",
-            ThemeMode.AUTO_MEDIA to "Auto — Song / Video artwork"
+            ThemeMode.AUTO_MEDIA to "Glass Background"
         ).forEach { (mode, title) ->
             val selected = settings.themeMode == mode
             Surface(
@@ -204,9 +204,9 @@ fun SettingsScreen(
                         )
                         Text(
                             text = if (mode == ThemeMode.DARK)
-                                "Keep the app black with a fixed ivory accent"
+                                "Black-and-white forest artwork with a clean dark appearance"
                             else
-                                "Match the glass background and accents to the currently playing song or video",
+                                "Orange forest artwork with subtle animated glass lighting",
                             style = MaterialTheme.typography.bodySmall,
                             color = SecondaryText
                         )

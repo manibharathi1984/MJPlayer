@@ -3,6 +3,11 @@ package com.example.ui.components
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.content.res.Configuration
+import android.app.RecoverableSecurityException
+import android.os.Build
+import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.widget.Toast
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
@@ -46,6 +52,11 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewList
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -125,6 +136,54 @@ fun LibraryScreen(
     val folderAccessError by viewModel.folderAccessError.collectAsState()
     val selectedFolderName by viewModel.selectedFolderName.collectAsState()
     val accent = LocalAccentColor.current
+    val context = LocalContext.current
+    var pendingDeleteTrack by remember { mutableStateOf<Track?>(null) }
+    val deleteRequestLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val deletedTrack = pendingDeleteTrack
+        pendingDeleteTrack = null
+        if (result.resultCode == android.app.Activity.RESULT_OK && deletedTrack != null) {
+            viewModel.forgetDeletedTrack(deletedTrack.id)
+            Toast.makeText(context, "File deleted", Toast.LENGTH_SHORT).show()
+        }
+    }
+    fun requestDelete(track: Track) {
+        val uri = Uri.parse(track.contentUri)
+        try {
+            when {
+                DocumentsContract.isDocumentUri(context, uri) -> {
+                    if (DocumentsContract.deleteDocument(context.contentResolver, uri)) {
+                        viewModel.forgetDeletedTrack(track.id)
+                        Toast.makeText(context, "File deleted", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Could not delete this file", Toast.LENGTH_LONG).show()
+                    }
+                }
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+                    pendingDeleteTrack = track
+                    val request = MediaStore.createDeleteRequest(context.contentResolver, listOf(uri))
+                    deleteRequestLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+                }
+                else -> {
+                    val count = context.contentResolver.delete(uri, null, null)
+                    if (count > 0) {
+                        viewModel.forgetDeletedTrack(track.id)
+                        Toast.makeText(context, "File deleted", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(context, "Could not delete this file", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        } catch (error: RecoverableSecurityException) {
+            pendingDeleteTrack = track
+            deleteRequestLauncher.launch(
+                IntentSenderRequest.Builder(error.userAction.actionIntent.intentSender).build()
+            )
+        } catch (error: Exception) {
+            Toast.makeText(context, "Delete failed: ${error.localizedMessage ?: "access denied"}", Toast.LENGTH_LONG).show()
+        }
+    }
     val folderPlaylists by viewModel.folderPlaylists.collectAsState()
     var folderMode by remember(title) { mutableStateOf(false) }
     var selectedFolder by remember(title) { mutableStateOf<String?>(null) }
@@ -481,7 +540,8 @@ fun LibraryScreen(
                             onPlay = {
                                 viewModel.playTrackList(tracks, index, source = title)
                                 viewModel.navigateTo(Screen.PLAYER)
-                            }
+                            },
+                            onDelete = { requestDelete(track) }
                         )
                     }
                 }
@@ -508,7 +568,8 @@ fun LibraryScreen(
                             onPlayNext = { viewModel.playNext(track) },
                             onAddToQueue = { viewModel.addToQueue(track) },
                             onAddToPlaylist = { viewModel.setTrackToAddToPlaylist(track) },
-                            onToggleFavorite = { viewModel.toggleFavorite(track.id) }
+                            onToggleFavorite = { viewModel.toggleFavorite(track.id) },
+                            onDelete = { requestDelete(track) }
                         )
                     }
                 }
@@ -533,12 +594,29 @@ fun LibraryScreen(
                             onPlayNext = { viewModel.playNext(track) },
                             onAddToQueue = { viewModel.addToQueue(track) },
                             onAddToPlaylist = { viewModel.setTrackToAddToPlaylist(track) },
-                            onToggleFavorite = { viewModel.toggleFavorite(track.id) }
+                            onToggleFavorite = { viewModel.toggleFavorite(track.id) },
+                            onDelete = { requestDelete(track) }
                         )
                     }
                 }
             }
         }
+    }
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete file?") },
+            text = { Text("Delete ${track.title} from your device? This removes the actual file, not just the library entry.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirmation = false
+                    onDelete()
+                }) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 
@@ -549,8 +627,10 @@ private fun TrackGridCard(
     isPlaying: Boolean,
     isFavorite: Boolean,
     accentColor: androidx.compose.ui.graphics.Color,
-    onPlay: () -> Unit
+    onPlay: () -> Unit,
+    onDelete: () -> Unit
 ) {
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
     androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onPlay),
         shape = RoundedCornerShape(14.dp),
@@ -564,6 +644,12 @@ private fun TrackGridCard(
                 } else {
                     AsyncImage(model = track.artModel, contentDescription = "Album art",
                         contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+                IconButton(
+                    onClick = { showDeleteConfirmation = true },
+                    modifier = Modifier.align(Alignment.TopStart).padding(2.dp).size(34.dp)
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = "Delete file", tint = Color.White)
                 }
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
@@ -586,6 +672,22 @@ private fun TrackGridCard(
                 }
             }
         }
+    }
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete file?") },
+            text = { Text("Delete ${track.title} from your device? This removes the actual file, not just the library entry.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirmation = false
+                    onDelete()
+                }) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 
@@ -662,9 +764,11 @@ fun TrackListItem(
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onAddToPlaylist: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    onDelete: () -> Unit
 ) {
     var showTrackMenu by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -811,6 +915,13 @@ fun TrackListItem(
                         onClick = {
                             showTrackMenu = false
                             onAddToPlaylist()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Delete, null, tint = Color(0xFFFF6B6B), modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Delete", color = Color(0xFFFF6B6B)) } },
+                        onClick = {
+                            showTrackMenu = false
+                            showDeleteConfirmation = true
                         }
                     )
                 }

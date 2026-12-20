@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -272,9 +273,11 @@ fun RadioScreen(
                 }
                 Spacer(Modifier.height(if (landscape) 8.dp else 14.dp))
                 Surface(Modifier.fillMaxWidth().weight(0.92f), shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant), tonalElevation = 8.dp) {
-                    Box(Modifier.fillMaxSize()) {
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)), tonalElevation = 0.dp) {
+                    Box(Modifier.fillMaxSize().background(Brush.linearGradient(
+                        listOf(Color(0xFF101722), Color(0xFF25203B), Color(0xFF111827))
+                    ))) {
                         Canvas(Modifier.fillMaxSize()) {
                             // Left ornament: layered open arcs.
                             for (n in 0..3) {

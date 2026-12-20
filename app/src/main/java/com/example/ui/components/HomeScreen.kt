@@ -181,7 +181,7 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
                 SourceTile(
                     "Audio", "${audio.size} songs", MjIcons.Audio, EmberAccent,
                     RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 6.dp),
-                    Modifier.weight(1.25f)
+                    Modifier.weight(1f)
                 ) { viewModel.navigateTo(Screen.AUDIO) }
                 SourceTile(
                     "Video", "${videos.size} clips", MjIcons.Video, IrisAccent,
@@ -214,6 +214,26 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             }
         }
 
+        // Recently added audio
+        item {
+            Column(Modifier.mjEnter(6, intro), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTitle("RECENTLY ADDED", EmberAccent, "Open audio") { viewModel.navigateTo(Screen.AUDIO) }
+                if (audio.isEmpty()) {
+                    EmptyPanel("No audio tracks found in your library")
+                } else {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(audio.take(10), key = { it.id }) { track ->
+                            AudioCard(track) {
+                                viewModel.playTrack(track)
+                                viewModel.navigateTo(Screen.PLAYER)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
         // Videos
         item {
             Column(Modifier.mjEnter(4, intro), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -233,6 +253,7 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             }
         }
 
+
         // FM
         item {
             Column(Modifier.mjEnter(5, intro), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,25 +262,6 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
                     MintAccent, "All stations"
                 ) { viewModel.navigateTo(Screen.RADIO) }
                 stations.forEach { station -> StationRow(station) { onRadioSelected(station) } }
-            }
-        }
-
-        // Recently added audio
-        item {
-            Column(Modifier.mjEnter(6, intro), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionTitle("RECENTLY ADDED", EmberAccent, "Open audio") { viewModel.navigateTo(Screen.AUDIO) }
-                if (audio.isEmpty()) {
-                    EmptyPanel("No audio tracks found in your library")
-                } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(audio.take(10), key = { it.id }) { track ->
-                            AudioCard(track) {
-                                viewModel.playTrack(track)
-                                viewModel.navigateTo(Screen.PLAYER)
-                            }
-                        }
-                    }
-                }
             }
         }
 

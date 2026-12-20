@@ -49,9 +49,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,16 +97,6 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
     val context = LocalContext.current
     LaunchedEffect(Unit) { RadioStationStore.load(context) }
     val accent = LocalAccentColor.current
-    val titleTransition = rememberInfiniteTransition(label = "home_title_motion")
-    val titleShift by titleTransition.animateFloat(
-        initialValue = -7f,
-        targetValue = 7f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "home_title_shift"
-    )
 
     val audio = remember(tracks) { tracks.filter { !it.isVideo }.sortedByDescending { it.dateAdded } }
     val videos = remember(tracks) { tracks.filter { it.isVideo }.sortedByDescending { it.dateAdded } }
@@ -135,12 +123,14 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
     }
 
     val heroTrack = current ?: audio.firstOrNull()
-    val titleShimmerTransition = rememberInfiniteTransition(label = "home_title_shimmer")
-    val titleShimmerOffset by titleShimmerTransition.animateFloat(
-        initialValue = -420f,
-        targetValue = 760f,
-        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing), repeatMode = RepeatMode.Restart),
-        label = "home_title_shimmer_offset"
+    val titleGlow by rememberInfiniteTransition(label = "home_title_soft_glow").animateFloat(
+        initialValue = 0.28f,
+        targetValue = 0.82f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1900, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "home_title_soft_glow_alpha"
     )
     val progress = if (current != null && duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
@@ -157,17 +147,27 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(greeting, color = DimText, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-                    Text("MJ Player", color = WarmWhite, fontSize = 31.sp, fontWeight = FontWeight.Bold, modifier = Modifier.offset(x = titleShift.dp).drawWithContent {
-                        drawContent()
-                        drawRect(
-                            brush = Brush.linearGradient(
-                                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.62f), Color.Transparent),
-                                start = Offset(titleShimmerOffset, 0f),
-                                end = Offset(titleShimmerOffset + 150f, size.height)
-                            ),
-                            blendMode = BlendMode.SrcAtop
-                        )
-                    })
+                    Text(
+                        "MJ Player",
+                        color = WarmWhite,
+                        fontSize = 31.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.drawBehind {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        accent.copy(alpha = titleGlow * 0.34f),
+                                        accent.copy(alpha = titleGlow * 0.12f),
+                                        Color.Transparent
+                                    ),
+                                    center = Offset(size.width * 0.5f, size.height * 0.5f),
+                                    radius = size.maxDimension * 0.9f
+                                ),
+                                radius = size.maxDimension * 0.9f,
+                                center = Offset(size.width * 0.5f, size.height * 0.5f)
+                            )
+                        }
+                    )
                 }
                 HeaderButton(MjIcons.Search, "Search", accent) { viewModel.navigateTo(Screen.SEARCH) }
                 Box(Modifier.width(10.dp))

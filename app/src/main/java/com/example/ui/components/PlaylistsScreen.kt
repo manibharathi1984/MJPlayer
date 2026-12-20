@@ -773,7 +773,8 @@ fun CollectionScreen(
                     onPlayNext = { viewModel.playNext(track) },
                     onAddToQueue = { viewModel.addToQueue(track) },
                     onAddToPlaylist = { viewModel.setTrackToAddToPlaylist(track) },
-                    onToggleFavorite = { viewModel.toggleFavorite(track.id) }
+                    onToggleFavorite = { viewModel.toggleFavorite(track.id) },
+                    allowDelete = false
                 )
             }
         }

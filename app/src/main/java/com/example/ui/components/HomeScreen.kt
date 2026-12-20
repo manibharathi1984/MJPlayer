@@ -48,6 +48,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -131,6 +135,13 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
     }
 
     val heroTrack = current ?: audio.firstOrNull()
+    val titleShimmerTransition = rememberInfiniteTransition(label = "home_title_shimmer")
+    val titleShimmerOffset by titleShimmerTransition.animateFloat(
+        initialValue = -420f,
+        targetValue = 760f,
+        animationSpec = infiniteRepeatable(tween(2800, easing = LinearEasing), repeatMode = RepeatMode.Restart),
+        label = "home_title_shimmer_offset"
+    )
     val progress = if (current != null && duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
     LazyColumn(
@@ -146,7 +157,17 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(greeting, color = DimText, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-                    Text("MJ Player", color = WarmWhite, fontSize = 31.sp, fontWeight = FontWeight.Bold, modifier = Modifier.offset(x = titleShift.dp))
+                    Text("MJ Player", color = WarmWhite, fontSize = 31.sp, fontWeight = FontWeight.Bold, modifier = Modifier.offset(x = titleShift.dp).drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.linearGradient(
+                                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.62f), Color.Transparent),
+                                start = Offset(titleShimmerOffset, 0f),
+                                end = Offset(titleShimmerOffset + 150f, size.height)
+                            ),
+                            blendMode = BlendMode.SrcAtop
+                        )
+                    })
                 }
                 HeaderButton(MjIcons.Search, "Search", accent) { viewModel.navigateTo(Screen.SEARCH) }
                 Box(Modifier.width(10.dp))

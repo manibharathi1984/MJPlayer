@@ -944,6 +944,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Removes a successfully deleted physical media file from the cached library immediately. */
+    fun forgetDeletedTrack(trackId: String) {
+        viewModelScope.launch {
+            repository.setTracks(allTracks.value.filterNot { it.id == trackId })
+        }
+    }
+
     /** Rescans the chosen folders only; never falls back to device-wide storage. */
     fun rescanLibrary() {
         viewModelScope.launch {

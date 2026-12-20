@@ -372,7 +372,7 @@ fun AudioPlayerContent(
                         }
                         PlayerUtilityButton(
                             if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            "Favorite", isFavorite, accent, "favorite_button", size = 48.dp
+                            "Favorite", isFavorite, accent, "favorite_button", size = 56.dp
                         ) { track?.let { viewModel.toggleFavorite(it.id) } }
                     }
                 }

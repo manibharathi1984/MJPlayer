@@ -31,7 +31,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.align
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -587,9 +586,8 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             }
             }
         }
+        AnimatedMjLogo(Modifier.align(Alignment.TopEnd).size(34.dp).padding(top = 3.dp, end = 3.dp))
     }
-
-    AnimatedMjLogo(Modifier.align(Alignment.TopEnd).size(34.dp).padding(top = 3.dp, end = 3.dp))
     
     if (isEqOpen) EqualizerDialog(viewModel, onDismiss = { viewModel.closeEqualizer() })
     if (isSleepTimerOpen) SleepTimerDialog(viewModel, onDismiss = { viewModel.closeSleepTimer() })

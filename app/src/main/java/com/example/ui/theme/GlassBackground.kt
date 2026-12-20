@@ -1,10 +1,12 @@
 package com.example.ui.theme
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -15,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 
 data class GlassPaletteColor(val name: String, val color: Color)
 
@@ -47,9 +52,25 @@ val GlassBackgroundPalette = listOf(
 fun GlassBackground(
     color: Color,
     enabled: Boolean,
+    backgroundImageName: String,
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
+    // Resolve optional nodpi drawable assets by stable resource name. This keeps the
+    // image independent of device density and safely falls back until both assets exist.
+    val backgroundImageRes = remember(backgroundImageName) {
+        context.resources.getIdentifier(backgroundImageName, "drawable", context.packageName)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        if (backgroundImageRes != 0) {
+            Image(
+                painter = painterResource(backgroundImageRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         if (enabled) {
             AnimatedGlassGlow(color)
         }
@@ -71,7 +92,9 @@ private fun AnimatedGlassGlow(color: Color) {
     )
 
     Canvas(modifier = Modifier.fillMaxSize()) {
-        drawRect(GlassBase)
+        // Keep the forest artwork visible; the animated colour is a light glass tint,
+        // not an opaque replacement background.
+        drawRect(Color.Black.copy(alpha = 0.10f))
         val radius = maxOf(size.minDimension * 0.95f, size.maxDimension * 0.5f)
         val glows = listOf(
             Triple(
@@ -94,8 +117,8 @@ private fun AnimatedGlassGlow(color: Color) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        glowColor.copy(alpha = 0.58f),
-                        glowColor.copy(alpha = 0.27f),
+                        glowColor.copy(alpha = 0.24f),
+                        glowColor.copy(alpha = 0.10f),
                         glowColor.copy(alpha = 0f)
                     ),
                     center = center,

@@ -749,7 +749,8 @@ fun TrackListItem(
     onAddToQueue: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit = {},
+    allowDelete: Boolean = true
 ) {
     var showTrackMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
@@ -901,13 +902,15 @@ fun TrackListItem(
                             onAddToPlaylist()
                         }
                     )
-                    DropdownMenuItem(
-                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Delete, null, tint = Color(0xFFFF6B6B), modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Delete", color = Color(0xFFFF6B6B)) } },
-                        onClick = {
-                            showTrackMenu = false
-                            showDeleteConfirmation = true
-                        }
-                    )
+                    if (allowDelete) {
+                        DropdownMenuItem(
+                            text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Delete, null, tint = Color(0xFFFF6B6B), modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Delete", color = Color(0xFFFF6B6B)) } },
+                            onClick = {
+                                showTrackMenu = false
+                                showDeleteConfirmation = true
+                            }
+                        )
+                    }
                 }
             }
         }

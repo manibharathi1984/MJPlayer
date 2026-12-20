@@ -352,7 +352,7 @@ fun AudioPlayerContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(70.dp).testTag("previous_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 39.dp) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent.copy(alpha = 0.22f), buttonContentColorFor(accent), iconSize = 48.dp) { viewModel.togglePlayPause() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent.copy(alpha = 0.22f), Color.White, iconSize = 48.dp) { viewModel.togglePlayPause() }
                         TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(70.dp).testTag("next_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
                     }
 
@@ -362,7 +362,7 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 48.dp) {
+                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 56.dp) {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -412,7 +412,7 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = RoundedCornerShape(5.dp),
         color = if (active) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,

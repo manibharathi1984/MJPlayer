@@ -362,17 +362,17 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 56.dp) {
+                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 46.dp) {
                             if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button", size = 56.dp) { viewModel.toggleShuffle() }
+                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button", size = 46.dp) { viewModel.toggleShuffle() }
                             val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
-                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button", size = 56.dp) { viewModel.toggleRepeatMode() }
+                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button", size = 46.dp) { viewModel.toggleRepeatMode() }
                         }
                         PlayerUtilityButton(
                             if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            "Favorite", isFavorite, accent, "favorite_button", size = 56.dp
+                            "Favorite", isFavorite, accent, "favorite_button", size = 46.dp
                         ) { track?.let { viewModel.toggleFavorite(it.id) } }
                     }
                 }
@@ -422,7 +422,7 @@ private fun PlayerUtilityButton(
         modifier = Modifier.size(size).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = if (active) accent else PrimaryText, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = description, tint = if (active) accent else PrimaryText, modifier = Modifier.size(26.dp))
         }
     }
 }

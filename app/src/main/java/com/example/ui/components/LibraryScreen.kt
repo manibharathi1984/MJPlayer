@@ -13,6 +13,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -615,8 +616,12 @@ private fun TrackGridCard(
     onDelete: () -> Unit
 ) {
     var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var showGridDeleteAction by remember { mutableStateOf(false) }
     androidx.compose.material3.Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onPlay),
+        modifier = Modifier.fillMaxWidth().combinedClickable(
+            onClick = onPlay,
+            onLongClick = { showGridDeleteAction = true }
+        ),
         shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = TerminalRaisedPanel),
         border = androidx.compose.foundation.BorderStroke(1.dp, TerminalBorder)
@@ -629,11 +634,18 @@ private fun TrackGridCard(
                     AsyncImage(model = track.artModel, contentDescription = "Album art",
                         contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
-                IconButton(
-                    onClick = { showDeleteConfirmation = true },
-                    modifier = Modifier.align(Alignment.TopStart).padding(2.dp).size(34.dp)
-                ) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete file", tint = Color.White)
+                if (showGridDeleteAction) {
+                    IconButton(
+                        onClick = { showDeleteConfirmation = true },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(Color.Black.copy(alpha = 0.78f))
+                    ) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete file", tint = Color(0xFFFF6B6B))
+                    }
                 }
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
@@ -643,7 +655,11 @@ private fun TrackGridCard(
                 )
                 if (isFavorite) {
                     Icon(Icons.Default.Favorite, contentDescription = "Favorite",
-                        tint = accentColor, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp))
+                        tint = accentColor,
+                        modifier = Modifier
+                            .align(if (showGridDeleteAction) Alignment.TopStart else Alignment.TopEnd)
+                            .padding(8.dp)
+                            .size(18.dp))
                 }
             }
             Column(Modifier.padding(7.dp)) {

@@ -351,9 +351,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(70.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 39.dp) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 48.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(70.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(70.dp).testTag("previous_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 39.dp) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent.copy(alpha = 0.22f), buttonContentColorFor(accent), iconSize = 48.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(70.dp).testTag("next_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
                     }
 
 
@@ -391,9 +391,9 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = CutCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 6.dp), color = background,
-        border = androidx.compose.foundation.BorderStroke(1.5.dp, foreground.copy(alpha = 0.24f)),
-        tonalElevation = 1.dp) {
+    Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = background,
+        border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.30f)),
+        tonalElevation = 0.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }

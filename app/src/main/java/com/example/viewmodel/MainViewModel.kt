@@ -944,7 +944,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Removes a platform-confirmed physical media deletion from the cached library immediately. */
+    /** Immediately updates the cached library after the user confirms deleting a media file. */
     fun forgetDeletedTrack(trackId: String) {
         viewModelScope.launch {
             repository.setTracks(allTracks.value.filterNot { it.id == trackId })

@@ -30,7 +30,7 @@ fun MJPlayerTheme(
         onSecondaryContainer = PrimaryText,
         tertiary = TerminalGreen,
         onTertiary = Color(0xFF000000),
-        background = if (glassBackground) Color.Transparent else Color(0xFF000000),
+        background = Color.Transparent,
         onBackground = PrimaryText,
         surface = if (glassBackground) accentColor.copy(alpha = 0.08f) else Color(0xFF101012),
         onSurface = PrimaryText,

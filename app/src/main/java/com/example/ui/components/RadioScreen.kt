@@ -276,30 +276,38 @@ fun RadioScreen(
                     color = Color.Transparent,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)), tonalElevation = 0.dp) {
                     Box(Modifier.fillMaxSize().background(Brush.linearGradient(
-                        listOf(Color(0xFF101722), Color(0xFF25203B), Color(0xFF111827))
+                        listOf(
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                            accent.copy(alpha = 0.16f),
+                            MaterialTheme.colorScheme.surface
+                        )
                     ))) {
                         Canvas(Modifier.fillMaxSize()) {
-                            // Left ornament: layered open arcs.
+                            // Matching mirrored glass-ring ornaments on both sides.
                             for (n in 0..3) {
+                                val diameter = size.width * 0.46f
+                                val ringSize = androidx.compose.ui.geometry.Size(diameter, size.height * 0.62f)
+                                val vertical = size.height * 0.10f + n * 9.dp.toPx()
+                                val inset = -size.width * 0.20f - n * 10.dp.toPx()
+                                val ringColor = accent.copy(alpha = 0.12f + n * 0.06f)
                                 drawArc(
-                                    color = accent.copy(alpha = 0.12f + n * 0.06f),
+                                    color = ringColor,
                                     startAngle = 115f,
                                     sweepAngle = 250f,
                                     useCenter = false,
-                                    topLeft = Offset(-size.width * 0.20f - n * 10.dp.toPx(), size.height * 0.10f + n * 9.dp.toPx()),
-                                    size = androidx.compose.ui.geometry.Size(size.width * 0.46f, size.height * 0.62f),
+                                    topLeft = Offset(inset, vertical),
+                                    size = ringSize,
                                     style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
                                 )
-                            }
-                            // Right ornament: angled strokes, intentionally different from the left.
-                            for (n in 0..6) {
-                                val x = size.width * (0.80f + n * 0.035f)
-                                drawLine(
-                                    color = accent.copy(alpha = 0.16f + (n % 3) * 0.08f),
-                                    start = Offset(x, size.height * 0.08f),
-                                    end = Offset(x - size.width * 0.12f, size.height * 0.42f),
-                                    strokeWidth = 2.dp.toPx(),
-                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                drawArc(
+                                    color = ringColor,
+                                    startAngle = -155f,
+                                    sweepAngle = 250f,
+                                    useCenter = false,
+                                    topLeft = Offset(size.width - diameter - inset, vertical),
+                                    size = ringSize,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
                                 )
                             }
                         }

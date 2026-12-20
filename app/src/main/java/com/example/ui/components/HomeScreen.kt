@@ -95,6 +95,16 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
     val context = LocalContext.current
     LaunchedEffect(Unit) { RadioStationStore.load(context) }
     val accent = LocalAccentColor.current
+    val titleTransition = rememberInfiniteTransition(label = "home_title_motion")
+    val titleShift by titleTransition.animateFloat(
+        initialValue = -7f,
+        targetValue = 7f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "home_title_shift"
+    )
 
     val audio = remember(tracks) { tracks.filter { !it.isVideo }.sortedByDescending { it.dateAdded } }
     val videos = remember(tracks) { tracks.filter { it.isVideo }.sortedByDescending { it.dateAdded } }
@@ -136,7 +146,7 @@ fun HomeScreen(viewModel: MainViewModel, onRadioSelected: (RadioStation) -> Unit
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(greeting, color = DimText, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-                    Text("MJ Player", color = WarmWhite, fontSize = 31.sp, fontWeight = FontWeight.Bold)
+                    Text("MJ Player", color = WarmWhite, fontSize = 31.sp, fontWeight = FontWeight.Bold, modifier = Modifier.offset(x = titleShift.dp))
                 }
                 HeaderButton(MjIcons.Search, "Search", accent) { viewModel.navigateTo(Screen.SEARCH) }
                 Box(Modifier.width(10.dp))

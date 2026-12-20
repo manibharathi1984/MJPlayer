@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -351,9 +352,9 @@ fun AudioPlayerContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(64.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.35f).height(68.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(64.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.weight(1f).height(58.dp).testTag("previous_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.weight(1.15f).height(66.dp).testTag("play_pause_button"), accent, buttonContentColorFor(accent), iconSize = 36.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.weight(1f).height(58.dp).testTag("next_button"), MaterialTheme.colorScheme.surfaceContainerHigh, PrimaryText) { viewModel.skipToNext() }
                     }
 
 
@@ -391,9 +392,9 @@ private fun TransportButton(
     iconSize: androidx.compose.ui.unit.Dp = 32.dp,
     onClick: () -> Unit
 ) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(26.dp), color = background,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        tonalElevation = 3.dp) {
+    Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = background,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, foreground.copy(alpha = 0.24f)),
+        tonalElevation = 1.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
         }
@@ -411,13 +412,13 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (active) accent.copy(alpha = 0.20f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) accent.copy(alpha = 0.58f) else MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(54.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
+        shape = CircleShape,
+        color = if (active) accent.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, if (active) accent.copy(alpha = 0.72f) else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.size(46.dp).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(25.dp))
+            Icon(icon, contentDescription = description, tint = if (active) accent else SecondaryText, modifier = Modifier.size(22.dp))
         }
     }
 }

@@ -38,6 +38,9 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sort
@@ -642,7 +645,7 @@ private fun VideoThumbnail(track: Track) {
         Image(
             painter = painterResource(id = R.drawable.mj_player_logo_thumb),
             contentDescription = "Video thumbnail fallback",
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(30.dp)
         )
     }
 }
@@ -664,8 +667,8 @@ fun TrackListItem(
     var showTrackMenu by remember { mutableStateOf(false) }
 
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = if (isCurrent) TerminalSurfaceElevated else TerminalRaisedPanel,
+        shape = RoundedCornerShape(18.dp),
+        color = if (isCurrent) accentColor.copy(alpha = 0.13f) else TerminalRaisedPanel.copy(alpha = 0.92f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
             if (isCurrent) accentColor.copy(alpha = 0.8f) else TerminalBorder
@@ -678,14 +681,14 @@ fun TrackListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Artwork / Mascot Thumbnail
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(13.dp))
                     .background(TerminalBlack)
                     .border(0.5.dp, TerminalBorder, RoundedCornerShape(6.dp)),
                 contentAlignment = Alignment.Center
@@ -783,28 +786,28 @@ fun TrackListItem(
                     modifier = Modifier.background(TerminalRaisedPanel)
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Play Now", color = PrimaryText) },
+                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.PlayArrow, null, tint = accentColor, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Play Now", color = PrimaryText) } },
                         onClick = {
                             showTrackMenu = false
                             onPlay()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Play Next", color = PrimaryText) },
+                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.SkipNext, null, tint = accentColor, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Play Next", color = PrimaryText) } },
                         onClick = {
                             showTrackMenu = false
                             onPlayNext()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Add to Queue", color = PrimaryText) },
+                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.QueueMusic, null, tint = accentColor, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Add to Queue", color = PrimaryText) } },
                         onClick = {
                             showTrackMenu = false
                             onAddToQueue()
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Add to Playlist", color = PrimaryText) },
+                        text = { Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.PlaylistAdd, null, tint = accentColor, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)); Text("Add to Playlist", color = PrimaryText) } },
                         onClick = {
                             showTrackMenu = false
                             onAddToPlaylist()

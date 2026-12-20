@@ -413,7 +413,7 @@ class MainActivity : ComponentActivity() {
             MJPlayerTheme(accentColor = accent, glassBackground = glassEnabled) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(
-                        if (glassEnabled) Color.Transparent else Color.Black
+                        Color.Transparent
                     )
                 ) {
                     // Keep the app in one stable composition position while changing colourways.

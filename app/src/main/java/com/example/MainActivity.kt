@@ -409,10 +409,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val activeAccent by viewModel.activeAccentColor.collectAsState()
-    val backdropContext = androidx.compose.ui.platform.LocalContext.current
-    val backdropStore = remember(backdropContext) { BackdropStore.get(backdropContext) }
-    val backdropSettings by backdropStore.flow.collectAsState(initial = BackdropSettings())
-    val showBackdrop = backdropSettings.imagePath != null && backdropAllowed(currentScreen, backdropSettings)
             val appSettings by viewModel.settings.collectAsState()
             val glassEnabled = appSettings.themeMode == ThemeMode.AUTO_MEDIA
             val accent = if (glassEnabled) activeAccent else WarmIvory
@@ -438,6 +434,10 @@ class MainActivity : ComponentActivity() {
 fun MJPlayerApp(viewModel: MainViewModel) {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val currentScreen by viewModel.currentScreen.collectAsState()
+    val backdropContext = androidx.compose.ui.platform.LocalContext.current
+    val backdropStore = remember(backdropContext) { BackdropStore.get(backdropContext) }
+    val backdropSettings by backdropStore.flow.collectAsState(initial = BackdropSettings())
+    val showBackdrop = backdropSettings.imagePath != null && backdropAllowed(currentScreen, backdropSettings)
     val appSettings by viewModel.settings.collectAsState()
     val activeAccent by viewModel.activeAccentColor.collectAsState()
     val autoMediaTheme = appSettings.themeMode == ThemeMode.AUTO_MEDIA

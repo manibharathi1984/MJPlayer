@@ -129,7 +129,8 @@ val tamilFmStations = listOf(
 @Composable
 fun RadioScreen(
     initialStationIndex: Int? = null,
-    onInitialStationConsumed: () -> Unit = {}
+    onInitialStationConsumed: () -> Unit = {},
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val accent = LocalAccentColor.current
@@ -223,6 +224,9 @@ fun RadioScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(Modifier.fillMaxWidth().height(if (landscape) 36.dp else 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryText, modifier = Modifier.size(25.dp))
+                }
                 Icon(Icons.Default.Radio, null, tint = accent, modifier = Modifier.size(29.dp))
                 Spacer(Modifier.width(10.dp))
                 Text("RADIO", color = PrimaryText, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

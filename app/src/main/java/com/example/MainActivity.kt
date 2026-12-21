@@ -105,7 +105,7 @@ import com.example.viewmodel.Screen
 class MainActivity : ComponentActivity() {
     // CI rebuild marker: verified punch-hole fullscreen/cutout implementation.
 
-    // Build verification: Home/Audio/Video/Others navigation.
+    // Build verification: Home/Audio/Video/Others/Radio navigation and FM top back action.
 
     private val viewModel: MainViewModel by viewModels()
     private val mediaPermissionLauncher = registerForActivityResult(

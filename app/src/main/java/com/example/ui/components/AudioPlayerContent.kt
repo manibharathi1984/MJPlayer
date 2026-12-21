@@ -282,6 +282,7 @@ fun AudioPlayerContent(
                                 maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(Modifier.width(24.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically

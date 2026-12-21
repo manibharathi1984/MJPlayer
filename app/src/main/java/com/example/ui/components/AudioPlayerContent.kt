@@ -263,20 +263,37 @@ fun AudioPlayerContent(
                         }
                     }
 
-                    // Song metadata always uses the selected theme, never the artwork image.
-                    Column(
+                    // Keep song information on the left and the two icon-only actions on the right.
+                    Row(
                         modifier = Modifier.fillMaxWidth()
                             .background(MaterialTheme.colorScheme.background)
                             .padding(horizontal = 22.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.Start
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(track.title, color = PrimaryText, style = MaterialTheme.typography.headlineSmall,
-                            fontSize = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title }).filterNotNull().joinToString(" · "),
-                            color = SecondaryText, style = MaterialTheme.typography.bodyLarge, fontSize = 15.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(track.title, color = PrimaryText, style = MaterialTheme.typography.headlineSmall,
+                                fontSize = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOf(track.artist, track.album.takeIf { it.isNotBlank() && it != track.title }).filterNotNull().joinToString(" · "),
+                                color = SecondaryText, style = MaterialTheme.typography.bodyLarge, fontSize = 15.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 38.dp) {
+                                if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
+                            }
+                            PlayerUtilityButton(
+                                if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                "Favorite", isFavorite, accent, "favorite_button", size = 38.dp
+                            ) { track?.let { viewModel.toggleFavorite(it.id) } }
+                        }
                     }
 
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp)) {
@@ -346,34 +363,18 @@ fun AudioPlayerContent(
                         }
                     }
 
+                    // All five playback controls share one balanced row.
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 18.dp, bottom = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(70.dp).testTag("previous_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 39.dp) { viewModel.skipToPrevious() }
-                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(90.dp).testTag("play_pause_button"), accent.copy(alpha = 0.22f), Color.White, iconSize = 48.dp) { viewModel.togglePlayPause() }
-                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(70.dp).testTag("next_button"), Color.White.copy(alpha = 0.08f), PrimaryText, iconSize = 34.dp) { viewModel.skipToNext() }
-                    }
-
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 8.dp, bottom = 14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        PlayerUtilityButton(Icons.Default.Lyrics, "Lyrics", lyricsOpen, accent, "lyrics_button", size = 46.dp) {
-                            if (lyricsOpen) viewModel.closeLyrics() else viewModel.openLyrics()
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PlayerUtilityButton(Icons.Default.Shuffle, "Shuffle", isShuffle, accent, "shuffle_button", size = 46.dp) { viewModel.toggleShuffle() }
-                            val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
-                            PlayerUtilityButton(repeatIcon, "Repeat", repeatMode != Player.REPEAT_MODE_OFF, accent, "repeat_button", size = 46.dp) { viewModel.toggleRepeatMode() }
-                        }
-                        PlayerUtilityButton(
-                            if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            "Favorite", isFavorite, accent, "favorite_button", size = 46.dp
-                        ) { track?.let { viewModel.toggleFavorite(it.id) } }
+                        TransportButton(Icons.Default.Shuffle, "Shuffle", Modifier.size(48.dp).testTag("shuffle_button"), Color.Transparent, if (isShuffle) accent else PrimaryText, iconSize = 27.dp) { viewModel.toggleShuffle() }
+                        TransportButton(Icons.Default.SkipPrevious, "Previous", Modifier.size(48.dp).testTag("previous_button"), Color.Transparent, PrimaryText, iconSize = 31.dp) { viewModel.skipToPrevious() }
+                        TransportButton(if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, if (isPlaying) "Pause" else "Play", Modifier.size(64.dp).testTag("play_pause_button"), accent.copy(alpha = 0.22f), Color.White, iconSize = 38.dp) { viewModel.togglePlayPause() }
+                        TransportButton(Icons.Default.SkipNext, "Next", Modifier.size(48.dp).testTag("next_button"), Color.Transparent, PrimaryText, iconSize = 31.dp) { viewModel.skipToNext() }
+                        val repeatIcon = if (repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat
+                        TransportButton(repeatIcon, "Repeat", Modifier.size(48.dp).testTag("repeat_button"), Color.Transparent, if (repeatMode != Player.REPEAT_MODE_OFF) accent else PrimaryText, iconSize = 27.dp) { viewModel.toggleRepeatMode() }
                     }
                 }
             }
@@ -392,7 +393,7 @@ private fun TransportButton(
     onClick: () -> Unit
 ) {
     Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = background,
-        border = androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.30f)),
+        border = if (background == Color.Transparent) null else androidx.compose.foundation.BorderStroke(1.dp, foreground.copy(alpha = 0.30f)),
         tonalElevation = 0.dp) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = description, tint = foreground, modifier = Modifier.size(iconSize))
@@ -412,12 +413,9 @@ private fun PlayerUtilityButton(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(5.dp),
-        color = if (active) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (active) accent.copy(alpha = 0.52f) else Color.White.copy(alpha = 0.24f)
-        ),
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = null,
         tonalElevation = 0.dp,
         modifier = Modifier.size(size).then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     ) {

@@ -541,7 +541,11 @@ fun MJPlayerApp(viewModel: MainViewModel) {
                             viewModel.navigateTo(Screen.RADIO)
                         }
                     )
-                    Screen.RADIO -> RadioScreen(initialStationIndex = radioLaunchIndex, onInitialStationConsumed = { radioLaunchIndex = null })
+                    Screen.RADIO -> RadioScreen(
+                        initialStationIndex = radioLaunchIndex,
+                        onInitialStationConsumed = { radioLaunchIndex = null },
+                        onBack = { viewModel.navigateTo(Screen.HOME) }
+                    )
                     Screen.OTHERS -> viewModel.navigateTo(Screen.HOME)
                     Screen.AUDIO, Screen.LIBRARY -> LibraryScreen(
                         viewModel = viewModel, title = "ALL AUDIO",

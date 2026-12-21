@@ -161,9 +161,7 @@ fun SettingsScreen(
         ) { page ->
         val tab = tabs[page]
         if (tab == SettingsTab.ABOUT) {
-            AboutScreen(viewModel = viewModel, onBack = {
-                scope.launch { pager.animateScrollToPage(tabs.lastIndex - 1) }
-            }, modifier = Modifier.fillMaxSize())
+            AboutScreen(viewModel = viewModel, modifier = Modifier.fillMaxSize())
         } else {
         fun shows(s: SettingsSection) = s.tab == tab
         Column(
@@ -662,7 +660,6 @@ private fun SettingsTabRow(titles: List<String>, pager: PagerState, accent: Colo
 @Composable
 fun AboutScreen(
     viewModel: MainViewModel,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val accent = LocalAccentColor.current
@@ -674,34 +671,6 @@ fun AboutScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.minimumInteractiveComponentSize()) {
-                Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back", tint = PrimaryText)
-            }
-            Spacer(modifier = Modifier.width(4.dp))
-            Column {
-                Text(
-                    text = "ABOUT MJ PLAYER",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryText
-                )
-                Text(
-                    text = "[ VERSION 1.0.0 // BUILD 2026.10 ]",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MutedText,
-                    fontFamily = FontFamily.Monospace
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally

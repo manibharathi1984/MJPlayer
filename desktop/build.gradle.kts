@@ -7,13 +7,15 @@ plugins {
 group = "com.mjplayer"
 version = "1.0.0"
 
-repositories { google(); mavenCentral(); }
+repositories { google(); mavenCentral() }
+
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
     implementation("org.openjfx:javafx-media:21.0.7:win")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
+    implementation("org.xerial:sqlite-jdbc:3.50.3.0")
 }
 
 kotlin { jvmToolchain(17) }

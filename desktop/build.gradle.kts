@@ -7,8 +7,6 @@ plugins {
 group = "com.mjplayer"
 version = "1.0.0"
 
-repositories { google(); mavenCentral() }
-
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)

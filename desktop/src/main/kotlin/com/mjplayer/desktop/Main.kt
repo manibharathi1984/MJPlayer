@@ -47,6 +47,10 @@ fun main() = application {
 
 @Composable
 private fun MJPlayerDesktop() {
+    LaunchedEffect(Unit) {
+        try { Platform.startup { } } catch (_: IllegalStateException) { }
+        Platform.setImplicitExit(false)
+    }
     val tracks = remember { mutableStateListOf<MediaTrack>() }
     var selected by remember { mutableStateOf<MediaTrack?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -70,25 +74,29 @@ private fun MJPlayerDesktop() {
     }
 
     fun play(track: MediaTrack) {
-        try {
-            player?.stop()
-            player?.dispose()
-            selected = track
-            val media = Media(track.file.toURI().toString())
-            player = MediaPlayer(media).also { p ->
-                p.setOnReady {
-                    duration = p.totalDuration.toSeconds().toFloat().coerceAtLeast(1f)
-                    p.play()
-                    playing = true
+        selected = track
+        status = "Loading: ${track.title}"
+        Platform.runLater {
+            try {
+                player?.stop()
+                player?.dispose()
+                val media = Media(track.file.toURI().toString())
+                player = MediaPlayer(media).also { p ->
+                    p.setOnReady {
+                        duration = p.totalDuration.toSeconds().toFloat().coerceAtLeast(1f)
+                        p.play()
+                        playing = true
+                        status = "Playing: ${track.title}"
+                    }
+                    p.setOnError { status = p.error?.message ?: "Playback error"; playing = false }
+                    p.currentTimeProperty().addListener { _, _, value ->
+                        if (duration > 0f) position = (value.toSeconds().toFloat() / duration).coerceIn(0f, 1f)
+                    }
                 }
-                p.setOnError { status = p.error?.message ?: "Playback error"; playing = false }
-                p.currentTimeProperty().addListener { _, _, value ->
-                    if (duration > 0f) position = (value.toSeconds().toFloat() / duration).coerceIn(0f, 1f)
-                }
+            } catch (e: Exception) {
+                status = "Cannot play this file: ${e.message}"
+                playing = false
             }
-            status = "Playing: ${track.title}"
-        } catch (e: Exception) {
-            status = "Cannot play this file: ${e.message}"
         }
     }
 
@@ -188,11 +196,13 @@ private fun MJPlayerDesktop() {
                         }
                         IconButton(onClick = {
                             player?.let { p ->
-                                if (playing) p.pause() else p.play()
-                                playing = !playing
+                                Platform.runLater {
+                                    if (playing) p.pause() else p.play()
+                                    playing = !playing
+                                }
                             }
                         }) { Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, "Play or pause", tint = accent) }
-                        IconButton(onClick = { player?.stop(); playing = false }) {
+                        IconButton(onClick = { Platform.runLater { player?.stop(); playing = false } }) {
                             Icon(Icons.Default.Stop, "Stop")
                         }
                     }

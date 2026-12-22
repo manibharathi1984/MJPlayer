@@ -1,20 +1,35 @@
 # MJ Player — Windows Edition
 
-This is an independent Windows desktop application module. It does not modify the Android app module or the `main` branch.
+Independent Windows desktop target. Android sources and the `main` branch remain unchanged.
 
-## Build
-Run on a Windows 10/11 machine with JDK 17 installed:
+## Windows architecture added
 
-```powershell
-cd desktop
-..\gradlew.bat packageExe
-```
+- Compose Desktop application module and Windows `.exe` packaging configuration.
+- Desktop-specific media model and recursive local media scanner.
+- SQLite persistence for the media library, playlists, playlist membership, favorites,
+  play history, playback queue, lyrics cache and application settings.
+- Desktop settings model for Dark, Light, System and Glass modes.
+- Tamil Nadu internet radio station catalogue ported from the Android app's station list.
+- Local `.lrc` discovery and LRCLIB online lookup adapter.
+- A desktop playback-engine interface so the UI can be separated from platform media APIs.
 
-The installer is generated under `desktop/build/compose/binaries/main/exe/`.
+## Current state — work in progress
 
-## Current implementation scope
-- Native Windows installer packaging via Compose Desktop / jpackage.
-- Dark MJ Player desktop shell, local media import, audio/video library filtering, and playback controls.
-- Media decoding is limited to formats supported by the JavaFX Media runtime on Windows.
+The current screen is still an early shell. Local media import is now connected to the desktop
+scanner and SQLite library, and play events are persisted. The visible player still uses the
+temporary JavaFX media adapter; it is not yet the final Windows playback implementation.
 
-This is an initial desktop port, not yet full Android feature parity. Android-only Cast, Android Media3 effects/equalizer, Room data migration, Android notifications, and the full Android lyrics/playlist/statistics experience require separate Windows implementations and validation.
+Not yet complete or validated:
+- Replace the temporary JavaFX playback with a Windows-capable engine and wire it to the UI.
+- Video surface and full transport controls (seek, next/previous, shuffle, repeat, AB loop, speed).
+- Complete playlist, favorites, queue, history and statistics screens and interactions.
+- Wire FM streaming and station favorites/recents to the UI.
+- Lyrics screen, timed lyric synchronization, metadata and embedded artwork.
+- Full MJ Player visual parity, theme/background settings and persistent preferences.
+- Windows-specific keyboard/media keys, error handling, packaging and end-to-end testing.
+
+## Build policy
+
+Do not run the installer workflow while the Windows port is incomplete. The final installer should
+be generated only after implementation and validation are complete. The intended target is
+Windows 10/11 with a JDK 17 build environment.

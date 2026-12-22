@@ -16,6 +16,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.mjplayer.desktop.data.DesktopTrack
+import com.mjplayer.desktop.data.DesktopLibraryDatabase
+import com.mjplayer.desktop.data.DesktopMediaScanner
+import com.mjplayer.desktop.data.MediaKind
 import javafx.application.Platform
 import javafx.scene.media.Media
 import javafx.scene.media.MediaPlayer
@@ -23,11 +27,6 @@ import javafx.util.Duration
 import java.io.File
 import javax.swing.JFileChooser
 import javax.swing.filechooser.FileNameExtensionFilter
-
-private data class MediaTrack(val file: File) {
-    val title: String get() = file.nameWithoutExtension
-    val isVideo: Boolean get() = file.extension.lowercase() in setOf("mp4", "m4v", "mov", "m4a")
-}
 
 private val bg = Color(0xFF090D14)
 private val panel = Color(0xFF151C28)
@@ -51,8 +50,15 @@ private fun MJPlayerDesktop() {
         try { Platform.startup { } } catch (_: IllegalStateException) { }
         Platform.setImplicitExit(false)
     }
-    val tracks = remember { mutableStateListOf<MediaTrack>() }
-    var selected by remember { mutableStateOf<MediaTrack?>(null) }
+    val database = remember {
+        val appData = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
+            ?: File(System.getProperty("user.home"), "AppData/Roaming").absolutePath
+        DesktopLibraryDatabase(File(appData, "MJPlayer/library.db"))
+    }
+    val tracks = remember { mutableStateListOf<DesktopTrack>() }
+    LaunchedEffect(database) { tracks.addAll(database.allTracks()) }
+    DisposableEffect(database) { onDispose { database.close() } }
+    var selected by remember { mutableStateOf<DesktopTrack?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
     var playing by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf("Home") }
@@ -63,18 +69,22 @@ private fun MJPlayerDesktop() {
     fun openFiles() {
         val chooser = JFileChooser().apply {
             isMultiSelectionEnabled = true
-            fileFilter = FileNameExtensionFilter("Media files", "mp3", "wav", "aac", "m4a", "mp4", "m4v", "mov")
+            fileSelectionMode = JFileChooser.FILES_AND_DIRECTORIES
+            fileFilter = FileNameExtensionFilter("Media files", "mp3", "flac", "wav", "aac", "m4a", "ogg", "opus", "mp4", "mkv", "avi", "m4v", "mov", "wmv", "webm", "ts")
         }
         if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-            chooser.selectedFiles.forEach { file ->
-                if (tracks.none { it.file.absolutePath == file.absolutePath }) tracks.add(MediaTrack(file))
-            }
-            status = "${tracks.size} media files in library"
+            val roots = chooser.selectedFiles.toList().ifEmpty { listOfNotNull(chooser.selectedFile) }
+            val imported = DesktopMediaScanner().scan(roots)
+            database.upsertTracks(imported)
+            tracks.clear()
+            tracks.addAll(database.allTracks())
+            status = "${imported.size} media files imported · ${tracks.size} in library"
         }
     }
 
-    fun play(track: MediaTrack) {
+    fun play(track: DesktopTrack) {
         selected = track
+        database.recordPlay(track.id)
         status = "Loading: ${track.title}"
         Platform.runLater {
             try {
@@ -153,15 +163,15 @@ private fun MJPlayerDesktop() {
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     InfoTile("Library", tracks.size.toString(), Modifier.weight(1f))
-                    InfoTile("Audio", tracks.count { !it.isVideo }.toString(), Modifier.weight(1f))
-                    InfoTile("Video", tracks.count { it.isVideo }.toString(), Modifier.weight(1f))
+                    InfoTile("Audio", tracks.count { it.kind == MediaKind.AUDIO }.toString(), Modifier.weight(1f))
+                    InfoTile("Video", tracks.count { it.kind == MediaKind.VIDEO }.toString(), Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(18.dp))
                 Text(if (page == "Video") "Videos" else if (page == "Audio") "Songs" else "Recently added", fontSize = 19.sp)
                 Spacer(Modifier.height(8.dp))
                 val visible = when(page) {
-                    "Audio" -> tracks.filterNot { it.isVideo }
-                    "Video" -> tracks.filter { it.isVideo }
+                    "Audio" -> tracks.filter { it.kind == MediaKind.AUDIO }
+                    "Video" -> tracks.filter { it.kind == MediaKind.VIDEO }
                     else -> tracks.toList()
                 }
                 if (visible.isEmpty()) {
@@ -176,7 +186,7 @@ private fun MJPlayerDesktop() {
                                     .clickable { play(track) }.padding(13.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(if(track.isVideo) Icons.Default.Movie else Icons.Default.MusicNote, null, tint = accent)
+                                Icon(if(track.kind == MediaKind.VIDEO) Icons.Default.Movie else Icons.Default.MusicNote, null, tint = accent)
                                 Spacer(Modifier.width(12.dp))
                                 Text(track.title, Modifier.weight(1f), maxLines = 1)
                                 IconButton(onClick = { play(track) }) { Icon(Icons.Default.PlayArrow, "Play", tint = accent) }

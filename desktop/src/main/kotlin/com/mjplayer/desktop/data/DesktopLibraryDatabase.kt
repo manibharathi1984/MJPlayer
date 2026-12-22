@@ -107,6 +107,88 @@ class DesktopLibraryDatabase(databaseFile: File) : AutoCloseable {
         }
     }
 
+
+    @Synchronized
+    fun createPlaylist(name: String): Long {
+        require(name.isNotBlank()) { "Playlist name cannot be empty" }
+        connection.prepareStatement(
+            "INSERT INTO playlists(name,created_at) VALUES(?,?)",
+            java.sql.Statement.RETURN_GENERATED_KEYS
+        ).use { ps ->
+            ps.setString(1, name.trim()); ps.setLong(2, System.currentTimeMillis())
+            ps.executeUpdate()
+            ps.generatedKeys.use { keys -> if (keys.next()) return keys.getLong(1) }
+        }
+        error("Playlist was not created")
+    }
+
+    @Synchronized
+    fun playlists(): List<Pair<Long, String>> =
+        connection.createStatement().use { st ->
+            st.executeQuery("SELECT id,name FROM playlists ORDER BY name COLLATE NOCASE").use { rs ->
+                buildList { while (rs.next()) add(rs.getLong(1) to rs.getString(2)) }
+            }
+        }
+
+    @Synchronized
+    fun addToPlaylist(playlistId: Long, trackId: String) {
+        connection.prepareStatement("""
+            INSERT OR IGNORE INTO playlist_tracks(playlist_id,track_id,sort_order)
+            SELECT ?, ?, COALESCE(MAX(sort_order)+1,0) FROM playlist_tracks WHERE playlist_id=?
+        """.trimIndent()).use {
+            it.setLong(1, playlistId); it.setString(2, trackId); it.setLong(3, playlistId)
+            it.executeUpdate()
+        }
+    }
+
+    @Synchronized
+    fun playlistTrackIds(playlistId: Long): List<String> =
+        connection.prepareStatement(
+            "SELECT track_id FROM playlist_tracks WHERE playlist_id=? ORDER BY sort_order"
+        ).use { ps ->
+            ps.setLong(1, playlistId)
+            ps.executeQuery().use { rs -> buildList { while (rs.next()) add(rs.getString(1)) } }
+        }
+
+    @Synchronized
+    fun recentHistory(limit: Int = 100): List<String> =
+        connection.prepareStatement(
+            "SELECT track_id FROM play_history ORDER BY played_at DESC LIMIT ?"
+        ).use { ps ->
+            ps.setInt(1, limit.coerceIn(1, 1000))
+            ps.executeQuery().use { rs -> buildList { while (rs.next()) add(rs.getString(1)) } }
+        }
+
+    @Synchronized
+    fun replaceQueue(trackIds: List<String>) {
+        connection.autoCommit = false
+        try {
+            connection.createStatement().use { it.executeUpdate("DELETE FROM playback_queue") }
+            connection.prepareStatement(
+                "INSERT INTO playback_queue(position,track_id) VALUES(?,?)"
+            ).use { ps ->
+                trackIds.forEachIndexed { index, id ->
+                    ps.setInt(1, index); ps.setString(2, id); ps.addBatch()
+                }
+                ps.executeBatch()
+            }
+            connection.commit()
+        } catch (error: Exception) {
+            connection.rollback()
+            throw error
+        } finally {
+            connection.autoCommit = true
+        }
+    }
+
+    @Synchronized
+    fun queueTrackIds(): List<String> =
+        connection.createStatement().use { st ->
+            st.executeQuery("SELECT track_id FROM playback_queue ORDER BY position").use { rs ->
+                buildList { while (rs.next()) add(rs.getString(1)) }
+            }
+        }
+
     @Synchronized
     fun setFavorite(trackId: String, favorite: Boolean) {
         connection.prepareStatement("UPDATE tracks SET favorite=? WHERE id=?").use {

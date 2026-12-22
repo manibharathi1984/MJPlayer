@@ -8,6 +8,7 @@ import com.mjplayer.desktop.data.DesktopTrack
  */
 interface DesktopPlaybackEngine : AutoCloseable {
     fun play(track: DesktopTrack)
+    fun playUrl(url: String)
     fun pause()
     fun resume()
     fun stop()

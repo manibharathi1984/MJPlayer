@@ -1,5 +1,6 @@
 package com.mjplayer.desktop.lyrics
 
+import com.google.gson.JsonParser
 import com.mjplayer.desktop.data.DesktopTrack
 import java.io.File
 import java.net.URI
@@ -17,15 +18,12 @@ class DesktopLyricsRepository(
         .connectTimeout(Duration.ofSeconds(10)).build()
 ) {
     fun findLocal(track: DesktopTrack): DesktopLyrics? {
-        val sibling = File(track.file.parentFile, track.file.nameWithoutExtension + ".lrc")
-        if (sibling.isFile) return DesktopLyrics(syncedLrc = sibling.readText())
-        return null
+        val parent = track.file.parentFile ?: return null
+        val sibling = File(parent, track.file.nameWithoutExtension + ".lrc")
+        return if (sibling.isFile) DesktopLyrics(syncedLrc = sibling.readText()) else null
     }
 
-    /**
-     * LRCLIB search endpoint. Results are parsed without a JSON dependency because only
-     * the synced/plain lyric fields are required by this desktop adapter.
-     */
+    /** Fetches LRCLIB search results; callers should cache the returned value in SQLite. */
     fun lookupOnline(track: DesktopTrack): DesktopLyrics? {
         val query = listOf(track.artist, track.title).filter { it.isNotBlank() }
             .joinToString(" ").let { URLEncoder.encode(it, StandardCharsets.UTF_8) }
@@ -35,11 +33,17 @@ class DesktopLyricsRepository(
             .GET().build()
         val response = http.send(request, HttpResponse.BodyHandlers.ofString())
         if (response.statusCode() !in 200..299) return null
-        val body = response.body()
-        val synced = Regex("\"syncedLyrics\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"")
-            .find(body)?.groupValues?.get(1)?.replace("\\n", "\n")?.replace("\\r", "\r")?.replace("\\\"", "\"")
-        val plain = Regex("\"plainLyrics\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"")
-            .find(body)?.groupValues?.get(1)?.replace("\\n", "\n")?.replace("\\r", "\r")?.replace("\\\"", "\"")
-        return if (synced.isNullOrBlank() && plain.isNullOrBlank()) null else DesktopLyrics(synced, plain)
+        val results = JsonParser.parseString(response.body())
+        if (!results.isJsonArray || results.asJsonArray.size() == 0) return null
+        val best = results.asJsonArray.firstOrNull { item ->
+            item.isJsonObject && item.asJsonObject.has("syncedLyrics") &&
+                !item.asJsonObject.get("syncedLyrics").isJsonNull
+        } ?: results.asJsonArray.first()
+        if (!best.isJsonObject) return null
+        val obj = best.asJsonObject
+        fun field(name: String): String? =
+            obj.get(name)?.takeUnless { it.isJsonNull }?.asString?.takeIf { it.isNotBlank() }
+        val lyrics = DesktopLyrics(field("syncedLyrics"), field("plainLyrics"))
+        return lyrics.takeIf { it.syncedLrc != null || it.plainText != null }
     }
 }

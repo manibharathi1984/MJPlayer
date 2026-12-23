@@ -434,12 +434,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
 
     // Filtered & Sorted Tracks
+    // Filtering/sorting a large library must not run on the UI thread when the
+    // Audio list screen subscribes for the first time.
     val filteredTracks: StateFlow<List<Track>> = combine(
         allTracks,
         _searchQuery,
         _sortOrder,
         ::searchAndSort
-    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    ).flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Playback state forwarded from PlaybackService
     private val _currentTrack = MutableStateFlow<Track?>(null)

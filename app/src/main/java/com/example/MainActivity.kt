@@ -29,6 +29,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -128,7 +130,7 @@ class MainActivity : ComponentActivity() {
             // MediaStore. Build a lightweight track from the granted URI instead of dropping it.
             val resolver = contentResolver
             val mimeType = resolver.getType(incoming)
-                ?: source.type
+                ?: source?.type
                 ?: "application/octet-stream"
             val displayName = runCatching {
                 resolver.query(
@@ -581,7 +583,10 @@ fun MJPlayerApp(viewModel: MainViewModel) {
             AnimatedContent(
                 targetState = currentScreen,
                 contentKey = { if (it == Screen.QUEUE) Screen.PLAYER else it },
-                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) },
+                transitionSpec = {
+                    (fadeIn(tween(140)) + slideInHorizontally(tween(160)) { it / 12 }) togetherWith
+                        (fadeOut(tween(100)) + slideOutHorizontally(tween(120)) { -it / 18 })
+                },
                 label = "screen",
                 modifier = Modifier.weight(1f)
             ) { screen ->

@@ -228,7 +228,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val folderPlaylists: StateFlow<List<Pair<String, List<Track>>>> by lazy {
         // The real folders songs sit in, found inside the library folders: adding Music lists
         // Music/J-pop and Music/Random, and new subfolders appear after the next scan.
-        allTracks.map(::folderPlaylistsOf)
+        allTracks
+            .map(::folderPlaylistsOf)
+            .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     }
 
@@ -442,7 +444,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _sortOrder,
         ::searchAndSort
     ).flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        // Keep the sorted library warm while Home is visible so opening Audio does not
+        // pay the first-time filtering/sorting cost on navigation.
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // Playback state forwarded from PlaybackService
     private val _currentTrack = MutableStateFlow<Track?>(null)

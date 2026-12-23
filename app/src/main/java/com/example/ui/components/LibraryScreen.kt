@@ -255,9 +255,14 @@ fun LibraryScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val resumeTrack = playHistory.firstNotNullOfOrNull { entry ->
-                    allLibraryTracks.firstOrNull { track ->
-                        track.id == entry.trackId && (if (tracksOverride != null) track.isVideo else !track.isVideo)
+                val libraryById = remember(allLibraryTracks) {
+                    allLibraryTracks.associateBy { it.id }
+                }
+                val resumeTrack = remember(playHistory, libraryById, tracksOverride) {
+                    playHistory.firstNotNullOfOrNull { entry ->
+                        libraryById[entry.trackId]?.takeIf { track ->
+                            if (tracksOverride != null) track.isVideo else !track.isVideo
+                        }
                     }
                 }
                 if (resumeTrack != null) {
@@ -578,7 +583,7 @@ fun LibraryScreen(
                     modifier = Modifier.fillMaxSize().weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    itemsIndexed(tracks, key = { index, trk -> "${trk.id}_${index}" }) { index, track ->
+                    itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
                         val isCurrent = track.id == currentTrack?.id
                         TrackListItem(
                             track = track,

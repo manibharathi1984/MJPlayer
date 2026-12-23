@@ -21,7 +21,7 @@ android {
       providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
         .standardOutput.asText.get().trim().toInt()
     }.getOrDefault(1)
-    versionName = findProperty("appVersionName") as String? ?: "1.0.0"
+    versionName = findProperty("appVersionName") as String? ?: "1.0.1"
 
     // Last.fm key for reading public profiles (no secret: MJ Player never scrobbles itself).
     // CI passes LASTFM_API_KEY; local builds read lastfm.apikey from local.properties.

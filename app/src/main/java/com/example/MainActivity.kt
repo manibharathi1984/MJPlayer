@@ -111,12 +111,51 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     private fun handleIncomingMedia(source: android.content.Intent?) {
-        val incoming = source?.data ?: return
+        val incoming = source?.data ?: source?.clipData?.getItemAt(0)?.uri ?: return
         lifecycleScope.launch {
-            val matches = withTimeoutOrNull(15_000L) {
-                viewModel.allTracks.first { tracks -> tracks.any { it.contentUri == incoming.toString() } }
+            val tracks = withTimeoutOrNull(15_000L) {
+                viewModel.allTracks.first { library ->
+                    library.any { it.contentUri == incoming.toString() }
+                }
             }.orEmpty()
-            matches.firstOrNull { it.contentUri == incoming.toString() }?.let(viewModel::playTrack)
+            val existing = tracks.firstOrNull { it.contentUri == incoming.toString() }
+            if (existing != null) {
+                viewModel.playTrack(existing)
+                return@launch
+            }
+
+            // Files/third-party apps may send a SAF or cloud-provider URI that is not in
+            // MediaStore. Build a lightweight track from the granted URI instead of dropping it.
+            val resolver = contentResolver
+            val mimeType = resolver.getType(incoming)
+                ?: source.type
+                ?: "application/octet-stream"
+            val displayName = runCatching {
+                resolver.query(
+                    incoming,
+                    arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                    null, null, null
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        cursor.getString(cursor.getColumnIndexOrThrow(
+                            android.provider.OpenableColumns.DISPLAY_NAME
+                        ))
+                    } else null
+                }
+            }.getOrNull()?.takeIf { it.isNotBlank() }
+                ?: incoming.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+                ?: "Media"
+
+            val externalTrack = com.example.data.model.Track(
+                id = "external:${incoming}",
+                contentUri = incoming.toString(),
+                title = displayName.substringBeforeLast('.', displayName),
+                artist = "Unknown artist",
+                album = "",
+                durationMs = 0L,
+                mimeType = mimeType
+            )
+            viewModel.playTrack(externalTrack)
         }
     }
 

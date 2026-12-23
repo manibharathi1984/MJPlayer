@@ -22,6 +22,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.animation.AnimatedContent
@@ -108,10 +109,26 @@ class MainActivity : ComponentActivity() {
     // Build verification: Home/Audio/Video/Others/Radio navigation and FM top back action.
 
     private val viewModel: MainViewModel by viewModels()
+
+    private fun handleIncomingMedia(source: android.content.Intent?) {
+        val incoming = source?.data ?: return
+        lifecycleScope.launch {
+            val matches = withTimeoutOrNull(15_000L) {
+                viewModel.allTracks.first { tracks -> tracks.any { it.contentUri == incoming.toString() } }
+            }.orEmpty()
+            matches.firstOrNull { it.contentUri == incoming.toString() }?.let(viewModel::playTrack)
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingMedia(intent)
+    }
     private val mediaPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        if (grants.values.any { it }) viewModel.scanDeviceMedia()
+        if (grants.values.any { it }) { viewModel.scanDeviceMedia(); handleIncomingMedia(intent) }
     }
     // Video brightness is session-persistent, but is applied only while the video screen is visible.
     private var videoBrightness: Float? = null
@@ -393,6 +410,7 @@ class MainActivity : ComponentActivity() {
         }
         if (missingMediaPermissions.isEmpty()) {
             viewModel.scanDeviceMedia()
+            handleIncomingMedia(intent)
         } else {
             mediaPermissionLauncher.launch(missingMediaPermissions.toTypedArray())
         }

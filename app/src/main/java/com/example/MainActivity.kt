@@ -113,43 +113,52 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     private fun handleIncomingMedia(source: android.content.Intent?) {
-        val incoming = source?.data ?: source?.clipData?.getItemAt(0)?.uri ?: return
+        val incoming = source?.data
+            ?: source?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+            ?: return
+
+        // Use the current library snapshot immediately. Waiting for a future library scan
+        // here made files opened from File Manager sit idle for up to 15 seconds when the
+        // incoming URI was not already indexed.
+        val existing = viewModel.allTracks.value.firstOrNull {
+            it.contentUri == incoming.toString()
+        }
+        if (existing != null) {
+            viewModel.playTrack(existing)
+            return
+        }
+
         lifecycleScope.launch {
-            val tracks = withTimeoutOrNull(15_000L) {
-                viewModel.allTracks.first { library ->
-                    library.any { it.contentUri == incoming.toString() }
-                }
-            }.orEmpty()
-            val existing = tracks.firstOrNull { it.contentUri == incoming.toString() }
-            if (existing != null) {
-                viewModel.playTrack(existing)
-                return@launch
+            // SAF/cloud providers can be slow, so query their metadata away from the UI thread.
+            val (mimeType, displayName) = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO
+            ) {
+                val resolver = contentResolver
+                val resolvedMime = runCatching { resolver.getType(incoming) }.getOrNull()
+                    ?: source?.type
+                    ?: "application/octet-stream"
+                val resolvedName = runCatching {
+                    resolver.query(
+                        incoming,
+                        arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                        null, null, null
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            cursor.getString(cursor.getColumnIndexOrThrow(
+                                android.provider.OpenableColumns.DISPLAY_NAME
+                            ))
+                        } else null
+                    }
+                }.getOrNull()?.takeIf { it.isNotBlank() }
+                    ?: incoming.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+                    ?: "Media"
+                resolvedMime to resolvedName
             }
 
             // Files/third-party apps may send a SAF or cloud-provider URI that is not in
-            // MediaStore. Build a lightweight track from the granted URI instead of dropping it.
-            val resolver = contentResolver
-            val mimeType = resolver.getType(incoming)
-                ?: source?.type
-                ?: "application/octet-stream"
-            val displayName = runCatching {
-                resolver.query(
-                    incoming,
-                    arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
-                    null, null, null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        cursor.getString(cursor.getColumnIndexOrThrow(
-                            android.provider.OpenableColumns.DISPLAY_NAME
-                        ))
-                    } else null
-                }
-            }.getOrNull()?.takeIf { it.isNotBlank() }
-                ?: incoming.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-                ?: "Media"
-
+            // MediaStore. Play the granted URI directly instead of waiting for a library scan.
             val externalTrack = com.example.data.model.Track(
-                id = "external:${incoming}",
+                id = "external:$incoming",
                 contentUri = incoming.toString(),
                 title = displayName.substringBeforeLast('.', displayName),
                 artist = "Unknown artist",
